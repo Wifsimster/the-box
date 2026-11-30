@@ -21,7 +21,11 @@ const STATE_FILE = path.join(RUN_DIR, 'state.json')
 const EVIDENCE_ROOT = process.env.THEBOX_EVIDENCE_DIR || path.join(REPO, '.verify-evidence')
 const FIXTURE_DIR = path.join(REPO, 'uploads', 'verify-fixtures')
 
-const PORTS = { backend: 3000, frontend: 5173, cdp: 9333, postgres: 55432, redis: 56379 }
+function recordedFrontendPort() {
+  try { return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')).ports?.frontend } catch { return undefined }
+}
+
+const PORTS = { backend: 3000, frontend: recordedFrontendPort() || Number(process.env.THEBOX_VERIFY_FRONTEND_PORT) || 5173, cdp: 9333, postgres: 55432, redis: 56379 }
 const PG = 'thebox-verify-pg'
 const REDIS = 'thebox-verify-redis'
 const LABEL = 'thebox-verify=1'
@@ -209,7 +213,7 @@ Refuses to start if any of those ports is already taken: one instance at a time.
     const plan = {
       ports: PORTS,
       containers: [PG, REDIS],
-      steps: ['docker run postgres:16-alpine (tmpfs)', 'docker run redis:7-alpine', 'npm run build -w @the-box/types', 'npm run db:migrate -w @the-box/backend', 'npm run e2e:seed -w @the-box/backend', 'render fixture PNGs', 'tsx src/index.ts', 'vite --port 5173 --strictPort', 'browser daemon'],
+      steps: ['docker run postgres:16-alpine (tmpfs)', 'docker run redis:7-alpine', 'npm run build -w @the-box/types', 'npm run db:migrate -w @the-box/backend', 'npm run e2e:seed -w @the-box/backend', 'render fixture PNGs', 'tsx src/index.ts', `vite --port ${PORTS.frontend} --strictPort`, 'browser daemon'],
       evidenceRoot: EVIDENCE_ROOT,
     }
     if (flags['dry-run']) return { ok: true, dryRun: true, plan }
@@ -222,7 +226,7 @@ Refuses to start if any of those ports is already taken: one instance at a time.
     }
 
     const runId = new Date().toISOString().replace(/[:.]/g, '-')
-    const state = { runId, startedAt: new Date().toISOString(), pids: {}, containers: [], gitSha: sh('git', ['-C', REPO, 'rev-parse', '--short', 'HEAD']) }
+    const state = { runId, startedAt: new Date().toISOString(), pids: {}, ports: { frontend: PORTS.frontend }, containers: [], gitSha: sh('git', ['-C', REPO, 'rev-parse', '--short', 'HEAD']) }
     writeState(state)
     const timings = {}
     let t = Date.now()
