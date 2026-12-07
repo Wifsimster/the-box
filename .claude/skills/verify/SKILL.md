@@ -34,7 +34,7 @@ $C launch             # ~15 s warm
 
 `launch` is ready when it returns `"ok": true`, which means it has already waited for `/health`, Vite and the CDP port. It forces `STRIPE_*`, `RESEND_API_KEY`, `RAWG_API_KEY` and `VAPID_*` to empty values and disables the email crons, so nothing reaches a real third party.
 
-Isolation: there is one instance per host. The Vite proxy hardcodes `localhost:3000`, so ports 3000, 5173, 9333, 55432 and 56379 are fixed. `launch` refuses to start when any of them is busy or when `.verify-run/state.json` exists. Never point the CLI at an instance you did not launch. Never run `compose.local.yml` alongside it: that file binds 5432 and 6379, and the host's 5432 already belongs to another project.
+Isolation: there is one instance per host. The Vite proxy hardcodes `localhost:3000`, so ports 3000, 9333, 55432 and 56379 are fixed. The Vite port defaults to 5173 and can be moved with `THEBOX_VERIFY_FRONTEND_PORT=<port>` at `launch`: the port is then recorded in `.verify-run/state.json` and every later command (`doctor`, `teardown`, `goto`) reads it from there, so the variable is only needed once. `launch` refuses to start when any of them is busy or when `.verify-run/state.json` exists. Never point the CLI at an instance you did not launch. Never run `compose.local.yml` alongside it: that file binds 5432 and 6379, and the host's 5432 already belongs to another project.
 
 ## Doctor
 
@@ -120,4 +120,4 @@ Run it after every failed iteration too, so a broken attempt does not leave proc
 - **The "Daily Reward" modal no longer opens on its own** (it waits behind the header gift badge). `login`, `play` and `leaderboard` still claim or close any open dialog. A claim is a real side effect on the fake user's inventory.
 - **The UTC day matters.** The seed creates the challenge for the current UTC date. If the date rolls over mid-run, `doctor` fails `todayChallenge`: relaunch.
 - **Proxy in the shell.** With `NODE_USE_ENV_PROXY=1` and `HTTP_PROXY` set, Node sends even `127.0.0.1` through the proxy, which drops the socket: `launch` timed out on `/health` (`lastError: "fetch failed"`). The CLI now adds `localhost,127.0.0.1` to `NO_PROXY` itself. An ad-hoc Playwright script attached to `:9333` needs the same `NO_PROXY`.
-- **Ports are fixed** (see Isolation). Do not edit the Vite proxy to work around a busy port. Find who owns the port instead.
+- **Ports are fixed** (see Isolation), except the Vite one. Do not edit the Vite proxy to work around a busy port. Find who owns the port with `ss -ltnp`. When 5173 belongs to another project (seen 2026-11-30 and 2026-12-07: another project's Vite), leave it alone and launch with `THEBOX_VERIFY_FRONTEND_PORT=5174`; `goto /en/...` and the screenshots then use `http://localhost:5174`.
