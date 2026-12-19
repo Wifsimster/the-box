@@ -20,10 +20,10 @@ const C_LIKE = new Set([
 ]);
 const HASH = new Set(['.sh', '.bash', '.yml', '.yaml', '.py', '.toml', '.properties']);
 const HASH_NAMES = new Set(['Dockerfile']);
-const SKIPPED_PATH = /(^|\/)(node_modules|\.yarn|\.gradle|dist|build|docs|__snapshots__)\//;
+const SKIPPED_PATH = /(^|\/)(node_modules|\.yarn|\.gradle|dist|build|docs|__snapshots__|\.claude\/hooks|\.claude\/config)\/|\.gen\.ts$/;
 const MARKER = /^(?:\/\/+|\/\*+|\*+\/?|#+)\s*/;
 const DIRECTIVE =
-  /^(?:eslint-|oxlint-|biome-|prettier-ignore|@ts-(?:expect-error|ignore|nocheck|check)\b|@jsx|istanbul ignore|c8 ignore|<reference\b|webpack[A-Z]|shellcheck\b|noqa\b|pragma: no (?:cover|branch)\b|SPDX-License|Copyright\b|go:build\b|syntax=|ktlint|detekt|NOSONAR|(?:-\*-\s*)?coding[:=]\s*[-\w.]+)/;
+  /^(?:eslint-|oxlint-|biome-|prettier-ignore|@ts-(?:expect-error|ignore|nocheck|check)\b|@jsx|@deprecated\b|@vite-ignore\b|istanbul ignore|c8 ignore|<reference\b|webpack[A-Z]|shellcheck\b|noqa\b|pragma: no (?:cover|branch)\b|SPDX-License|Copyright\b|go:build\b|syntax=|ktlint|detekt|NOSONAR|(?:-\*-\s*)?coding[:=]\s*[-\w.]+)/;
 
 export function isDirective(line) {
   const text = line.trim();

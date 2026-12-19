@@ -110,3 +110,13 @@ test('isDirective accepts tool directives only at the start of the comment', () 
     assert.equal(isDirective(text), false, text);
   }
 });
+
+test('the-box exemptions: @deprecated, @vite-ignore, vendored hooks and generated files', () => {
+  assert.equal(isDirective('/** @deprecated use isSelected */'), true);
+  assert.equal(isDirective('import(/* @vite-ignore */ url)'), true);
+  assert.equal(isDirective('// deprecated, use isSelected'), false);
+  assert.equal(familyOf('.claude/hooks/voice-manager.sh'), null);
+  assert.equal(familyOf('.claude/config/agentvibes.yml'), null);
+  assert.equal(familyOf('.claude/skills/verify/scripts/control.mjs'), 'c');
+  assert.equal(familyOf('packages/types/src/routes.gen.ts'), null);
+});
