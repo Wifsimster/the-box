@@ -9,6 +9,7 @@ interface ConsentState {
   acceptAll: () => void
   rejectNonEssential: () => void
   setPreferences: (prefs: { analytics: boolean; support: boolean }) => void
+  reopen: () => void
 }
 
 export const useConsentStore = create<ConsentState>()(
@@ -23,6 +24,7 @@ export const useConsentStore = create<ConsentState>()(
         set({ analytics: false, support: false, decided: true }),
       setPreferences: ({ analytics, support }) =>
         set({ analytics, support, decided: true }),
+      reopen: () => set({ decided: false }),
     }),
     {
       name: 'the-box-consent',

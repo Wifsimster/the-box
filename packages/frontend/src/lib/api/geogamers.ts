@@ -1,5 +1,4 @@
 import type {
-    GeoGamersClaimResult,
     GeoGamersGuessGameResult,
     GeoGamersGuessLocationResult,
     GeoGamersRunView,
@@ -49,11 +48,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
 
     if (!res.ok || !json || !json.success) {
-        const unavailable = res.status === 404 || !json
+        const code = json?.error?.code
+        const unavailable = !json || (res.status === 404 && (!code || code === 'NOT_FOUND'))
         throw new GeoGamersApiError(
             unavailable
                 ? 'GEOGAMERS_UNAVAILABLE'
-                : (json?.error?.code ?? 'GEOGAMERS_REQUEST_FAILED'),
+                : (code ?? 'GEOGAMERS_REQUEST_FAILED'),
             json?.error?.message ?? `Request to ${path} failed`,
             res.status,
         )
@@ -100,8 +100,8 @@ export const geoGamersApi = {
         })
     },
 
-    claimRun(runToken: string): Promise<GeoGamersClaimResult> {
-        return request<GeoGamersClaimResult>('/api/geogamers/run/claim', {
+    claimRun(runToken: string): Promise<GeoGamersRunView> {
+        return request<GeoGamersRunView>('/api/geogamers/run/claim', {
             method: 'POST',
             body: JSON.stringify({ runToken }),
         })

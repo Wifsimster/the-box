@@ -15,13 +15,6 @@ const TIER_BG: Record<GeoContributorTier, string> = {
     diamond: 'bg-neon-cyan',
 }
 
-const TIER_LABEL: Record<GeoContributorTier, string> = {
-    bronze: 'Bronze',
-    silver: 'Silver',
-    gold: 'Gold',
-    diamond: 'Diamond',
-}
-
 export function GeoContributorCard() {
     const { t } = useTranslation()
     const { contributor, loadContributor } = useGeoStore()
@@ -60,15 +53,15 @@ export function GeoContributorCard() {
                 <div className="flex items-center gap-3">
                     <div
                         className={cn(
-                            'size-12 rounded-full shadow-lg grid place-items-center',
+                            'size-12 rounded-full shadow-cta grid place-items-center',
                             TIER_BG[tierShown],
                         )}
                         aria-hidden
                     >
-                        <ShieldCheck className="size-6 text-white" />
+                        <ShieldCheck className="size-6 text-background" />
                     </div>
                     <div className="flex-1">
-                        <p className="text-sm font-semibold">{TIER_LABEL[tierShown]}</p>
+                        <p className="text-sm font-semibold">{t(`geo.profile.tiers.${tierShown}`)}</p>
                         <p className="text-xs text-muted-foreground">
                             {stats.totalAccepted} {t('geo.profile.accepted', 'accepted pins')} ·{' '}
                             {accuracyPct}% {t('geo.profile.accuracy', 'accuracy')}
@@ -136,7 +129,7 @@ function NextTierHint({
 }) {
     const { t } = useTranslation()
     const sorted = thresholds.toSorted((a, b) => a.displayOrder - b.displayOrder)
-    const currentIdx = sorted.findIndex((t) => t.tier === currentTier)
+    const currentIdx = sorted.findIndex((threshold) => threshold.tier === currentTier)
     const next = currentIdx >= 0 ? sorted[currentIdx + 1] : undefined
     if (!next) return null
 
@@ -148,7 +141,7 @@ function NextTierHint({
             <div className="flex items-center gap-2 mb-1 text-foreground">
                 <Target className="size-3.5" />
                 <span className="font-medium">
-                    {t('geo.profile.nextTier', 'Next tier')}: {TIER_LABEL[next.tier]}
+                    {t('geo.profile.nextTier', 'Next tier')}: {t(`geo.profile.tiers.${next.tier}`)}
                 </span>
             </div>
             <ul className="space-y-1">

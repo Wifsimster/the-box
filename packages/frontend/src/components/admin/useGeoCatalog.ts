@@ -370,7 +370,10 @@ export function useGeoCatalog({ runState, armRunPolling, initialFilter }: UseGeo
                 ingestFailures: number
                 challenges: number
                 maps: number
-            }>('/api/admin/scraping/reset', { method: 'POST' })
+            }>('/api/admin/scraping/reset', {
+                method: 'POST',
+                body: JSON.stringify({ confirm: 'RESET' }),
+            })
             setMessage(t('admin.geo.reset.success', data))
             setResetOpen(false)
             clearSelection()

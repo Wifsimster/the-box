@@ -45,7 +45,7 @@ export function ProfileHeaderCard({
   totalPoints,
   onAvatarChange,
 }: ProfileHeaderCardProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const currentStreakTooltipBody = useMemo(
     () => (
@@ -81,7 +81,7 @@ export function ProfileHeaderCard({
             </m.div>
             <div className="flex-1 min-w-0 space-y-2 text-center sm:text-left">
               <h1 className="flex max-w-full items-center justify-center sm:justify-start gap-2 text-2xl sm:text-3xl font-bold">
-                <span className="min-w-0 wrap-break-word bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                <span className="min-w-0 wrap-break-word text-primary">
                   {userName}
                 </span>
                 {isPremium && <PremiumBadge compact />}
@@ -105,7 +105,7 @@ export function ProfileHeaderCard({
             <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
               <StatTile
                 icon={Trophy}
-                value={totalScore.toLocaleString()}
+                value={totalScore.toLocaleString(i18n.language)}
                 label={t('profile.totalScore')}
                 tone="warning"
                 tooltipTitle={t('profile.totalScore')}

@@ -40,7 +40,7 @@ export function CountdownTimer({ state }: { state: CountdownState }) {
       role="timer"
       aria-label={t('game.timer.label', { seconds })}
       data-state={phase}
-      className="relative flex size-12 items-center justify-center rounded-full border border-border/60 bg-background/70 shadow-2xl backdrop-blur-md sm:size-14"
+      className="relative flex size-12 items-center justify-center rounded-full border border-border/60 bg-background/70 shadow-cta backdrop-blur-md sm:size-14"
       style={styles.glow && !prefersReducedMotion ? { boxShadow: styles.glow } : undefined}
     >
       <svg
@@ -56,7 +56,7 @@ export function CountdownTimer({ state }: { state: CountdownState }) {
           fill="none"
           strokeWidth="3"
           strokeLinecap="round"
-          className={cn(styles.stroke, !prefersReducedMotion && 'transition-[stroke-dashoffset] duration-200 ease-linear')}
+          className={cn(styles.stroke, !prefersReducedMotion && 'transition-[stroke-dashoffset] duration-(--duration-fast) ease-linear')}
           style={{
             strokeDasharray: CIRCUMFERENCE,
             strokeDashoffset: CIRCUMFERENCE * (1 - fraction),

@@ -174,7 +174,7 @@ export function ChangelogDialog(): ReactElement | null {
         <ResponsiveDialogHeader className="shrink-0 border-b border-border px-4 py-3 pr-14 text-left sm:px-6 sm:pr-14">
           <div className="flex items-center gap-3">
             <span
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-neon-purple to-neon-pink text-white"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-neon-purple to-neon-pink text-primary-foreground"
               aria-hidden="true"
             >
               <Sparkles className="size-5" />

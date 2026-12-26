@@ -91,7 +91,7 @@ export function GrowthStats() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <CardTitle as="h2" className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <UserPlus className="size-4" aria-hidden="true" />
               {t('admin.growth.referralsClaimed')}
             </CardTitle>
@@ -108,7 +108,7 @@ export function GrowthStats() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <CardTitle as="h2" className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <TrendingUp className="size-4" aria-hidden="true" />
               {t('admin.growth.consentRate')}
             </CardTitle>
@@ -128,7 +128,7 @@ export function GrowthStats() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <CardTitle as="h2" className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <Mail className="size-4" aria-hidden="true" />
               {t('admin.growth.streakEmails')}
             </CardTitle>
@@ -149,7 +149,7 @@ export function GrowthStats() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base sm:text-lg">{t('admin.growth.topReferrers')}</CardTitle>
+          <CardTitle as="h2" className="text-base sm:text-lg">{t('admin.growth.topReferrers')}</CardTitle>
           <CardDescription className="text-xs sm:text-sm">{t('admin.growth.topReferrersHint')}</CardDescription>
         </CardHeader>
         <CardContent>

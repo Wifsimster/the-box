@@ -13,26 +13,22 @@ interface StatTileProps {
   extra?: ReactNode
 }
 
-const TONE_CLASSES: Record<StatTileProps['tone'], { bubble: string; icon: string; gradient: string }> = {
+const TONE_CLASSES: Record<StatTileProps['tone'], { bubble: string; text: string }> = {
   warning: {
     bubble: 'bg-warning/10',
-    icon: 'text-warning',
-    gradient: 'from-warning to-warning/70',
+    text: 'text-warning',
   },
   primary: {
     bubble: 'bg-primary/10',
-    icon: 'text-primary',
-    gradient: 'from-primary to-primary/60',
+    text: 'text-primary',
   },
   success: {
     bubble: 'bg-success/10',
-    icon: 'text-success',
-    gradient: 'from-success to-success/70',
+    text: 'text-success',
   },
   'score-low': {
     bubble: 'bg-score-low/10',
-    icon: 'text-score-low',
-    gradient: 'from-score-low to-score-low/70',
+    text: 'text-score-low',
   },
 }
 
@@ -54,9 +50,9 @@ export function StatTile({
           className="flex min-w-0 flex-col items-center gap-1 rounded-lg p-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className={cn('flex items-center justify-center size-9 rounded-full', tones.bubble)} aria-hidden="true">
-            <Icon className={cn('size-5', tones.icon)} />
+            <Icon className={cn('size-5', tones.text)} />
           </div>
-          <div className={cn('text-xl sm:text-2xl font-bold tabular-nums bg-linear-to-r bg-clip-text text-transparent', tones.gradient)}>
+          <div className={cn('text-xl sm:text-2xl font-bold tabular-nums', tones.text)}>
             {value}
           </div>
           <div className="text-xs leading-tight text-muted-foreground">

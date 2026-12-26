@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,8 @@ function Pagination({
   onPageChange,
   className,
 }: PaginationProps) {
+  const { t } = useTranslation()
+
   const getVisiblePages = () => {
     const pages: (number | "ellipsis")[] = []
     const delta = 1
@@ -52,7 +54,7 @@ function Pagination({
 
   return (
     <nav
-      aria-label="pagination"
+      aria-label={t("common.pagination")}
       className={cn("mx-auto flex w-full justify-center", className)}
     >
       <ul className="flex flex-row items-center gap-1">
@@ -62,7 +64,7 @@ function Pagination({
             size="icon"
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage <= 1}
-            aria-label="Go to previous page"
+            aria-label={t("common.previousPage")}
           >
             <ChevronLeft className="size-4" />
           </Button>
@@ -73,14 +75,14 @@ function Pagination({
             {page === "ellipsis" ? (
               <span className="flex size-10 items-center justify-center">
                 <MoreHorizontal className="size-4" />
-                <span className="sr-only">More pages</span>
+                <span className="sr-only">{t("common.morePages")}</span>
               </span>
             ) : (
               <Button
                 variant={currentPage === page ? "default" : "ghost"}
                 size="icon"
                 onClick={() => onPageChange(page)}
-                aria-label={`Go to page ${page}`}
+                aria-label={t("common.goToPage", { page })}
                 aria-current={currentPage === page ? "page" : undefined}
               >
                 {page}
@@ -95,7 +97,7 @@ function Pagination({
             size="icon"
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage >= totalPages}
-            aria-label="Go to next page"
+            aria-label={t("common.nextPage")}
           >
             <ChevronRight className="size-4" />
           </Button>

@@ -3,7 +3,12 @@ import type { Game } from '@the-box/types'
 import { useGameStore } from '@/stores/gameStore'
 import { useAchievementStore } from '@/stores/achievementStore'
 import { useDailyLoginStore } from '@/stores/dailyLoginStore'
-import type { GuessSubmissionService } from '@/services/guessSubmissionService'
+import type {
+  GuessSubmissionRequest,
+  GuessSubmissionService,
+} from '@/services/guessSubmissionService'
+import { gameApi } from '@/lib/api/game'
+import { gameErrorKind, retryWhileBusy } from '@/lib/gameErrors'
 import {
   getErrorMessageKey,
   AuthenticationError,
@@ -11,82 +16,119 @@ import {
   logError,
 } from '@/lib/errors'
 
-export function useGameGuess(submissionService: GuessSubmissionService) {
-  const store = useGameStore()
-  const achievementStore = useAchievementStore()
-  const dailyLoginStore = useDailyLoginStore()
+function failure(error?: string) {
+  return { success: false as const, isCorrect: false, scoreEarned: 0, error }
+}
 
+async function submitWithRecovery(
+  service: GuessSubmissionService,
+  request: GuessSubmissionRequest,
+  sessionId: string | null,
+) {
+  try {
+    return await retryWhileBusy(() => service.submitGuess(request))
+  } catch (error) {
+    if (gameErrorKind(error) !== 'round-not-started' || !sessionId) throw error
+    await gameApi.getScreenshot(sessionId, request.position)
+    return retryWhileBusy(() => service.submitGuess(request))
+  }
+}
+
+async function recoverFromError(error: unknown, position: number): Promise<string | undefined> {
+  const store = useGameStore.getState()
+  switch (gameErrorKind(error)) {
+    case 'finished':
+      store.setIsSessionCompleted(true)
+      store.setGamePhase('challenge_complete')
+      return undefined
+    case 'out-of-sync':
+    case 'round-not-started':
+      store.resyncSession()
+      return 'game.errors.resynced'
+    case 'time-expired':
+      if (store.currentPosition === position) await store.expireCurrentPosition()
+      return 'game.timeUp'
+    case 'busy':
+      return 'game.errors.unexpected'
+    default:
+      return getErrorMessageKey(error)
+  }
+}
+
+export function useGameGuess(submissionService: GuessSubmissionService) {
   const submitGuess = useCallback(
     async (game: Game | null, userInput: string) => {
-      if (!store.tierSessionId || !store.currentScreenshotData) {
-        console.error('Missing session or screenshot data')
-        return {
-          success: false,
-          isCorrect: false,
-          scoreEarned: 0,
-          error: 'game.errors.sessionNotInitialized',
-        }
+      const start = useGameStore.getState()
+      const position = start.currentPosition
+      const tierSessionId = start.tierSessionId
+      const screenshot = start.currentScreenshotData
+
+      if (start.isSubmittingGuess) return failure()
+      if (!tierSessionId || screenshot?.position !== position || start.roundStartedAt === null) {
+        return failure('game.errors.sessionNotInitialized')
       }
 
-      const liveSegmentMs = store.roundStartedAt ? Date.now() - store.roundStartedAt : 0
-      const accumulatedMs = store.positionStates[store.currentPosition]?.timeSpentMs ?? 0
-      const roundTimeTakenMs = Math.max(0, accumulatedMs + liveSegmentMs)
+      const roundTimeTakenMs =
+        (start.positionStates[position]?.timeSpentMs ?? 0) +
+        Math.max(0, Date.now() - start.roundStartedAt)
+      const guess = game?.name || userInput
 
+      start.setSubmittingGuess(true)
       try {
-        const result = await submissionService.submitGuess({
-          tierSessionId: store.tierSessionId,
-          screenshotId: store.currentScreenshotData.screenshotId,
-          position: store.currentPosition,
-          gameId: game?.id || null,
-          guessText: userInput,
-          roundTimeTakenMs,
-        })
+        const result = await submitWithRecovery(
+          submissionService,
+          {
+            tierSessionId,
+            screenshotId: screenshot.screenshotId,
+            position,
+            gameId: game?.id || null,
+            guessText: userInput,
+            roundTimeTakenMs,
+          },
+          start.sessionId,
+        )
 
         if (result.newlyEarnedAchievements && result.newlyEarnedAchievements.length > 0) {
-          achievementStore.addNotifications(result.newlyEarnedAchievements)
-          achievementStore.fetchUserAchievements().catch(console.error)
+          const achievements = useAchievementStore.getState()
+          achievements.addNotifications(result.newlyEarnedAchievements)
+          achievements.fetchUserAchievements().catch(console.error)
         }
 
-        store.recordAttempt(store.currentPosition, {
-          guess: game?.name || userInput,
-          isCorrect: result.isCorrect,
-        })
+        const store = useGameStore.getState()
+        if (store.tierSessionId !== tierSessionId) return failure()
 
+        store.recordAttempt(position, { guess, isCorrect: result.isCorrect })
         store.setScreenshotsFound(result.screenshotsFound)
-
-        const currentPos = store.currentPosition
+        store.updateScore(result.totalScore)
 
         if (result.isCorrect) {
-          store.updatePositionState(currentPos, {
+          store.updatePositionState(position, {
             status: 'correct',
             isCorrect: true,
             proximityHint: undefined,
           })
+          store.incrementCorrectAnswers()
         } else {
-          store.updatePositionState(currentPos, {
+          store.updatePositionState(position, {
             isCorrect: false,
+            hasIncorrectGuess: true,
             ...(result.proximityHint ? { proximityHint: result.proximityHint } : {}),
           })
-          store.markIncorrectGuess(currentPos)
 
-          const inv = dailyLoginStore.inventory
-          const ownsSecondChance = (inv?.powerups['second_chance'] ?? 0) > 0
-          const alreadyActive =
-            store.positionStates[currentPos]?.secondChanceActivated === true
+          const inventory = useDailyLoginStore.getState().inventory
+          const ownsSecondChance = (inventory?.powerups['second_chance'] ?? 0) > 0
+          const alreadyActive = store.positionStates[position]?.secondChanceActivated === true
           if (ownsSecondChance && !alreadyActive) {
-            store.showSecondChancePrompt(currentPos)
+            store.showSecondChancePrompt(position)
           }
         }
 
-        const shouldAdvance = result.isCorrect
-
-        if (shouldAdvance && result.correctGame) {
-          const attempts = store.positionAttempts[store.currentPosition] ?? []
+        if (result.isCorrect && result.correctGame) {
           store.addGuessResult({
-            position: store.currentPosition,
-            isCorrect: result.isCorrect,
+            position,
+            isCorrect: true,
             correctGame: result.correctGame,
-            userGuess: game?.name || userInput,
+            userGuess: guess,
             timeTakenMs: roundTimeTakenMs,
             scoreEarned: result.scoreEarned,
             letterPenalty: result.letterPenalty,
@@ -94,34 +136,22 @@ export function useGameGuess(submissionService: GuessSubmissionService) {
             streakBonus: result.streakBonus,
             streak: result.streak,
             matchPrecision: result.matchPrecision,
-            attempts,
+            attempts: useGameStore.getState().positionAttempts[position] ?? [],
           })
         }
 
-        if (result.isCorrect) {
-          store.incrementCorrectAnswers()
-        }
-
-        store.updateScore(result.totalScore)
-
         if (result.isCompleted) {
           store.setIsSessionCompleted(true)
-
           store.setGamePhase('challenge_complete')
-        } else if (shouldAdvance) {
-          const hasVisitedAll = store.hasVisitedAllPositions()
-          const hasSkipped = store.hasSkippedPositions()
-
-          if (result.isCorrect && hasVisitedAll && hasSkipped) {
-            store.setGamePhase('result')
-            store.setPendingCompletionChoice(true)
-          } else {
-            store.setGamePhase('result')
-          }
+        } else if (result.isCorrect) {
+          store.setPendingCompletionChoice(
+            store.hasVisitedAllPositions() && store.hasSkippedPositions()
+          )
+          store.setGamePhase('result')
         }
 
         return {
-          success: true,
+          success: true as const,
           isCorrect: result.isCorrect,
           scoreEarned: result.scoreEarned,
           totalScore: result.totalScore,
@@ -129,12 +159,10 @@ export function useGameGuess(submissionService: GuessSubmissionService) {
           nextPosition: result.nextPosition,
           isCompleted: result.isCompleted,
           completionReason: result.completionReason,
-          shouldAdvance,
+          shouldAdvance: result.isCorrect,
         }
       } catch (error) {
         logError(error, 'useGameGuess')
-
-        const userMessage = getErrorMessageKey(error)
 
         if (error instanceof AuthenticationError) {
           console.warn('Authentication required for guess submission')
@@ -142,15 +170,13 @@ export function useGameGuess(submissionService: GuessSubmissionService) {
           console.warn('Session or screenshot not found')
         }
 
-        return {
-          success: false,
-          isCorrect: false,
-          scoreEarned: 0,
-          error: userMessage,
-        }
+        if (useGameStore.getState().tierSessionId !== tierSessionId) return failure()
+        return failure(await recoverFromError(error, position))
+      } finally {
+        useGameStore.getState().setSubmittingGuess(false)
       }
     },
-    [submissionService, store, achievementStore, dailyLoginStore]
+    [submissionService]
   )
 
   return {

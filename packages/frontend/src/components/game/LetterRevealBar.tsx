@@ -90,7 +90,7 @@ export function LetterRevealBar() {
         className="flex-1 min-w-0 overflow-x-auto whitespace-nowrap font-mono tracking-wide select-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       >
         {letterState.maskedTitle === '' ? (
-          <span aria-hidden="true" className="text-muted-foreground italic">
+          <span aria-hidden="true" className="text-sm text-muted-foreground italic tracking-normal sm:text-base sm:tracking-wide">
             {t('game.hints.maskHiddenPlaceholder')}
           </span>
         ) : (
@@ -145,7 +145,7 @@ export function LetterRevealBar() {
           aria-disabled={status !== 'ready' || isRevealing}
           aria-describedby={DESCRIPTION_ID}
           className={cn(
-            "relative shrink-0 h-9 px-2.5 sm:px-3 touch-manipulation transition-all duration-300 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0 pointer-coarse:after:content-['']",
+            "relative shrink-0 h-9 px-2.5 sm:px-3 touch-manipulation transition-all duration-(--duration-normal) pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0 pointer-coarse:after:content-['']",
             (status === 'locked' || status === 'no-inventory') &&
               'text-muted-foreground border-border/60'
           )}

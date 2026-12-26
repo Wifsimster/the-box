@@ -20,9 +20,7 @@ export function getAdminSocket(): Socket {
         })
 
         socket.on('connect', () => {
-        })
-
-        socket.on('disconnect', () => {
+            socket?.emit('join_admin')
         })
 
         socket.on('connect_error', (error) => {
@@ -38,16 +36,9 @@ export function connectAdminSocket(): void {
 
     if (!adminSocket.connected) {
         adminSocket.connect()
-
-        adminSocket.once('connect', () => {
-            adminSocket.emit('join_admin')
-        })
     }
 }
 
 export function disconnectAdminSocket(): void {
-    if (socket?.connected) {
-        socket.emit('leave_admin')
-        socket.disconnect()
-    }
+    socket?.disconnect()
 }

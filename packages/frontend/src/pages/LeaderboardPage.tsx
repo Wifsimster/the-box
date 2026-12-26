@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState, useCallback } from 'react'
+import { useEffect, useReducer, useRef, useState, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { format } from 'date-fns'
@@ -22,6 +22,7 @@ import {
 import { PlayerAnswersDialog } from '@/components/leaderboard/PlayerAnswersDialog'
 import { useSession } from '@/lib/auth-client'
 import type { GameSessionDetailsResponse } from '@the-box/types'
+import { utcTodayAsLocalDate } from '@/lib/utcDate'
 import { visibleLeaderboardTabs, type LeaderboardTab } from '@/lib/dailyFirst'
 
 const formatDateForApi = (date: Date) => format(date, 'yyyy-MM-dd')
@@ -213,11 +214,7 @@ export default function LeaderboardPage() {
   )
   const { selectedPlayer, playerSession, sessionLoading, sessionError } = sessionDialog
 
-  const [today] = useState(() => {
-    const d = new Date()
-    d.setHours(0, 0, 0, 0)
-    return d
-  })
+  const [today] = useState(() => utcTodayAsLocalDate())
 
   const getInitialDate = (): Date => {
     const dateParam = searchParams.get('date')
@@ -245,10 +242,12 @@ export default function LeaderboardPage() {
 
   // oxlint-disable-next-line react-doctor/no-fetch-in-effect
   useEffect(() => {
+    let cancelled = false
     dispatchBoards({ type: 'dailyStart' })
     const dateStr = formatDateForApi(selectedDate)
     fetchBoard(`/api/leaderboard/${dateStr}`)
       .then(data => {
+        if (cancelled) return
         dispatchBoards({
           type: 'dailyLoaded',
           entries: data.success && data.data?.entries ? data.data.entries : [],
@@ -256,43 +255,50 @@ export default function LeaderboardPage() {
         })
       })
       .catch(() => {
-        dispatchBoards({ type: 'failed', board: 'daily' })
+        if (!cancelled) dispatchBoards({ type: 'failed', board: 'daily' })
       })
+    return () => { cancelled = true }
   }, [selectedDate, reload.daily])
 
   // oxlint-disable-next-line react-doctor/no-fetch-in-effect
   useEffect(() => {
+    let cancelled = false
     if (reload.achievements > 0) dispatchBoards({ type: 'achievementsStart' })
     fetchBoard('/api/achievements/leaderboard')
       .then(data => {
+        if (cancelled) return
         dispatchBoards({
           type: 'achievementsLoaded',
           entries: data.success && data.data ? data.data : [],
         })
       })
       .catch(() => {
-        dispatchBoards({ type: 'failed', board: 'achievements' })
+        if (!cancelled) dispatchBoards({ type: 'failed', board: 'achievements' })
       })
+    return () => { cancelled = true }
   }, [reload.achievements])
 
   // oxlint-disable-next-line react-doctor/no-fetch-in-effect
   useEffect(() => {
     if (activeTab !== 'monthly' || monthlyView !== 'players') return
 
+    let cancelled = false
     dispatchBoards({ type: 'monthlyStart' })
     const year = selectedMonth.getFullYear()
     const month = selectedMonth.getMonth() + 1
 
     fetchBoard(`/api/leaderboard/monthly/${year}/${month}`)
       .then(data => {
+        if (cancelled) return
         dispatchBoards({
           type: 'monthlyLoaded',
           entries: data.success && data.data?.entries ? data.data.entries : [],
         })
       })
       .catch(() => {
-        dispatchBoards({ type: 'failed', board: 'monthly' })
+        if (!cancelled) dispatchBoards({ type: 'failed', board: 'monthly' })
       })
+    return () => { cancelled = true }
   }, [activeTab, monthlyView, selectedMonth, reload.monthly])
 
   const handleDateChange = (date: Date) => {
@@ -303,8 +309,16 @@ export default function LeaderboardPage() {
     setSelectedMonth(date)
   }
 
+  const sessionRequest = useRef(0)
+
   const handlePlayerClick = useCallback(async (entry: LeaderboardEntry) => {
     if (!entry.sessionId) return
+
+    sessionRequest.current += 1
+    const request = sessionRequest.current
+    const settle = (action: SessionDialogAction) => {
+      if (sessionRequest.current === request) dispatchSessionDialog(action)
+    }
 
     dispatchSessionDialog({ type: 'open', player: entry })
 
@@ -312,18 +326,19 @@ export default function LeaderboardPage() {
       const res = await fetch(`/api/leaderboard/session/${entry.sessionId}`)
       const data = await res.json()
       if (data.success && data.data) {
-        dispatchSessionDialog({ type: 'loaded', session: data.data })
+        settle({ type: 'loaded', session: data.data })
       } else if (data.error?.code === 'TODAY_CHALLENGE_NOT_COMPLETED') {
-        dispatchSessionDialog({ type: 'failed', error: t('leaderboard.todayLocked') })
+        settle({ type: 'failed', error: t('leaderboard.todayLocked') })
       } else {
-        dispatchSessionDialog({ type: 'failed', error: t('leaderboard.errorLoading') })
+        settle({ type: 'failed', error: t('leaderboard.errorLoading') })
       }
     } catch {
-      dispatchSessionDialog({ type: 'failed', error: t('leaderboard.errorLoading') })
+      settle({ type: 'failed', error: t('leaderboard.errorLoading') })
     }
   }, [t])
 
   const handleCloseDialog = useCallback(() => {
+    sessionRequest.current += 1
     dispatchSessionDialog({ type: 'close' })
   }, [])
 

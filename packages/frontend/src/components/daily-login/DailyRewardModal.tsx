@@ -117,7 +117,7 @@ export function DailyRewardModal() {
                             <div
                                 aria-hidden
                                 className={cn(
-                                    'reward-rays absolute inset-0 transition-opacity duration-500',
+                                    'reward-rays absolute inset-0 transition-opacity duration-(--duration-slow)',
                                     rarityStyle.sparkle,
                                     showClaimSuccess ? 'opacity-100' : 'opacity-40'
                                 )}
@@ -135,7 +135,7 @@ export function DailyRewardModal() {
                                     showClaimSuccess && RARITY_CLAIM_ANIMATION[rarity]
                                 )}
                             >
-                                <div className={cn('absolute inset-0 rounded-[14px] bg-linear-to-b', rarityStyle.gradient)} />
+                                <div className={cn('absolute inset-0 rounded-xl bg-linear-to-b', rarityStyle.gradient)} />
                                 <RewardIcon reward={reward} className={cn('relative size-10', rarityStyle.text)} strokeWidth={1.75} aria-hidden />
                             </div>
                             {showClaimSuccess && (

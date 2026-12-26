@@ -5,11 +5,7 @@ import AxeBuilder from '@axe-core/playwright'
 const SERIOUS_OR_CRITICAL = ['serious', 'critical'] as const
 
 async function runAxe(page: import('@playwright/test').Page, label: string) {
-  const results = await new AxeBuilder({ page })
-    .disableRules([
-      'color-contrast',
-    ])
-    .analyze()
+  const results = await new AxeBuilder({ page }).analyze()
 
   const blocking = results.violations.filter((v) =>
     (SERIOUS_OR_CRITICAL as readonly string[]).includes(v.impact ?? ''),
@@ -55,6 +51,12 @@ base.describe('a11y smoke — public surfaces', () => {
     await page.waitForLoadState('networkidle')
     await runAxe(page, 'Leaderboard')
   })
+
+  base('Premium', async ({ page }) => {
+    await page.goto('/en/premium')
+    await page.waitForLoadState('networkidle')
+    await runAxe(page, 'Premium')
+  })
 })
 
 authTest.describe('a11y smoke — authenticated surfaces', () => {
@@ -62,5 +64,11 @@ authTest.describe('a11y smoke — authenticated surfaces', () => {
     await authenticatedPage.goto('/en/profile')
     await authenticatedPage.waitForLoadState('networkidle')
     await runAxe(authenticatedPage, 'Profile')
+  })
+
+  authTest('Game', async ({ authenticatedPage }) => {
+    await authenticatedPage.goto('/en/play')
+    await authenticatedPage.waitForLoadState('networkidle')
+    await runAxe(authenticatedPage, 'Game')
   })
 })

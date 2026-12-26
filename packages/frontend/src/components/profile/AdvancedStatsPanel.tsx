@@ -13,7 +13,7 @@ function formatMs(ms: number): string {
 }
 
 export function AdvancedStatsPanel() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [stats, setStats] = useState<AdvancedStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -105,22 +105,22 @@ export function AdvancedStatsPanel() {
           <StatTile
             icon={<Sparkles className="size-4 text-warning" />}
             label={t('advancedStats.bestScore')}
-            value={stats.bestScore.toLocaleString()}
+            value={stats.bestScore.toLocaleString(i18n.language)}
           />
           <StatTile
             icon={<TrendingUp className="size-4 text-success" />}
             label={t('advancedStats.averageScore')}
-            value={stats.averageScore.toLocaleString()}
+            value={stats.averageScore.toLocaleString(i18n.language)}
           />
           <StatTile
             icon={<BarChart3 className="size-4 text-primary" />}
             label={t('advancedStats.completedSessions')}
-            value={stats.totalCompletedSessions.toLocaleString()}
+            value={stats.totalCompletedSessions.toLocaleString(i18n.language)}
           />
           <StatTile
             icon={<Sparkles className="size-4 text-neon-pink" />}
             label={t('advancedStats.perfectSessions')}
-            value={stats.perfectSessions.toLocaleString()}
+            value={stats.perfectSessions.toLocaleString(i18n.language)}
           />
         </div>
 
@@ -168,14 +168,14 @@ export function AdvancedStatsPanel() {
                   <li
                     key={m.month}
                     className="flex flex-col items-center gap-1 flex-1 min-w-0"
-                    aria-label={`${m.month} · ${m.totalScore.toLocaleString()} ${t('leaderboard.points')}`}
+                    aria-label={`${m.month} · ${m.totalScore.toLocaleString(i18n.language)} ${t('leaderboard.points')}`}
                   >
                     <span className="text-[11px] font-medium tabular-nums text-muted-foreground" aria-hidden="true">
-                      {m.totalScore.toLocaleString()}
+                      {m.totalScore.toLocaleString(i18n.language)}
                     </span>
                     <div className="w-full flex flex-col justify-end h-24" aria-hidden="true">
                       <div
-                        className="w-full rounded-t bg-linear-to-t from-primary to-neon-pink"
+                        className="w-full rounded-t bg-linear-to-t from-neon-purple to-neon-pink"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>

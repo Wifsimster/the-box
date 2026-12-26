@@ -40,7 +40,7 @@ function PaginationDots({
               "size-2 rounded-full transition-colors",
               index === current
                 ? "bg-primary"
-                : "bg-muted-foreground/30 group-hover:bg-muted-foreground/50"
+                : "bg-muted-foreground/60 group-hover:bg-muted-foreground"
             )}
           />
         </button>

@@ -32,7 +32,7 @@ export function PremiumBadge({ entitlement }: { entitlement: BillingEntitlement 
         aria-hidden
       />
       {entitlement.cancelAtPeriodEnd && (
-        <span className="ml-1 text-[10px] uppercase tracking-wide text-warning">
+        <span className="ml-1 text-xs uppercase tracking-wide text-warning">
           {t('admin.users.premium.cancelling')}
         </span>
       )}

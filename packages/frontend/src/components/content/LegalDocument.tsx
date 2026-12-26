@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, ListOrdered, type LucideIcon } from 'lucide-react'
@@ -7,16 +7,6 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useLocalizedPath } from '@/hooks/useLocalizedPath'
 import { ContentPage } from './ContentPage'
-
-const emptySubscribe = () => () => {}
-let cachedLastUpdated: string | null = null
-const getLastUpdatedSnapshot = () => {
-  if (cachedLastUpdated === null) {
-    cachedLastUpdated = new Date().toLocaleDateString()
-  }
-  return cachedLastUpdated
-}
-const getLastUpdatedServerSnapshot = (): string | null => null
 
 export interface LegalSection {
   title: string
@@ -28,6 +18,7 @@ interface LegalDocumentProps {
   title: string
   intro: string
   lastUpdatedLabel: string
+  lastUpdated: string
   idPrefix: string
   sections: LegalSection[]
 }
@@ -37,22 +28,22 @@ export function LegalDocument({
   title,
   intro,
   lastUpdatedLabel,
+  lastUpdated,
   idPrefix,
   sections,
 }: LegalDocumentProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { localizedPath } = useLocalizedPath()
   const [tocOpen, setTocOpen] = useState(false)
-  const lastUpdated = useSyncExternalStore(
-    emptySubscribe,
-    getLastUpdatedSnapshot,
-    getLastUpdatedServerSnapshot
-  )
+  const formattedDate = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(lastUpdated))
 
   return (
     <ContentPage icon={icon} title={title} subtitle={intro}>
       <p className="text-center text-sm text-muted-foreground">
-        {lastUpdatedLabel}: {lastUpdated}
+        {lastUpdatedLabel}: <time dateTime={lastUpdated}>{formattedDate}</time>
       </p>
 
       <Card>

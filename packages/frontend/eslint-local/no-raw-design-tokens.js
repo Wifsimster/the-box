@@ -1,11 +1,14 @@
 const HEX_COLOR_RE = /#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b/
+const SHORT_HEX_RE = /^#[0-9a-fA-F]{3,4}$/
 const RAW_COLOR_FN_RE = /(?<![a-zA-Z])(?:rgba?|oklch|oklab|hsla?|color)\(/
-const PALETTE_CLASS_RE = /\b(?:bg|text|border|ring|from|to|via|fill|stroke|decoration|outline|divide|placeholder|caret|accent|shadow)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}/g
+const COLOR_PREFIX = '(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|from|to|via|fill|stroke|decoration|outline|divide|placeholder|caret|accent|shadow)'
+const PALETTE_CLASS_RE = new RegExp(String.raw`\b${COLOR_PREFIX}-(?:(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}|(?:white|black)\b)`, 'g')
 const ARBITRARY_CLASS_RE = /\b(?:bg|text|border|ring|shadow|from|to|via|fill|stroke|decoration|outline)-\[([^[\]]+)\]/g
-const VAR_RE = /\bvar\(--/
+const VAR_CALL_RE = /\bvar\(--[\w-]+\)/g
 
 function containsRawColor(value) {
-  return RAW_COLOR_FN_RE.test(value) || HEX_COLOR_RE.test(value)
+  const bare = value.replace(VAR_CALL_RE, '')
+  return RAW_COLOR_FN_RE.test(bare) || HEX_COLOR_RE.test(bare) || SHORT_HEX_RE.test(bare.trim())
 }
 
 export default {
@@ -29,7 +32,7 @@ export default {
     function check(node, value) {
       if (!value || typeof value !== 'string') return
 
-      if (containsRawColor(value) && !VAR_RE.test(value)) {
+      if (containsRawColor(value)) {
         const fn = value.match(RAW_COLOR_FN_RE)
         const hex = value.match(HEX_COLOR_RE)
         const match = fn ? fn[0] : hex ? hex[0] : value
@@ -50,7 +53,7 @@ export default {
       ARBITRARY_CLASS_RE.lastIndex = 0
       while ((arbMatch = ARBITRARY_CLASS_RE.exec(value)) !== null) {
         const inner = arbMatch[1]
-        if (containsRawColor(inner) && !VAR_RE.test(inner)) {
+        if (containsRawColor(inner)) {
           context.report({
             node,
             messageId: 'arbitraryColor',

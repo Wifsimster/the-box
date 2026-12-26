@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocalizedPath } from '@/hooks/useLocalizedPath'
 import { useOpenChangelog } from '@/components/pwa'
 import { useFeatures } from '@/hooks/useFeatures'
+import { useConsentStore } from '@/stores/consentStore'
 import { STUDIO } from '@/lib/studio'
 import { format } from 'date-fns'
 
@@ -18,6 +19,7 @@ export function Footer() {
   const { localizedPath } = useLocalizedPath()
   const openChangelog = useOpenChangelog()
   const features = useFeatures()
+  const reopenConsent = useConsentStore((s) => s.reopen)
   const [currentYear] = useState(() => new Date().getFullYear())
 
   const formattedBuildTime = buildTime
@@ -48,6 +50,9 @@ export function Footer() {
         >
           {t('footer.cookies')}
         </Link>
+        <button type="button" onClick={reopenConsent} className={footerLinkClass}>
+          {t('footer.consent')}
+        </button>
         <Link
           to={localizedPath('/faq')}
           className={footerLinkClass}

@@ -8,6 +8,7 @@ import { useGeoStore } from '@/stores/geoStore'
 const SOCKET_URL = import.meta.env.VITE_API_URL || undefined
 
 let socket: Socket | null = null
+let currentUserId: string | null = null
 
 function createSocket(): Socket {
     const path = SOCKET_URL ? `${SOCKET_URL}/geo` : '/geo'
@@ -25,32 +26,26 @@ function createSocket(): Socket {
 }
 
 function getGeoSocket(): Socket {
-    if (!socket) socket = createSocket()
+    if (socket) return socket
+    socket = createSocket()
+    socket.on('connect', () => {
+        if (currentUserId) socket?.emit('join_user', currentUserId)
+    })
+    socket.on('geo:contribution:rewarded', (e: GeoRewardedEvent) => {
+        useGeoStore.getState().ingestRewardedEvent(e)
+    })
+    socket.on('geo:contributor:tier_up', (e: GeoTierUpEvent) => {
+        useGeoStore.getState().ingestTierUpEvent(e)
+    })
     return socket
 }
 
 export function connectGeoSocket(userId: string | null | undefined): void {
+    const nextUserId = userId ?? null
     const s = getGeoSocket()
-
-    const join = (): void => {
-        if (userId) s.emit('join_user', userId)
+    if (nextUserId !== currentUserId) {
+        currentUserId = nextUserId
+        s.disconnect()
     }
-
-    if (s.connected) {
-        join()
-        return
-    }
-
-    if (!(s as unknown as { _wired?: boolean })._wired) {
-        s.on('connect', join)
-        s.on('geo:contribution:rewarded', (e: GeoRewardedEvent) => {
-            useGeoStore.getState().ingestRewardedEvent(e)
-        })
-        s.on('geo:contributor:tier_up', (e: GeoTierUpEvent) => {
-            useGeoStore.getState().ingestTierUpEvent(e)
-        })
-        ;(s as unknown as { _wired?: boolean })._wired = true
-    }
-
-    s.connect()
+    if (currentUserId && !s.connected) s.connect()
 }

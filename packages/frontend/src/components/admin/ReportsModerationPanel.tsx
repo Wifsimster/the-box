@@ -98,7 +98,7 @@ export function ReportsModerationPanel() {
     return (
         <Card>
             <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 space-y-0">
-                <CardTitle className="flex items-center gap-2 text-base min-w-0">
+                <CardTitle as="h2" className="flex items-center gap-2 text-base min-w-0">
                     <Flag className="size-4 text-neon-pink shrink-0" aria-hidden="true" />
                     <span className="truncate">{t('admin.reports.title')}</span>
                 </CardTitle>

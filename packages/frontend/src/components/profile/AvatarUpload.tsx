@@ -230,17 +230,17 @@ export function AvatarUpload({
           className="relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-full"
           aria-label={t('profile.avatar.change')}
         >
-          <Avatar className="size-24 sm:size-32 border-4 border-primary/20 shadow-xl transition-colors duration-200 group-hover:border-primary/40">
+          <Avatar className="size-24 sm:size-32 border-4 border-primary/20 shadow-cta transition-colors duration-(--duration-fast) group-hover:border-primary/40">
             <AvatarImage
               src={currentAvatarUrl || undefined}
-              alt={userName || 'User'}
+              alt={userName ?? ''}
             />
-            <AvatarFallback className="text-2xl sm:text-3xl font-bold bg-linear-to-br from-primary/20 to-primary/5 text-primary">
+            <AvatarFallback className="text-2xl sm:text-3xl font-bold bg-primary/15 text-primary">
               {userInitials}
             </AvatarFallback>
           </Avatar>
           <span
-            className="absolute bottom-0 right-0 flex size-9 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-md transition-transform motion-safe:group-hover:scale-110"
+            className="absolute bottom-0 right-0 flex size-9 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-cta transition-transform motion-safe:group-hover:scale-110"
             aria-hidden="true"
           >
             <Camera className="size-4" />
@@ -281,12 +281,12 @@ export function AvatarUpload({
             </Suspense>
           ) : (
             <>
-              <Avatar className="size-28 sm:size-32 border-4 border-primary/20 shadow-xl">
+              <Avatar className="size-28 sm:size-32 border-4 border-primary/20 shadow-cta">
                 <AvatarImage
                   src={currentAvatarUrl || undefined}
-                  alt={userName || 'User'}
+                  alt={userName ?? ''}
                 />
-                <AvatarFallback className="text-3xl font-bold bg-linear-to-br from-primary/20 to-primary/5 text-primary">
+                <AvatarFallback className="text-3xl font-bold bg-primary/15 text-primary">
                   {userInitials}
                 </AvatarFallback>
               </Avatar>

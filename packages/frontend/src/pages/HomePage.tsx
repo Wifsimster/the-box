@@ -6,6 +6,7 @@ import { useOnline } from '@/hooks/useOnline'
 import { useSession } from '@/lib/auth-client'
 import { gameApi } from '@/lib/api/game'
 import { useNextDailyCountdown } from '@/hooks/useNextDailyCountdown'
+import { BoxMark } from '@/components/layout/BoxMark'
 import { WelcomeModal } from '@/components/onboarding/WelcomeModal'
 import { StreakRiskBanner } from '@/components/daily-login/StreakRiskBanner'
 import { HomeAchievementTeaser } from '@/components/home/HomeAchievementTeaser'
@@ -230,17 +231,16 @@ export default function HomePage() {
           })}
           className="text-center"
         >
-          <m.img
-            src={isTodayCompleted ? '/logo.svg' : '/logo-open.svg'}
-            alt=""
-            aria-hidden="true"
+          <m.div
             {...motionProps({
               initial: { scale: 0.8 },
               animate: { scale: 1 },
               transition: { duration: 0.5, delay: 0.2 },
             })}
-            className="size-14 sm:size-20 md:size-24 mb-3 sm:mb-5 md:mb-6 mx-auto"
-          />
+            className="group size-14 sm:size-20 md:size-24 mb-3 sm:mb-5 md:mb-6 mx-auto"
+          >
+            <BoxMark open={!isTodayCompleted} className="size-full" />
+          </m.div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-2 sm:mb-4 gradient-gaming-title">
             {t('home.headline')}

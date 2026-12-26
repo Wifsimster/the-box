@@ -3,6 +3,7 @@ import { useGameStore } from '@/stores/gameStore'
 import { useDailyLoginStore } from '@/stores/dailyLoginStore'
 import { useAuth } from '@/hooks/useAuth'
 import { gameApi } from '@/lib/api/game'
+import { utcDateString } from '@/lib/utcDate'
 import type { LetterRevealState } from '@/types'
 
 const LEADING_ARTICLE = /^(?:(?:the|an|a|les|le|la)(?=\s)|l')/i
@@ -40,7 +41,7 @@ export interface UseLetterRevealResult {
 export function useLetterReveal(): UseLetterRevealResult {
   const [isRevealing, setIsRevealing] = useState(false)
   const [lastRevealedLetter, setLastRevealedLetter] = useState<string | null>(null)
-  const [todayStr] = useState(() => new Date().toISOString().split('T')[0])
+  const [todayStr] = useState(() => utcDateString())
 
   const { session } = useAuth()
   const { inventory, fetchInventory } = useDailyLoginStore()

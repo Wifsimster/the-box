@@ -128,7 +128,7 @@ export function GeoGamersHealthCard() {
     return (
         <Card className="border-border bg-card/50">
             <CardHeader>
-                <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
+                <CardTitle as="h2" className="flex flex-wrap items-center justify-between gap-2 text-base">
                     <span>{t('admin.geogamersHealth.title')}</span>
                     <span
                         className={cn(

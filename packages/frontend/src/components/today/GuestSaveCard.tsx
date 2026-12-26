@@ -28,7 +28,7 @@ export function GuestSaveCard({ rank, totalPlayers, className }: GuestSaveCardPr
             {hasRank ? t('today.guestRankBody') : t('today.guestSaveBody')}
           </p>
         </div>
-        <Button variant="gaming" asChild>
+        <Button variant="outline" asChild>
           <Link to={localizedPath('/register')}>{t('today.guestSaveCta')}</Link>
         </Button>
       </CardContent>

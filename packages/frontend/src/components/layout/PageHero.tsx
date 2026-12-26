@@ -58,7 +58,7 @@ export function PageHero({
               className="mb-4 sm:mb-5 md:mb-6"
             >
               <GradientIcon
-                icon={<Icon className="size-8 sm:size-10 md:size-12 text-white" />}
+                icon={<Icon className="size-8 sm:size-10 md:size-12 text-primary-foreground" />}
                 size="lg"
                 className="size-16 sm:size-20 md:size-24 sm:rounded-2xl"
               />

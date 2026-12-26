@@ -63,7 +63,19 @@
     "results": "Results",
     "about": "About The Box",
     "otherModes": "More",
-    "rules": "How to play"
+    "rules": "How to play",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "pickDate": "Pick a date",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "morePages": "More pages",
+    "goToPage": "Go to page {{page}}",
+    "notificationsRegion": "Notifications",
+    "closeNotification": "Dismiss notification"
   },
   "nav": {
     "primary": "Primary navigation",
@@ -448,6 +460,7 @@
     "unguessedGame": "{{count}} game not found",
     "unguessedGames": "{{count}} games not found",
     "results": {
+      "percentileFirst": "You're leading the board!",
       "percentileTop": "You're in the top {{percent}}%!",
       "rankOf": "Rank #{{rank}} of {{total}} players"
     },
@@ -568,7 +581,8 @@
       "notFound": "This game session was not found or has expired",
       "network": "Network connection failed. Check your connection and try again.",
       "unexpected": "Something went wrong. Please try again.",
-      "sessionNotInitialized": "The game session isn't ready yet. Please reload the page."
+      "sessionNotInitialized": "The game session isn't ready yet. Please reload the page.",
+      "resynced": "Your game was out of date, so we reloaded it. Try again."
     },
     "offlineGuess": "You're offline — your guess can't be sent."
   },
@@ -858,6 +872,7 @@
       "userAlreadyExists": "An account with this email already exists",
       "userNotFound": "No account found with these credentials",
       "invalidPassword": "The password you entered is incorrect",
+      "invalidCredentials": "Incorrect email/username or password",
       "emailNotVerified": "Please verify your email before logging in",
       "weakPassword": "Password is too weak. Use a stronger password",
       "usernameTaken": "This username is already taken",
@@ -925,6 +940,7 @@
         "retry": "Retry"
       },
       "drawer": {
+        "description": "Maps fetched for this game, to pick zone by zone.",
         "title": "Game maps",
         "noCandidates": "No maps fetched for this game yet.",
         "worldZone": "World",
@@ -1140,6 +1156,7 @@
         "tiers": {
           "registry": "Tier 1 — Registry",
           "fandom": "Tier 2 — Fandom",
+          "mapgenie": "MapGenie",
           "strategywiki": "Tier 3 — StrategyWiki",
           "fextralife": "Tier 4 — Fextralife",
           "wand": "Tier 5 — Wand",
@@ -1625,8 +1642,6 @@
       "clearDailyDataRunning": "Clearing daily data...",
       "refreshGameAliases": "Refresh Aliases",
       "refreshGameAliasesRunning": "Refreshing aliases...",
-      "recalculateScores": "Recalculate Scores",
-      "recalculateScoresRunning": "Recalculating scores...",
       "streakRiskEmail": "Streak Risk Email",
       "streakRiskEmailRunning": "Sending streak risk emails...",
       "relanceEmail": "Re-engagement Email",
@@ -1650,7 +1665,6 @@
         "cleanupAnonymousUsers": "Removes inactive anonymous user accounts to optimize the database and free up space.",
         "clearDailyData": "Clears all game session data for the current day's daily challenge. This allows users to replay the challenge.",
         "refreshGameAliases": "Adds RAWG alternative titles (including French titles) to existing games as accepted answers. Imports no games or screenshots and never removes an alias. Runs 100 games per batch, chained automatically.",
-        "recalculateScores": "Recalculates scores for all completed game sessions using the current scoring algorithm. Ensures historical data reflects the latest scoring rules.",
         "streakRiskEmail": "Sends an alert email to players whose daily streak is about to expire, encouraging them to come back and play.",
         "relanceEmail": "Sends a re-engagement email to registered users who haven't played yet, encouraging them to try their first challenge.",
         "inactiveUserReminder": "Sends a win-back email to long-inactive users to invite them back to the platform.",
@@ -2074,6 +2088,7 @@
     "allRightsReserved": "All rights reserved.",
     "terms": "Terms of Use",
     "privacy": "Privacy Policy",
+    "consent": "Privacy choices",
     "cookies": "Cookie Policy",
     "faq": "FAQ",
     "rules": "Game Rules",
@@ -2933,7 +2948,13 @@
       "closeToPromotion": "Promotion imminent!",
       "placeholder": "Tag screenshots to earn hint tokens and a Crowdsourcer tier.",
       "unlockLabel": "Contribute unlocks after",
-      "unlockDays": "days played"
+      "unlockDays": "days played",
+      "tiers": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "diamond": "Diamond"
+      }
     },
     "map": {
       "ariaPin": "Pin a location on the map. Use the arrow keys to move the cursor, then press Enter to drop the pin.",
@@ -2954,6 +2975,11 @@
   "apiErrors": {
     "default": "Something went wrong. Please try again.",
     "GEOGAMERS_UNAVAILABLE": "Panorama isn't available right now.",
+    "GEO_HISTORY_PRESENT": "Reset refused: games already played use these maps, and their history would be lost.",
+    "CANNOT_CANCEL": "This job is already running and can no longer be cancelled.",
+    "JOKER_NOT_ALLOWED": "The joker isn't available for this game.",
+    "JOKER_ALREADY_USED": "Joker already used this season.",
+    "NO_ALTERNATE": "No other panorama is available right now.",
     "GEO_COMMUNITY_DISABLED": "Geo mode isn't available on this deployment.",
     "NETWORK_ERROR": "Network error. Please check your connection.",
     "VALIDATION_ERROR": "The information you entered is invalid.",
@@ -2966,6 +2992,7 @@
     "MISSING_PARAMS": "Some required information is missing.",
     "INVALID_SESSION_ID": "Invalid session.",
     "SESSION_NOT_FOUND": "Session not found or not completed.",
+    "SESSION_NOT_COMPLETED": "This game is still in progress. Finish it to see its details.",
     "SESSION_ALREADY_COMPLETED": "You have already completed this challenge.",
     "CHALLENGE_ALREADY_COMPLETED": "You have already completed this challenge.",
     "INVALID_SCORE": "Score must be a valid number.",
@@ -3302,6 +3329,16 @@
     "copyCode": "Copy the invite code",
     "host": "Host",
     "disconnected": "Disconnected",
+    "timeLeft_one": "{{count}} second left",
+    "timeLeft_other": "{{count}} seconds left",
+    "errors": {
+      "default": "That didn't go through. Try again.",
+      "NOT_FOUND": "Party not found. Check the code.",
+      "LOBBY_FULL": "This party is full.",
+      "NOT_LOBBY": "This party has already started.",
+      "NOT_HOST": "Only the host can do that.",
+      "NOT_ENOUGH_CONTENT": "Not enough panoramas available for that many rounds."
+    },
     "wrongGuess_one": "Wrong — 1 try left",
     "wrongGuess_other": "Wrong — {{count}} tries left",
     "forceReveal": "Close the round",

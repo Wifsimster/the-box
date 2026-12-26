@@ -46,7 +46,7 @@ export function ImmersiveLayout({
     return (
         <div
             className={cn(
-                'relative flex flex-col bg-black text-foreground',
+                'relative flex flex-col bg-scrim text-foreground',
                 isImmersive
                     ? 'fixed inset-0 z-50 h-[100dvh]'
                     : 'h-[var(--page-h)]',
@@ -55,7 +55,7 @@ export function ImmersiveLayout({
         >
             {(topBar || topRight) && (
                 <div
-                    className="z-30 border-b border-white/10 bg-black/70 backdrop-blur"
+                    className="z-30 border-b border-on-scrim/10 bg-scrim/70 backdrop-blur"
                     style={{
                         paddingTop: isImmersive ? 'env(safe-area-inset-top, 0px)' : undefined,
                         paddingLeft: 'env(safe-area-inset-left, 0px)',
@@ -78,7 +78,7 @@ export function ImmersiveLayout({
                     <div className="absolute inset-0">{hero}</div>
                 ) : (
                 <div
-                    className="absolute inset-0 grid grid-rows-(--geo-mobile-rows) transition-[grid-template-rows] duration-300 motion-reduce:transition-none md:grid-rows-1 md:[grid-template-columns:var(--geo-desktop-cols)] md:transition-[grid-template-columns] motion-reduce:md:transition-none"
+                    className="absolute inset-0 grid grid-rows-(--geo-mobile-rows) transition-[grid-template-rows] duration-(--duration-normal) motion-reduce:transition-none md:grid-rows-1 md:[grid-template-columns:var(--geo-desktop-cols)] md:transition-[grid-template-columns] motion-reduce:md:transition-none"
                     style={deckStyle}
                 >
                     <Panel
@@ -91,7 +91,7 @@ export function ImmersiveLayout({
                                 </span>
                             </>
                         }
-                        className="border-b border-white/10 md:border-b-0 md:border-r"
+                        className="border-b border-on-scrim/10 md:border-b-0 md:border-r"
                         cornerAction={
                             <button
                                 type="button"
@@ -99,7 +99,7 @@ export function ImmersiveLayout({
                                 aria-pressed={photoFocused}
                                 aria-controls="geo-panel-photo"
                                 aria-label={photoToggleLabel}
-                                className="pointer-events-auto absolute bottom-2 right-2 z-20 inline-flex size-11 items-center justify-center rounded-full border border-white/10 bg-black/60 text-white shadow-lg backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink md:hidden"
+                                className="pointer-events-auto absolute bottom-2 right-2 z-20 inline-flex size-11 items-center justify-center rounded-full border border-on-scrim/10 bg-scrim/60 text-on-scrim shadow-overlay backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink md:hidden"
                             >
                                 {photoFocused ? (
                                     <Minimize2 className="size-5" aria-hidden />
@@ -145,7 +145,7 @@ export function ImmersiveLayout({
                                     'geo.play.expandMap',
                                     'Keep the map enlarged',
                                 )}
-                                className="pointer-events-auto absolute right-3 top-3 z-20 hidden size-9 items-center justify-center rounded-full bg-black/55 text-white shadow backdrop-blur hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink md:inline-flex"
+                                className="pointer-events-auto absolute right-3 top-3 z-20 hidden size-9 items-center justify-center rounded-full bg-scrim/55 text-on-scrim shadow backdrop-blur hover:bg-scrim/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink md:inline-flex"
                             >
                                 {mapPinned ? (
                                     <Minimize2 className="size-4" aria-hidden />
@@ -175,7 +175,7 @@ export function ImmersiveLayout({
 
             {bottomDock && (
                 <div
-                    className="z-40 border-t border-white/10 bg-black/70 backdrop-blur"
+                    className="z-40 border-t border-on-scrim/10 bg-scrim/70 backdrop-blur"
                     style={{
                         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
                     }}
@@ -218,7 +218,7 @@ function Panel({
             {...handlers}
         >
             {children}
-            <div className="pointer-events-none absolute left-3 top-3 z-20 hidden items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white shadow backdrop-blur md:inline-flex">
+            <div className="pointer-events-none absolute left-3 top-3 z-20 hidden items-center gap-1.5 rounded-full bg-scrim/55 px-2.5 py-1 text-xs font-medium text-on-scrim shadow backdrop-blur md:inline-flex">
                 {tag}
             </div>
             {cornerAction}

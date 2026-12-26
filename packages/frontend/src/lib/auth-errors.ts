@@ -6,13 +6,22 @@ interface BetterAuthError {
 
 function mapAuthErrorToTranslationKey(error: unknown): string {
     if (!error) {
-        return 'auth.unknownError';
+        return 'auth.errors.unknownError';
     }
 
     if (typeof error === 'object' && error !== null) {
         const authError = error as BetterAuthError;
         const message = authError.message?.toLowerCase() || '';
         const code = authError.code?.toLowerCase() || '';
+
+        if (
+            code === 'invalid_email_or_password' ||
+            code === 'invalid_username_or_password' ||
+            message.includes('invalid email or password') ||
+            message.includes('invalid username or password')
+        ) {
+            return 'auth.errors.invalidCredentials';
+        }
 
         if (
             message.includes('already exists') ||

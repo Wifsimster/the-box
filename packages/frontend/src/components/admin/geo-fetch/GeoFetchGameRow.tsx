@@ -27,7 +27,7 @@ const STAGE_META: Record<
   fetching_candidates: { Icon: Loader2, color: 'text-neon-purple', labelKey: 'admin.geoFetch.stages.fetching_candidates', fallback: 'Recherche images' },
   awaiting_curation: { Icon: AlertTriangle, color: 'text-warning', labelKey: 'admin.geoFetch.stages.awaiting_curation', fallback: 'À valider' },
   ready: { Icon: CheckCircle2, color: 'text-success', labelKey: 'admin.geoFetch.stages.ready', fallback: 'Prêt' },
-  blocked: { Icon: XCircle, color: 'text-error', labelKey: 'admin.geoFetch.stages.blocked', fallback: 'Bloqué' },
+  blocked: { Icon: XCircle, color: 'text-destructive', labelKey: 'admin.geoFetch.stages.blocked', fallback: 'Bloqué' },
 }
 
 export const GeoFetchGameRow = memo(function GeoFetchGameRow({ row, onOpen }: Props) {

@@ -95,7 +95,7 @@ export function InstallPromptBanner() {
       aria-labelledby="pwa-install-banner-title"
       aria-describedby="pwa-install-banner-desc"
       className={cn(
-        'fixed inset-x-3 top-auto bottom-[var(--bottom-nav-space)] z-50 m-0 w-auto max-h-none max-w-none rounded-xl border bg-card/95 shadow-lg backdrop-blur md:bottom-3',
+        'fixed inset-x-3 top-auto bottom-[var(--bottom-nav-space)] z-50 m-0 w-auto max-h-none max-w-none rounded-xl border bg-card/95 shadow-overlay backdrop-blur md:bottom-3',
         'border-border py-3 pl-4 pr-1 flex gap-2 items-start sm:max-w-md sm:left-auto sm:right-3',
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4',
       )}

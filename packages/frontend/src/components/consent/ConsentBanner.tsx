@@ -16,18 +16,23 @@ const checkboxClass =
   'mt-0.5 size-5 shrink-0 rounded border-border bg-background/50 accent-neon-purple'
 
 export function ConsentBanner() {
+  const shouldShow = useConsentStore(selectShouldShowConsentBanner)
+  return shouldShow ? <ConsentDialog /> : null
+}
+
+function ConsentDialog() {
   const { t } = useTranslation()
   const { localizedPath } = useLocalizedPath()
-  const shouldShow = useConsentStore(selectShouldShowConsentBanner)
   const acceptAll = useConsentStore((s) => s.acceptAll)
   const rejectNonEssential = useConsentStore((s) => s.rejectNonEssential)
   const setPreferences = useConsentStore((s) => s.setPreferences)
 
-  const [showPreferences, setShowPreferences] = useState(false)
-  const [analytics, setAnalytics] = useState(true)
-  const [support, setSupport] = useState(true)
+  const savedAnalytics = useConsentStore((s) => s.analytics)
+  const savedSupport = useConsentStore((s) => s.support)
 
-  if (!shouldShow) return null
+  const [showPreferences, setShowPreferences] = useState(false)
+  const [analytics, setAnalytics] = useState(savedAnalytics ?? false)
+  const [support, setSupport] = useState(savedSupport ?? false)
 
   const optionalCategories = [
     {
@@ -54,7 +59,7 @@ export function ConsentBanner() {
       aria-describedby="consent-banner-desc"
       className={cn(
         'fixed inset-x-0 bottom-[var(--bottom-nav-space)] z-[45] border-t border-border bg-card/95 backdrop-blur-md',
-        'motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-300',
+        'motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-(--duration-normal)',
         'md:bottom-0 md:pb-[env(safe-area-inset-bottom)]',
       )}
     >

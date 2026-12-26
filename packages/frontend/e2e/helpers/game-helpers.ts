@@ -77,6 +77,12 @@ export async function loginAsUser(page: Page) {
   await closeDailyRewardModal(page)
 }
 
+export async function visitAsNewGuest(page: Page) {
+  await page.context().clearCookies()
+  await page.goto('/en')
+  await page.evaluate(() => localStorage.removeItem('game-session'))
+}
+
 export async function loginAsAdmin(page: Page) {
   await page.goto('/en/login')
   await page.waitForSelector('form')

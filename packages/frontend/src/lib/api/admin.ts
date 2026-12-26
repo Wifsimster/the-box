@@ -11,7 +11,8 @@ export async function fetchAdminJson<T>(
   })
   const json = await res.json().catch(() => ({}))
   if (!res.ok || !json?.success) {
-    throw new Error(json?.error?.code ?? `request failed: ${res.status}`)
+    const code: string | undefined = json?.error?.code
+    throw Object.assign(new Error(code ?? `request failed: ${res.status}`), { code })
   }
   return json.data as T
 }
@@ -415,53 +416,6 @@ export const adminApi = {
       credentials: 'include',
     })
     return handleResponse<{ importState: ImportState; job: { id: string; name: string } }>(response)
-  },
-
-  async startRecalculateScores(config?: {
-    batchSize?: number
-    dryRun?: boolean
-    startDate?: string
-    endDate?: string
-  }): Promise<{ recalculateState: ImportState; job: { id: string; name: string } }> {
-    const response = await fetch('/api/admin/jobs/recalculate-scores/start', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(config || {}),
-    })
-    return handleResponse<{ recalculateState: ImportState; job: { id: string; name: string } }>(response)
-  },
-
-  async getCurrentRecalculateScores(): Promise<{ recalculateState: ImportState | null }> {
-    const response = await fetch('/api/admin/jobs/recalculate-scores/current', {
-      credentials: 'include',
-    })
-    return handleResponse<{ recalculateState: ImportState | null }>(response)
-  },
-
-  async getRecalculateScoresState(id: number): Promise<{ recalculateState: ImportState }> {
-    const response = await fetch(`/api/admin/jobs/recalculate-scores/${id}`, {
-      credentials: 'include',
-    })
-    return handleResponse<{ recalculateState: ImportState }>(response)
-  },
-
-  async pauseRecalculateScores(id: number): Promise<{ recalculateState: ImportState }> {
-    const response = await fetch(`/api/admin/jobs/recalculate-scores/${id}/pause`, {
-      method: 'POST',
-      credentials: 'include',
-    })
-    return handleResponse<{ recalculateState: ImportState }>(response)
-  },
-
-  async resumeRecalculateScores(id: number): Promise<{ recalculateState: ImportState; job: { id: string; name: string } }> {
-    const response = await fetch(`/api/admin/jobs/recalculate-scores/${id}/resume`, {
-      method: 'POST',
-      credentials: 'include',
-    })
-    return handleResponse<{ recalculateState: ImportState; job: { id: string; name: string } }>(response)
   },
 
   async listUsers(params?: UsersListParams): Promise<UsersListResponse> {

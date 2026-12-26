@@ -18,7 +18,7 @@ export function ResultGameInfo({ game, isCorrect, userGuess }: ResultGameInfoPro
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.2 }}
-        className="relative w-28 h-36 sm:w-40 sm:h-52 mx-auto mb-3 sm:mb-4 rounded-lg overflow-hidden shadow-xl ring-2 ring-border"
+        className="relative w-28 h-36 sm:w-40 sm:h-52 mx-auto mb-3 sm:mb-4 rounded-lg overflow-hidden shadow-cta ring-2 ring-border"
       >
         {game.coverImageUrl ? (
           <img

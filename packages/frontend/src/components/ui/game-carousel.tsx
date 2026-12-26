@@ -331,7 +331,7 @@ export function GameCarousel({
                         const isActive = index === currentIndex
                         const zoomable = isActive && enableZoom
                         return (
-                            <CarouselItem key={image.url ?? `placeholder-${index}`} className="basis-full h-full pl-0 flex items-center justify-center overflow-hidden">
+                            <CarouselItem key={`${index}-${image.url ?? 'placeholder'}`} className="basis-full h-full pl-0 flex items-center justify-center overflow-hidden">
                                 {image.url ? (
                                     <div
                                         ref={zoomable ? zoom.containerRef : undefined}
@@ -354,7 +354,7 @@ export function GameCarousel({
                                             draggable={false}
                                             className={cn(
                                                 'size-full object-contain',
-                                                'transition-opacity duration-300',
+                                                'transition-opacity duration-(--duration-normal)',
                                                 loadedImages.has(index) ? 'opacity-100' : 'opacity-0',
                                                 imageClassName
                                             )}
@@ -394,7 +394,7 @@ export function GameCarousel({
             {enableZoom && (
                 <div className="absolute bottom-4 left-4 z-30 pointer-events-auto">
                     {showZoomCluster ? (
-                        <div className="flex flex-col items-center gap-1 bg-black/60 backdrop-blur-sm rounded-lg p-1.5 transition-all duration-200">
+                        <div className="flex flex-col items-center gap-1 bg-scrim/60 backdrop-blur-sm rounded-lg p-1.5 transition-all duration-(--duration-fast)">
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -418,7 +418,7 @@ export function GameCarousel({
                                 <ZoomOut className="size-4" />
                             </Button>
                             <div className={cn(
-                                "flex flex-col items-center gap-1 overflow-hidden transition-all duration-200",
+                                "flex flex-col items-center gap-1 overflow-hidden transition-all duration-(--duration-fast)",
                                 isAdjusted ? "max-h-20 opacity-100" : "max-h-0 opacity-0"
                             )}>
                                 <Button
@@ -440,7 +440,7 @@ export function GameCarousel({
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="size-9 rounded-full bg-black/60 backdrop-blur-sm text-foreground/70 hover:text-foreground hover:bg-black/70 opacity-80 transition-all duration-200"
+                            className="size-9 rounded-full bg-scrim/60 backdrop-blur-sm text-foreground/70 hover:text-foreground hover:bg-scrim/70 opacity-80 transition-all duration-(--duration-fast)"
                             onClick={openZoomControls}
                             title={t('game.zoom.open')}
                             aria-label={t('game.zoom.open')}

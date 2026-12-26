@@ -47,7 +47,7 @@ function StatCard({ icon, label, value, hint, accent = 'gradient' }: StatCardPro
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+        <CardTitle as="h2" className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
           {icon}
           {label}
         </CardTitle>
@@ -98,7 +98,7 @@ function MiniBarChart({ data, primaryLabel, secondaryLabel }: MiniBarChartProps)
                 title={`${secondaryLabel}: ${d.secondary}`}
               />
             </div>
-            <span className={`text-[10px] text-muted-foreground tabular-nums ${(data.length - 1 - i) % 2 ? 'invisible sm:visible' : ''}`}>
+            <span className={`text-xs text-muted-foreground tabular-nums ${(data.length - 1 - i) % 2 ? 'invisible sm:visible' : ''}`}>
               {d.label.slice(5)}
             </span>
           </div>
@@ -174,7 +174,7 @@ function FunnelSteps({ steps, lang }: FunnelStepsProps) {
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className={`h-full ${step.colorClass} transition-[width] duration-300`}
+              className={`h-full ${step.colorClass} transition-[width] duration-(--duration-normal)`}
               style={{ width: `${Math.min(100, Math.max(0, step.percent))}%` }}
             />
           </div>
@@ -340,7 +340,7 @@ export function UserAnalyticsPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base sm:text-lg">
+          <CardTitle as="h2" className="text-base sm:text-lg">
             {t('admin.analytics.timelineTitle')}
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm">
@@ -368,7 +368,7 @@ export function UserAnalyticsPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base sm:text-lg">
+          <CardTitle as="h2" className="text-base sm:text-lg">
             {t('admin.analytics.engagementTitle')}
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm">
@@ -453,7 +453,7 @@ export function UserAnalyticsPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base sm:text-lg">
+          <CardTitle as="h2" className="text-base sm:text-lg">
             {t('admin.analytics.dormancyTitle')}
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm">
@@ -481,7 +481,7 @@ export function UserAnalyticsPanel() {
               {
                 label: t('admin.analytics.dormancyDormant'),
                 value: data.dormancy.dormant,
-                colorClass: 'bg-score-low/80',
+                colorClass: 'bg-warning/80',
               },
               {
                 label: t('admin.analytics.dormancyLost'),
@@ -500,7 +500,7 @@ export function UserAnalyticsPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base sm:text-lg">
+          <CardTitle as="h2" className="text-base sm:text-lg">
             {t('admin.analytics.funnelTitle')}
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm">
@@ -542,7 +542,7 @@ export function UserAnalyticsPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+          <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg">
             <AlertTriangle className="size-4 text-warning" />
             {t('admin.analytics.atRiskTitle')}
           </CardTitle>

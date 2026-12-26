@@ -24,6 +24,7 @@ import { useGameStore } from '@/stores/gameStore'
 import { isTodayPath } from '@/lib/dailyFirst'
 import { useSession } from '@/lib/auth-client'
 import { useReferralCapture } from '@/hooks/useReferralCapture'
+import { useAnalytics } from '@/hooks/useAnalytics'
 import { ConsentBanner } from '@/components/consent/ConsentBanner'
 import { useApplyUserTheme } from '@/hooks/useApplyUserTheme'
 import { useLocalizedPath } from '@/hooks/useLocalizedPath'
@@ -144,6 +145,7 @@ function LanguageLayout() {
   }, [session?.user?.id])
 
   useApplyUserTheme(session?.user?.id)
+  useAnalytics()
 
   if (!lang || !SUPPORTED_LANGUAGES.includes(lang as SupportedLanguage)) {
     const browserLang = getBrowserLanguage()
@@ -168,7 +170,7 @@ function LanguageLayout() {
       <RouteSeo />
       <a
         href="#main-content"
-        className="sr-only rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-[calc(1rem_+_env(safe-area-inset-top))] focus:z-[100]"
+        className="sr-only rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-overlay focus:not-sr-only focus:fixed focus:left-4 focus:top-[calc(1rem_+_env(safe-area-inset-top))] focus:z-[100]"
       >
         {t('nav.skipToContent')}
       </a>

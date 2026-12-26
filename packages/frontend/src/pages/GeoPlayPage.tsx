@@ -121,6 +121,7 @@ export default function GeoPlayPage() {
 
     return (
         <div ref={rootRef} className="bg-background">
+            <h1 className="sr-only">{t('geo.play.title')}</h1>
             <GeoPlayDeck
                 fullscreen={{
                     isImmersive: fullscreen.isImmersive,

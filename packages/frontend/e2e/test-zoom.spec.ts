@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test'
 import {
-  loginAsUser,
+  visitAsNewGuest,
   waitForGameLoad,
   startDailyGame,
 } from './helpers/game-helpers'
 
 test.describe('Zoom Feature', () => {
   test.beforeEach(async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
   })
 
   test('should display zoom controls during gameplay', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { format, type Locale } from "date-fns"
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "./button"
@@ -27,6 +28,7 @@ export function DatePicker({
   className,
   disabled = false,
 }: DatePickerProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   const handlePrevDay = () => {
@@ -58,7 +60,7 @@ export function DatePicker({
         className="size-11 sm:size-9"
       >
         <ChevronLeft className="size-4" />
-        <span className="sr-only">Previous day</span>
+        <span className="sr-only">{t("common.previousDay")}</span>
       </Button>
 
       <Popover open={open} onOpenChange={setOpen}>
@@ -72,7 +74,7 @@ export function DatePicker({
             )}
           >
             <CalendarIcon className="size-4 text-neon-purple" />
-            {value ? format(value, formatStr, { locale }) : <span>Pick a date</span>}
+            {value ? format(value, formatStr, { locale }) : <span>{t("common.pickDate")}</span>}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="center">
@@ -104,7 +106,7 @@ export function DatePicker({
         className="size-11 sm:size-9"
       >
         <ChevronRight className="size-4" />
-        <span className="sr-only">Next day</span>
+        <span className="sr-only">{t("common.nextDay")}</span>
       </Button>
     </div>
   )

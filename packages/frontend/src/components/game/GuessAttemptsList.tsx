@@ -14,7 +14,7 @@ export function GuessAttemptsList({ attempts, compact = false }: GuessAttemptsLi
     return null
   }
 
-  const textSize = compact ? 'text-[10px]' : 'text-xs'
+  const textSize = 'text-xs'
   const padding = compact ? 'px-1.5 py-0.5' : 'px-2 py-0.5'
   const iconSize = compact ? 'size-2.5' : 'size-3'
 
@@ -38,13 +38,13 @@ export function GuessAttemptsList({ attempts, compact = false }: GuessAttemptsLi
             className={`inline-flex max-w-full items-center gap-1 rounded-full border ${padding} ${textSize} font-medium ${
               isCorrect
                 ? 'border-success/40 bg-success/10 text-success'
-                : 'border-destructive/40 bg-destructive/10 text-destructive line-through decoration-destructive/50'
+                : 'border-error/40 bg-error/10 text-foreground line-through decoration-error'
             }`}
           >
             {isCorrect ? (
               <CheckCircle2 className={`${iconSize} shrink-0`} aria-hidden="true" />
             ) : (
-              <XCircle className={`${iconSize} shrink-0`} aria-hidden="true" />
+              <XCircle className={`${iconSize} shrink-0 text-error`} aria-hidden="true" />
             )}
             <span className="min-w-0 break-words">{display}</span>
           </span>

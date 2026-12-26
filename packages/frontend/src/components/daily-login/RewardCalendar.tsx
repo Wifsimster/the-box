@@ -41,7 +41,7 @@ export function RewardCalendar({
                 style={{ left: railInset, right: railInset }}
             >
                 <div
-                    className="h-full rounded-full bg-linear-to-r from-neon-purple to-neon-pink motion-safe:transition-[width] motion-safe:duration-700"
+                    className="h-full rounded-full bg-linear-to-r from-neon-purple to-neon-pink motion-safe:transition-[width] motion-safe:duration-(--duration-slow)"
                     style={{ width: `${fillRatio * 100}%` }}
                 />
             </div>
@@ -71,7 +71,7 @@ export function RewardCalendar({
                                 className={cn(
                                     'relative flex items-center justify-center rounded-full border-2 bg-card transition-all',
                                     isChest ? 'size-10 sm:size-12' : 'size-9 sm:size-11 mt-0.5 sm:mt-0.5',
-                                    isClaimed && 'border-transparent bg-linear-to-br from-neon-purple to-neon-pink text-white',
+                                    isClaimed && 'border-transparent bg-linear-to-br from-neon-purple to-neon-pink text-primary-foreground',
                                     !isClaimed && rarityStyle.cell,
                                     isToday && !isClaimed && cn('ring-2 ring-offset-2 ring-offset-card', rarityStyle.ring),
                                     isToday && isClaimed && 'ring-2 ring-neon-pink/40 ring-offset-2 ring-offset-card',

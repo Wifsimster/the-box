@@ -108,8 +108,8 @@ export function AccountDataCard({ username }: AccountDataCardProps) {
           </Button>
         </div>
 
-        <div className="space-y-2 rounded-lg border border-error/30 bg-error/5 p-4">
-          <h3 className="flex items-center gap-2 text-sm font-medium text-error">
+        <div className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-4">
+          <h3 className="flex items-center gap-2 text-sm font-medium text-destructive">
             <AlertTriangle className="size-4" />
             {t('accountData.deleteTitle')}
           </h3>

@@ -714,14 +714,14 @@ function QueueSidebar({
                                                         {primary}
                                                     </span>
                                                 </div>
-                                                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                                                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                                                     <span>
                                                         {t(`admin.geo.gamesList.count.${statusFilter}`, {
                                                             count: primary,
                                                         })}
                                                     </span>
                                                     {statusFilter !== 'pending' && s.pendingCount > 0 && (
-                                                        <Badge variant="outline" className="h-4 px-1 text-[10px]">
+                                                        <Badge variant="outline" className="h-4 px-1 text-xs">
                                                             {t('admin.geo.gamesList.count.pending', {
                                                                 count: s.pendingCount,
                                                             })}

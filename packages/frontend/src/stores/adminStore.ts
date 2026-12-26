@@ -24,22 +24,6 @@ interface BatchImportProgressEvent {
   totalBatches: number
 }
 
-interface RecalculateScoresProgressEvent {
-  recalculateStateId: number
-  progress: number
-  status: string
-  message?: string
-  current: number
-  total: number
-  sessionsProcessed: number
-  sessionsUpdated: number
-  sessionsSkipped: number
-  totalScoreChanges: number
-  currentBatch: number
-  totalBatches: number | null
-  dryRun: boolean
-}
-
 interface GamesPagination {
   page: number
   limit: number
@@ -137,20 +121,6 @@ interface AdminState {
   resumeFullImport: () => Promise<void>
   updateBatchImportProgress: (event: BatchImportProgressEvent) => void
 
-  currentRecalculateScores: ImportState | null
-  recalculateScoresLoading: boolean
-  recalculateScoresError: string | null
-  fetchCurrentRecalculateScores: () => Promise<void>
-  startRecalculateScores: (config?: {
-    batchSize?: number
-    dryRun?: boolean
-    startDate?: string
-    endDate?: string
-  }) => Promise<ImportState>
-  pauseRecalculateScores: () => Promise<void>
-  resumeRecalculateScores: () => Promise<void>
-  updateRecalculateScoresProgress: (event: RecalculateScoresProgressEvent) => void
-
   users: User[]
   usersLoading: boolean
   usersError: string | null
@@ -170,6 +140,9 @@ interface AdminState {
   grantSupporter: (userId: string) => Promise<void>
   revokeSupporter: (userId: string) => Promise<void>
 }
+
+let latestGamesRequest = 0
+let latestUsersRequest = 0
 
 export const useAdminStore = create<AdminState>()(
   devtools(
@@ -192,10 +165,6 @@ export const useAdminStore = create<AdminState>()(
       currentImport: null,
       fullImportLoading: false,
       fullImportError: null,
-
-      currentRecalculateScores: null,
-      recalculateScoresLoading: false,
-      recalculateScoresError: null,
 
       users: [],
       usersLoading: false,
@@ -409,6 +378,7 @@ export const useAdminStore = create<AdminState>()(
 
       fetchGames: async (params) => {
         const { gamesPagination, gamesSearch, gamesSort } = get()
+        const request = ++latestGamesRequest
         set({ gamesLoading: true, gamesError: null })
         try {
           const result = await adminApi.listGames({
@@ -418,6 +388,7 @@ export const useAdminStore = create<AdminState>()(
             sortBy: gamesSort.field,
             sortOrder: gamesSort.order,
           })
+          if (request !== latestGamesRequest) return
           set({
             games: result.games,
             gamesPagination: {
@@ -428,6 +399,7 @@ export const useAdminStore = create<AdminState>()(
             gamesLoading: false,
           })
         } catch (err) {
+          if (request !== latestGamesRequest) return
           set({ gamesError: (err as Error).message, gamesLoading: false })
         }
       },
@@ -550,6 +522,7 @@ export const useAdminStore = create<AdminState>()(
           set({
             currentImport: {
               ...currentImport,
+              status: event.status as ImportState['status'],
               gamesProcessed: event.current,
               gamesImported: event.gamesImported,
               gamesSkipped: event.gamesSkipped,
@@ -562,74 +535,13 @@ export const useAdminStore = create<AdminState>()(
         }
       },
 
-      updateRecalculateScoresProgress: (event) => {
-        const { currentRecalculateScores } = get()
-        if (currentRecalculateScores && currentRecalculateScores.id === event.recalculateStateId) {
-          set({
-            currentRecalculateScores: {
-              ...currentRecalculateScores,
-            },
-          })
-        }
-      },
-
-      fetchCurrentRecalculateScores: async () => {
-        try {
-          const { recalculateState } = await adminApi.getCurrentRecalculateScores()
-          set({ currentRecalculateScores: recalculateState })
-        } catch (err) {
-          console.error('Failed to fetch current recalculation state:', err)
-        }
-      },
-
-      startRecalculateScores: async (config) => {
-        set({ recalculateScoresLoading: true, recalculateScoresError: null })
-        try {
-          const { recalculateState } = await adminApi.startRecalculateScores(config)
-          set({ currentRecalculateScores: recalculateState, recalculateScoresLoading: false })
-          get().fetchJobs()
-          return recalculateState
-        } catch (err) {
-          set({ recalculateScoresError: (err as Error).message, recalculateScoresLoading: false })
-          throw err
-        }
-      },
-
-      pauseRecalculateScores: async () => {
-        const { currentRecalculateScores } = get()
-        if (!currentRecalculateScores) return
-
-        set({ recalculateScoresLoading: true, recalculateScoresError: null })
-        try {
-          const { recalculateState } = await adminApi.pauseRecalculateScores(currentRecalculateScores.id)
-          set({ currentRecalculateScores: recalculateState, recalculateScoresLoading: false })
-        } catch (err) {
-          set({ recalculateScoresError: (err as Error).message, recalculateScoresLoading: false })
-          throw err
-        }
-      },
-
-      resumeRecalculateScores: async () => {
-        const { currentRecalculateScores } = get()
-        if (!currentRecalculateScores) return
-
-        set({ recalculateScoresLoading: true, recalculateScoresError: null })
-        try {
-          const { recalculateState } = await adminApi.resumeRecalculateScores(currentRecalculateScores.id)
-          set({ currentRecalculateScores: recalculateState, recalculateScoresLoading: false })
-          get().fetchJobs()
-        } catch (err) {
-          set({ recalculateScoresError: (err as Error).message, recalculateScoresLoading: false })
-          throw err
-        }
-      },
-
       fetchUsers: async (params) => {
         const { usersPagination, usersSearch, usersSort } = get()
         const page = params?.page ?? usersPagination.page
         const limit = usersPagination.limit
         const offset = (page - 1) * limit
 
+        const request = ++latestUsersRequest
         set({ usersLoading: true, usersError: null })
         try {
           const result = await adminApi.listUsers({
@@ -641,6 +553,7 @@ export const useAdminStore = create<AdminState>()(
             sortBy: usersSort.field,
             sortDirection: usersSort.order,
           })
+          if (request !== latestUsersRequest) return
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Backend response typing varies
           const transformedUsers = result.users.map((user: any) => {
             const isAdmin = user.role === 'admin' || user.isAdmin === true
@@ -669,6 +582,7 @@ export const useAdminStore = create<AdminState>()(
             }
           }
         } catch (err) {
+          if (request !== latestUsersRequest) return
           set({ usersError: (err as Error).message, usersLoading: false })
         }
       },
@@ -796,10 +710,6 @@ export const useAdminStore = create<AdminState>()(
           get().updateBatchImportProgress(data)
         })
 
-        socket.on('recalculate_scores_progress', (data: RecalculateScoresProgressEvent) => {
-          get().updateRecalculateScoresProgress(data)
-        })
-
         connectAdminSocket()
       },
 
@@ -816,7 +726,6 @@ export const useAdminStore = create<AdminState>()(
         socket.off('job_removed')
         socket.off('job_stalled')
         socket.off('batch_import_progress')
-        socket.off('recalculate_scores_progress')
 
         disconnectAdminSocket()
       },

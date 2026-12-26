@@ -45,16 +45,14 @@ export function MonthPicker({
   const [viewYear, setViewYear] = useState(() => value.getFullYear())
 
   const handlePrevMonth = () => {
-    const prev = new Date(value)
-    prev.setMonth(prev.getMonth() - 1)
+    const prev = new Date(value.getFullYear(), value.getMonth() - 1, 1)
     if (!minDate || prev >= new Date(minDate.getFullYear(), minDate.getMonth(), 1)) {
       onChange(prev)
     }
   }
 
   const handleNextMonth = () => {
-    const next = new Date(value)
-    next.setMonth(next.getMonth() + 1)
+    const next = new Date(value.getFullYear(), value.getMonth() + 1, 1)
     const maxMonthDate = maxDate ? new Date(maxDate.getFullYear(), maxDate.getMonth(), 1) : null
     if (!maxMonthDate || next <= maxMonthDate) {
       onChange(next)
@@ -131,7 +129,8 @@ export function MonthPicker({
                 variant="ghost"
                 size="icon"
                 onClick={handlePrevYear}
-                className="size-7"
+                aria-label={t("common.previousYear")}
+                className="size-7 pointer-coarse:size-11"
               >
                 <ChevronLeft className="size-4" />
               </Button>
@@ -141,7 +140,8 @@ export function MonthPicker({
                 size="icon"
                 onClick={handleNextYear}
                 disabled={maxDate && viewYear >= maxDate.getFullYear()}
-                className="size-7"
+                aria-label={t("common.nextYear")}
+                className="size-7 pointer-coarse:size-11"
               >
                 <ChevronRight className="size-4" />
               </Button>
@@ -161,7 +161,7 @@ export function MonthPicker({
                     disabled={isDisabled}
                     onClick={() => handleMonthSelect(month.value)}
                     className={cn(
-                      "h-9",
+                      "h-9 pointer-coarse:h-11",
                       isSelected && "bg-primary text-primary-foreground"
                     )}
                   >

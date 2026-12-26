@@ -26,7 +26,7 @@ export function AuthLayout({ title, subtitle, icon: Icon, iconClassName, footer,
           transition={{ duration: 0.3 }}
           className="w-full max-w-md"
         >
-          <Card className="bg-card/80 shadow-2xl backdrop-blur-xl">
+          <Card className="bg-card/80 shadow-overlay backdrop-blur-xl">
             <CardHeader className="items-center text-center">
               {Icon && (
                 <div

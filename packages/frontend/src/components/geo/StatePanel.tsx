@@ -34,7 +34,7 @@ export function StatePanel({
                         aria-hidden
                         className="absolute inset-0 size-full scale-105 object-cover opacity-50 blur-md"
                     />
-                    <div className="absolute inset-0 bg-black/60" aria-hidden />
+                    <div className="absolute inset-0 bg-scrim/60" aria-hidden />
                 </>
             )}
             <div className="relative flex flex-col items-center gap-4">

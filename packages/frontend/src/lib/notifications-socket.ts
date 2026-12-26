@@ -11,6 +11,7 @@ import { notifyAchievementsUnlocked } from '@/lib/achievementToasts'
 const SOCKET_URL = import.meta.env.VITE_API_URL || undefined
 
 let socket: Socket | null = null
+let currentUserId: string | null = null
 
 function createSocket(): Socket {
     const path = SOCKET_URL ? `${SOCKET_URL}/notifications` : '/notifications'
@@ -18,6 +19,7 @@ function createSocket(): Socket {
         autoConnect: false,
         path: '/socket.io',
         withCredentials: true,
+        forceNew: true,
         transports: ['websocket', 'polling'],
         reconnection: true,
         reconnectionDelay: 1000,
@@ -47,8 +49,13 @@ export function connectNotificationsSocket(userId: string | null | undefined): v
     if (!userId) return
     const s = getNotificationsSocket()
 
+    if (currentUserId !== userId) {
+        currentUserId = userId
+        s.disconnect()
+    }
+
     const join = (): void => {
-        s.emit('join_user', userId)
+        if (currentUserId) s.emit('join_user', currentUserId)
     }
 
     if (!(s as unknown as { _wired?: boolean })._wired) {
@@ -82,5 +89,6 @@ export function connectNotificationsSocket(userId: string | null | undefined): v
 }
 
 export function disconnectNotificationsSocket(): void {
-    if (socket?.connected) socket.disconnect()
+    currentUserId = null
+    socket?.disconnect()
 }

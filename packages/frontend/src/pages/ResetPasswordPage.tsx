@@ -118,7 +118,7 @@ export default function ResetPasswordPage() {
     return (
       <AuthLayout
         icon={XCircle}
-        iconClassName="bg-error/15 text-error"
+        iconClassName="bg-destructive/15 text-destructive"
         title={t('auth.invalidToken')}
         subtitle={t('auth.tokenExpiredMessage')}
       >

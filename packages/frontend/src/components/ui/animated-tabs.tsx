@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react'
 import { m } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { springConfig } from '@/lib/animations'
@@ -23,6 +24,21 @@ export function AnimatedTabs({
   className,
   variant = 'default',
 }: AnimatedTabsProps) {
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = tabs.length - 1
+    const target = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }[event.key]
+    if (target === undefined) return
+    event.preventDefault()
+    const siblings = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+    siblings?.[target]?.focus()
+    onChange(tabs[target].id)
+  }
+
   return (
     <div
       role="tablist"
@@ -34,7 +50,7 @@ export function AnimatedTabs({
         className
       )}
     >
-      {tabs.map((tab) => {
+      {tabs.map((tab, index) => {
         const isActive = activeTab === tab.id
 
         return (
@@ -43,6 +59,8 @@ export function AnimatedTabs({
             type="button"
             role="tab"
             aria-selected={isActive}
+            tabIndex={isActive ? 0 : -1}
+            onKeyDown={(event) => handleKeyDown(event, index)}
             onClick={() => onChange(tab.id)}
             className={cn(
               'relative px-4 py-2 text-sm font-medium rounded-lg transition-colors',
@@ -51,7 +69,7 @@ export function AnimatedTabs({
               'sm:flex-1',
               variant === 'underline' && 'rounded-none px-4 py-3',
               isActive
-                ? 'text-foreground'
+                ? variant === 'pills' ? 'text-primary-foreground' : 'text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

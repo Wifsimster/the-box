@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { AlertTriangle, Check, ChevronDown, Map, MapPin, RefreshCw, Sparkles, Trophy, Users } from 'lucide-react'
 import { useGeoGamersStore } from '@/stores/geoGamersStore'
 import { useAuth } from '@/hooks/useAuth'
@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { cn } from '@/lib/utils'
+import { withRedirect } from '@/components/security/authRedirect'
 import type { GeoMap, GeoMapOption } from '@the-box/types'
 
 function asGeoMaps(options: GeoMapOption[]): GeoMap[] {
@@ -21,7 +22,8 @@ function asGeoMaps(options: GeoMapOption[]): GeoMap[] {
 
 export default function GeoGamersPlayPage() {
     const { t } = useTranslation()
-    const { isAuthenticated, user } = useAuth()
+    const { isAuthenticated, isPending, user } = useAuth()
+    const { pathname } = useLocation()
     const isMobile = useIsMobile()
     const isRealAccount = isAuthenticated && !user?.isAnonymous
 
@@ -42,19 +44,25 @@ export default function GeoGamersPlayPage() {
         selectMap,
         setPendingPin,
         submitLocation,
+        submitting,
         useJoker: applyJoker,
-        reset,
     } = useGeoGamersStore()
 
     const [mapPickerOpen, setMapPickerOpen] = useState(false)
 
-    const startedRef = useRef(false)
+    const player = isRealAccount ? user?.id : 'guest'
+    const startedForRef = useRef<string | undefined>(undefined)
     useEffect(() => {
-        if (!startedRef.current) {
-            startedRef.current = true
-            void start()
-        }
-    }, [start])
+        if (isPending || !player || startedForRef.current === player) return
+        startedForRef.current = player
+        void start(isRealAccount)
+    }, [start, isPending, isRealAccount, player])
+
+    const inlineError = errorMessage && (
+        <p role="alert" className="mt-3 text-sm text-destructive">
+            {errorMessage}
+        </p>
+    )
 
     const selectedMap = useMemo(
         () => run?.maps?.find((m) => m.id === selectedMapId) ?? run?.maps?.[0] ?? null,
@@ -88,7 +96,7 @@ export default function GeoGamersPlayPage() {
                 <p className="text-sm text-muted-foreground sm:text-base">
                     {errorMessage ?? t('geogamers.error')}
                 </p>
-                <Button size="lg" className="w-full sm:w-auto" onClick={() => void start()}>
+                <Button size="lg" className="w-full sm:w-auto" onClick={() => void start(isRealAccount)}>
                     <RefreshCw aria-hidden />
                     {t('geogamers.retry')}
                 </Button>
@@ -101,7 +109,7 @@ export default function GeoGamersPlayPage() {
             <header className="mb-4 flex items-center justify-between gap-2">
                 <h1 className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
                     <MapPin className="size-6 text-neon-purple" aria-hidden />
-                    GeoGamers
+                    {t('common.geogamers')}
                 </h1>
                 <nav className="flex items-center gap-1">
                     <Button asChild variant="ghost" className="px-3 text-neon-purple">
@@ -185,15 +193,17 @@ export default function GeoGamersPlayPage() {
                             enterKeyHint="send"
                             className="flex-1"
                         />
-                        <Button type="submit" variant="gaming" disabled={!guessText.trim()}>
+                        <Button type="submit" variant="gaming" disabled={submitting || !guessText.trim()}>
                             {t('geogamers.identify.submit')}
                         </Button>
                     </form>
+                    {inlineError}
 
                     <div className="mt-4">
                         {run.jokerAvailable ? (
                             <Button
                                 variant="outline"
+                                disabled={submitting}
                                 onClick={() => void applyJoker()}
                                 className="border-neon-pink/50 text-neon-pink"
                             >
@@ -257,7 +267,7 @@ export default function GeoGamersPlayPage() {
                             size="lg"
                             variant="gaming"
                             className="w-full"
-                            disabled={!pendingPin}
+                            disabled={submitting || !pendingPin}
                             onClick={() => void submitLocation()}
                         >
                             {pendingPin ? (
@@ -272,6 +282,7 @@ export default function GeoGamersPlayPage() {
                                 </>
                             )}
                         </Button>
+                        {inlineError}
                     </div>
 
                     {mapPickerNeeded && (
@@ -308,20 +319,22 @@ export default function GeoGamersPlayPage() {
                                 </p>
                             )}
 
+                            {claimed && (
+                                <p className="mt-2 text-sm text-success">
+                                    {t('geogamers.result.claimed')}
+                                </p>
+                            )}
+
                             {!isRealAccount && result.ghostRank != null && (
                                 <div className="mt-4 rounded-lg bg-primary/15 p-3">
                                     <p className="mb-2 text-sm text-neon-purple">
                                         {t('geogamers.result.ghostRank', { rank: result.ghostRank })}
                                     </p>
-                                    {claimed ? (
-                                        <p className="text-sm text-success">
-                                            {t('geogamers.result.claimed')}
-                                        </p>
-                                    ) : (
-                                        <Button asChild variant="gaming" className="w-full sm:w-auto">
-                                            <Link to="../register">{t('geogamers.result.claimCta')}</Link>
-                                        </Button>
-                                    )}
+                                    <Button asChild variant="gaming" className="w-full sm:w-auto">
+                                        <Link to={withRedirect('../register', pathname)}>
+                                            {t('geogamers.result.claimCta')}
+                                        </Link>
+                                    </Button>
                                 </div>
                             )}
 
@@ -339,9 +352,9 @@ export default function GeoGamersPlayPage() {
                             widthPx={selectedMap.widthPx}
                             heightPx={selectedMap.heightPx}
                             tiles={selectedMap.tiles}
-                            pin={result.guess}
+                            pin={result.wrongMap ? null : result.guess}
                             canonical={result.canonical}
-                            showGuessLine
+                            showGuessLine={!result.wrongMap}
                             disabled
                         />
                         <ScreenshotPip
@@ -350,8 +363,8 @@ export default function GeoGamersPlayPage() {
                         />
                     </div>
 
-                    <Button variant="outline" size="lg" className="mt-4 w-full" onClick={reset}>
-                        {t('geogamers.result.done')}
+                    <Button asChild variant="outline" size="lg" className="mt-4 w-full">
+                        <Link to="..">{t('geogamers.result.done')}</Link>
                     </Button>
                 </section>
             )}

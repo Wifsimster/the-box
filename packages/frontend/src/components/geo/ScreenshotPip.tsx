@@ -20,7 +20,7 @@ export function ScreenshotPip({ imageUrl, alt, className }: ScreenshotPipProps) 
                 type="button"
                 onClick={() => setHidden(false)}
                 className={cn(
-                    'absolute right-2 top-2 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white shadow-lg backdrop-blur hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink',
+                    'absolute right-2 top-2 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-scrim/60 px-3 py-1.5 text-xs font-medium text-on-scrim shadow-overlay backdrop-blur hover:bg-scrim/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink',
                     className,
                 )}
             >
@@ -37,7 +37,7 @@ export function ScreenshotPip({ imageUrl, alt, className }: ScreenshotPipProps) 
     return (
         <div
             className={cn(
-                'absolute right-2 top-2 z-20 overflow-hidden rounded-lg border border-white/20 bg-black/70 shadow-lg backdrop-blur transition-[width] duration-200 motion-reduce:transition-none',
+                'absolute right-2 top-2 z-20 overflow-hidden rounded-lg border border-on-scrim/20 bg-scrim/70 shadow-overlay backdrop-blur transition-[width] duration-(--duration-fast) motion-reduce:transition-none',
                 expanded ? 'w-[min(80%,26rem)]' : 'w-32 sm:w-40',
                 className,
             )}
@@ -61,7 +61,7 @@ export function ScreenshotPip({ imageUrl, alt, className }: ScreenshotPipProps) 
                 />
                 <span
                     aria-hidden
-                    className="pointer-events-none absolute bottom-1 right-1 inline-flex size-6 items-center justify-center rounded-full bg-black/55 text-white"
+                    className="pointer-events-none absolute bottom-1 right-1 inline-flex size-6 items-center justify-center rounded-full bg-scrim/55 text-on-scrim"
                 >
                     {expanded ? (
                         <Minimize2 className="size-3.5" />
@@ -80,7 +80,7 @@ export function ScreenshotPip({ imageUrl, alt, className }: ScreenshotPipProps) 
                 title={t('geo.pip.hide', 'Hide the capture')}
                 className="group/hide absolute right-0 top-0 inline-flex size-11 items-start justify-end p-1 focus-visible:outline-none"
             >
-                <span className="inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white group-hover/hide:bg-black/80 group-focus-visible/hide:ring-2 group-focus-visible/hide:ring-neon-pink">
+                <span className="inline-flex size-7 items-center justify-center rounded-full bg-scrim/60 text-on-scrim group-hover/hide:bg-scrim/80 group-focus-visible/hide:ring-2 group-focus-visible/hide:ring-neon-pink">
                     <X className="size-4" aria-hidden />
                 </span>
             </button>

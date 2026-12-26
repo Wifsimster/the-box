@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page, type Response } from '@playwright/test'
-import { loginAsUser, loginAsAdmin, waitForGameLoad, startDailyGame } from './helpers/game-helpers'
+import { loginAsUser, visitAsNewGuest, loginAsAdmin, waitForGameLoad, startDailyGame } from './helpers/game-helpers'
 import { runtimeFeatures } from './helpers/features'
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
@@ -31,7 +31,7 @@ async function setFeature(admin: Page, on: boolean) {
 }
 
 async function startPlaying(page: Page) {
-  await loginAsUser(page)
+  await visitAsNewGuest(page)
   await page.goto('/en/play')
   await waitForGameLoad(page)
   await startDailyGame(page)

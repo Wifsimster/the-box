@@ -114,7 +114,7 @@ export function GeoPlayDeck({
                     to={localizedPath('/')}
                     aria-label={t('common.home', 'Home')}
                     title={t('common.home', 'Home')}
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-lg backdrop-blur hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-on-scrim/10 bg-scrim/40 text-on-scrim shadow-overlay backdrop-blur hover:bg-scrim/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                     <Home className="size-5" aria-hidden />
                 </Link>
