@@ -128,11 +128,6 @@ export function createJobService(deps: JobServiceDeps): JobService {
       const state = await job.getState()
       log.info({ id, state }, 'attempting to cancel/remove job')
 
-      if (state === 'active') {
-        await job.moveToFailed(new Error('Cancelled by user'), 'admin')
-        return true
-      }
-
       if (state === 'waiting' || state === 'delayed') {
         await job.remove()
         return true
@@ -148,14 +143,8 @@ export function createJobService(deps: JobServiceDeps): JobService {
     },
 
     async clearCompleted(): Promise<number> {
-      const jobs = await importQueue.getJobs(['completed', 'failed', 'waiting', 'delayed'])
-      log.info(
-        {
-          total: jobs.length,
-          states: jobs.map(j => ({ id: j.id, name: j.name, state: j.getState() })),
-        },
-        'attempting to clear jobs'
-      )
+      const jobs = await importQueue.getJobs(['completed', 'failed'])
+      log.info({ total: jobs.length }, 'attempting to clear jobs')
       let removed = 0
 
       for (const job of jobs) {

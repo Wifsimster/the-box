@@ -56,6 +56,7 @@ Authorization: Bearer <token>
     "tierSessionId": "550e8400-e29b-41d4-a716-446655440001",
     "totalScreenshots": 10,
     "sessionStartedAt": "2025-01-10T14:30:00.000Z",
+    "resumed": false,
     "scoringConfig": { "initialScore": 1000, "decayRate": 2 }
   }
 }
@@ -76,7 +77,8 @@ Authorization: Bearer <token>
     "position": 1,
     "imageUrl": "/api/game/image/1",
     "bonusMultiplier": 1.0,
-    "timeLimitSeconds": 45
+    "timeLimitSeconds": 45,
+    "timeSpentMs": 0
   }
 }
 ```

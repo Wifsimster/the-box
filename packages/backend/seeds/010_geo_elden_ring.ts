@@ -71,7 +71,7 @@ export async function seed(knex: Knex): Promise<void> {
         license: MAP.license,
         attribution: MAP.attribution,
         is_active: true,
-        is_capture_default: true,
+        is_selected: true,
         created_at: now,
       })
       .returning<{ id: number }[]>('id')

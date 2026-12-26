@@ -40,6 +40,8 @@ describe('isPrivateOrReservedIp', () => {
   it('flags IPv4-mapped private addresses', () => {
     assert.equal(isPrivateOrReservedIp('::ffff:10.0.0.1'), true)
     assert.equal(isPrivateOrReservedIp('::ffff:127.0.0.1'), true)
+    assert.equal(isPrivateOrReservedIp('::ffff:7f00:1'), true)
+    assert.equal(isPrivateOrReservedIp('::ffff:808:808'), false)
   })
 
   it('accepts public IPv6 addresses', () => {
@@ -53,6 +55,12 @@ describe('isPrivateOrReservedIp', () => {
 
 describe('validateWebhookUrl', () => {
   const ownApi = 'https://thebox.app'
+
+  it('blocks bracketed private IPv6 hosts', () => {
+    for (const host of ['[::1]', '[fd12:3456::1]', '[::ffff:127.0.0.1]']) {
+      assert.equal(validateWebhookUrl(`https://${host}/x`, ownApi).code, 'PRIVATE_IP', host)
+    }
+  })
 
   it('accepts a vanilla public HTTPS URL', () => {
     assert.deepEqual(validateWebhookUrl('https://hooks.example.com/box', ownApi), { ok: true })

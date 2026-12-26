@@ -1,7 +1,10 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  ROUND_BUDGET_GRACE_MS,
   TIMER_DIVERGENCE_WARN_MS,
+  allRoundsCouldHaveExpired,
+  isRoundBudgetSpent,
   resolveMatchPrecision,
   resolveRoundTimer,
 } from './guess-validation.service.js'
@@ -114,6 +117,15 @@ describe('resolveRoundTimer', () => {
     assert.equal(result.effectiveTimeTakenMs, 12_000)
   })
 
+  it('adds the time spent on earlier visits to the running segment', () => {
+    const result = resolveRoundTimer({ ...valid, priorSpentMs: 20_000 })
+
+    assert.equal(result.valid, true)
+    if (!result.valid) return
+    assert.equal(result.serverElapsedMs, 30_000)
+    assert.equal(result.effectiveTimeTakenMs, 30_000)
+  })
+
   it('never reports negative elapsed when the clock moves backwards', () => {
     const result = resolveRoundTimer({
       ...valid,
@@ -136,5 +148,32 @@ describe('resolveRoundTimer', () => {
 
     assert.equal(withinTolerance.valid && withinTolerance.diverged, false, 'exactly at the threshold is not divergence')
     assert.equal(beyondTolerance.valid && beyondTolerance.diverged, true)
+  })
+})
+
+describe('isRoundBudgetSpent', () => {
+  it('expires only past the limit plus the grace', () => {
+    assert.equal(isRoundBudgetSpent(45_000 + ROUND_BUDGET_GRACE_MS, 45), false)
+    assert.equal(isRoundBudgetSpent(45_000 + ROUND_BUDGET_GRACE_MS + 1, 45), true)
+  })
+
+  it('falls back to 45 seconds for a legacy tier', () => {
+    assert.equal(isRoundBudgetSpent(45_001 + ROUND_BUDGET_GRACE_MS, null), true)
+  })
+})
+
+describe('allRoundsCouldHaveExpired', () => {
+  const now = Date.parse('2026-05-01T12:10:00.000Z')
+  const check = (seconds: number) =>
+    allRoundsCouldHaveExpired({
+      sessionStartedAt: new Date(now - seconds * 1000),
+      timeLimitSeconds: 45,
+      totalRounds: 10,
+      now,
+    })
+
+  it('needs about the time of every round', () => {
+    assert.equal(check(404), false)
+    assert.equal(check(450), true)
   })
 })

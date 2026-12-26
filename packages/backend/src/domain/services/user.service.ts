@@ -12,6 +12,7 @@ import type {
   GameSessionRecord,
   SessionHistoryQuery,
 } from '../ports/index.js'
+import { GameError } from './game.service.js'
 
 const TOTAL_SCREENSHOTS = 10
 const WRONG_GUESS_PENALTY = 0
@@ -251,7 +252,14 @@ export function createUserService(deps: UserServiceDeps): UserService {
     ): Promise<GameSessionDetailsResponse> {
       const gameSession = await sessionRepository.findGameSessionById(sessionId, userId)
       if (!gameSession) {
-        throw new Error('Session not found')
+        throw new GameError('SESSION_NOT_FOUND', 'Session not found', 404)
+      }
+      if (!gameSession.is_completed) {
+        throw new GameError(
+          'SESSION_NOT_COMPLETED',
+          'Finish this game to see its answers',
+          409
+        )
       }
       return buildSessionDetailsResponse(gameSession)
     },

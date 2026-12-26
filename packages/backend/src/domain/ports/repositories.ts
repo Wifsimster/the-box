@@ -52,7 +52,12 @@ export interface UserLookup {
 
 export interface PlayerStreakStore {
   getCurrentStreak(userId: string): Promise<number>
-  updateStreak(userId: string, currentStreak: number, longestStreak: number): Promise<void>
+  updateStreak(
+    userId: string,
+    currentStreak: number,
+    longestStreak: number,
+    playedAt?: Date
+  ): Promise<void>
   getStreakGraceUsedAt(userId: string): Promise<Date | null>
   markStreakGraceUsed(userId: string): Promise<void>
 }
@@ -66,10 +71,23 @@ export interface UserProfileStore {
   updateEmailMarketingConsent(userId: string, consent: boolean): Promise<User | null>
 }
 
+export interface ReferralRewardItem {
+  itemType: string
+  itemKey: string
+  quantity: number
+}
+
 export interface ReferralUserStore {
   getReferralInfo(userId: string): Promise<ReferralUserInfo | null>
   getReferralIdentity(userId: string): Promise<ReferralIdentity | null>
-  linkReferral(refereeId: string, referrerId: string, claimedAt: Date): Promise<boolean>
+  claimReferral(args: {
+    refereeId: string
+    referrerId: string
+    refereeItems: ReferralRewardItem[]
+    referrerItems: ReferralRewardItem[]
+    rewardCap: number
+    rewardWindowDays: number
+  }): Promise<{ linked: boolean; referrerRewarded: boolean }>
   countReferralsMade(referrerId: string): Promise<number>
 }
 
@@ -166,6 +184,8 @@ export interface TierSessionRecord {
   completed_at: Date | null
   round_started_at: Date | null
   round_position: number | null
+  round_time_spent: Record<string, number>
+  round_budget_enforced: boolean
 }
 
 export interface TierSessionWithContextRecord extends TierSessionRecord {
@@ -231,32 +251,19 @@ export interface GameSessionStore extends GameSessionLookup {
     userId: string
     dailyChallengeId: number
     isCatchUp?: boolean
-  }): Promise<GameSessionRecord>
-  createTierSession(data: { gameSessionId: string; tierId: number }): Promise<TierSessionRecord>
-  createTierSessionIfActive(
+  }): Promise<{ session: GameSessionRecord; created: boolean }>
+  findOrCreateActiveTierSession(
     data: { gameSessionId: string; tierId: number }
   ): Promise<TierSessionRecord | null>
-  markRoundStarted(tierSessionId: string, position: number): Promise<void>
-  withTierSessionLock<T>(tierSessionId: string, fn: () => Promise<T>): Promise<T>
+  markRoundStarted(tierSessionId: string, position: number): Promise<number>
+  withGameSessionLock<T>(gameSessionId: string, fn: () => Promise<T>): Promise<T>
   findTierSessionWithContext(tierSessionId: string): Promise<TierSessionWithContextRecord | null>
-  updateTierSession(
-    tierSessionId: string,
-    data: { score: number; correctAnswers: number; wrongGuesses?: number }
-  ): Promise<void>
-  updateGameSession(
-    gameSessionId: string,
-    data: {
-      totalScore: number
-      currentPosition: number
-      isCompleted: boolean
-      streakBonusTotal?: number
-    }
-  ): Promise<void>
   completeGameSessionIfActive(
     gameSessionId: string,
     data: { totalScore: number; currentPosition: number }
   ): Promise<boolean>
-  saveGuess(data: {
+  recordGuess(data: {
+    gameSessionId: string
     tierSessionId: string
     screenshotId: number
     position: number
@@ -265,11 +272,16 @@ export interface GameSessionStore extends GameSessionLookup {
     isCorrect: boolean
     sessionElapsedMs: number
     scoreEarned: number
-    powerUpUsed: string | null
-    hintFromInventory: boolean
     letterPenalty: number
     streakBonus: number
-  }): Promise<void>
+    tierScore: number
+    correctAnswers: number
+    wrongGuesses: number
+    totalScore: number
+    currentPosition: number
+    isCompleted: boolean
+    streakBonusTotal: number
+  }): Promise<boolean>
   getCorrectAnswersCount(tierSessionId: string): Promise<number>
   getFirstTrySolvedPositions(tierSessionId: string): Promise<number[]>
   hasCorrectGuessForPosition(tierSessionId: string, position: number): Promise<boolean>
@@ -282,7 +294,7 @@ export interface GameSessionStore extends GameSessionLookup {
     powerUpUsed: string | null
     screenshotId: number
   }>>
-  findAllInProgressSessions(): Promise<GameSessionRecord[]>
+  findInProgressSessionsStartedBefore(cutoff: Date): Promise<GameSessionRecord[]>
 }
 
 export interface SessionHistoryQuery extends GameSessionLookup {
@@ -425,7 +437,10 @@ export interface AchievementStatistics {
     userId: string,
     limit: number
   ): Promise<Array<{ isCorrect: boolean; createdAt: Date }>>
-  findChallengeUserRanking(challengeId: number): Promise<Array<{ userId: string }>>
+  findChallengeUserRanking(
+    challengeId: number,
+    maxRank: number
+  ): Promise<Array<{ userId: string; rank: number }>>
   getUserBestChallengeRank(userId: string): Promise<number | null>
 }
 
@@ -656,6 +671,12 @@ export interface ChallengeBuilder {
     timeLimitSeconds: number
   }): Promise<TierRecord>
   createTierScreenshots(tierId: number, screenshotIds: number[]): Promise<void>
+  ensureDailyChallenge(data: {
+    challengeDate: string
+    tierName: string
+    timeLimitSeconds: number
+    screenshotIds: number[]
+  }): Promise<{ challengeId: number }>
   deleteTierScreenshots(tierId: number): Promise<number>
 }
 
@@ -733,7 +754,11 @@ export interface GeoMapRepository {
 
 export interface GeoScreenshotRepository {
   findCandidateById(id: number): Promise<GeoScreenshotCandidate | null>
-  findRandomUnlabeledForGame(gameId: number): Promise<GeoScreenshotCandidate | null>
+  isCandidateOpen(id: number): Promise<boolean>
+  findRandomUnlabeledForGame(
+    gameId: number,
+    userId: string,
+  ): Promise<GeoScreenshotCandidate | null>
   incrementPinCount(candidateId: number): Promise<number>
   setCandidateStatus(
     candidateId: number,
@@ -825,24 +850,34 @@ export interface GeoPinRepository {
     isAnonymous?: boolean
   }): Promise<GeoPinSubmission | null>
   listByCandidate(candidateId: number): Promise<GeoPinSubmission[]>
-  listPendingByCandidate(candidateId: number): Promise<GeoPinSubmission[]>
-  applyDecision(args: {
-    pinId: number
-    status: GeoPinStatus
-    distanceFromCentroid: number
-  }): Promise<void>
   countByUserInWindow(userId: string, windowSeconds: number): Promise<number>
   userRejectionRatio7d(userId: string): Promise<{ submitted: number; rejected: number }>
 }
 
+export interface GeoConsensusSettlement {
+  geoScreenshotCandidateId: number
+  decisions: Array<{ pinId: number; status: GeoPinStatus; distanceFromCentroid: number }>
+  contributors: Array<{
+    userId: string
+    submitted: number
+    accepted: number
+    rejected: number
+    grants: Array<{ itemType: string; itemKey: string; quantity: number }>
+  }>
+  promotion: {
+    geoMapId: number
+    canonical: GeoPoint
+    confidence: number
+    consensusVersion: number
+  } | null
+}
+
+export interface GeoConsensusRepository {
+  settle(settlement: GeoConsensusSettlement): Promise<boolean>
+}
+
 export interface GeoContributorRepository {
   getStats(userId: string): Promise<GeoContributorStats | null>
-  bumpCounters(args: {
-    userId: string
-    submittedDelta: number
-    acceptedDelta: number
-    rejectedDelta: number
-  }): Promise<void>
   setTier(userId: string, tier: GeoContributorTier): Promise<void>
   setShadowBanned(userId: string, shadowBanned: boolean): Promise<void>
   listThresholds(): Promise<GeoContributorTierThreshold[]>

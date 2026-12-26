@@ -101,6 +101,7 @@ router.post('/start', async (req, res, next) => {
         gameId,
         currentStage: 'queued',
         activeSource: null,
+        needsCuration: false,
         nextEligibleAt: null,
       })
       await geoQueue.add(
@@ -181,6 +182,7 @@ router.post('/:gameId/retry', async (req, res, next) => {
       gameId,
       currentStage: 'queued',
       activeSource: null,
+      needsCuration: false,
       nextEligibleAt: null,
     })
     await geoQueue.add(

@@ -124,6 +124,18 @@ function makeFakes(overrides: Partial<FakeState> = {}): Fakes {
   return { deps, state }
 }
 
+function useStripeApi(
+  deps: BillingWebhookDeps,
+  api: { subscription?: unknown; sessions?: unknown[] },
+): void {
+  const fake = {
+    webhooks: stripe.webhooks,
+    subscriptions: { retrieve: async () => api.subscription },
+    checkout: { sessions: { list: async () => ({ data: api.sessions ?? [] }) } },
+  } as unknown as Stripe
+  deps.getStripe = () => fake
+}
+
 interface RunningServer {
   url: string
   close(): Promise<void>
@@ -491,8 +503,15 @@ describe('billing-webhook router — dispatch routing', () => {
     }
   })
 
-  it('upserts subscription on customer.subscription.updated', async () => {
+  it('stores the current Stripe state on customer.subscription.updated, not the event snapshot', async () => {
     const fakes = makeFakes({ resolveUserResult: 'user-sub-1' })
+    useStripeApi(fakes.deps, {
+      subscription: {
+        id: 'sub_xyz',
+        customer: 'cus_abc',
+        items: { data: [{ price: { id: 'price_supporter_monthly' } }] },
+      },
+    })
     const server = await serveRouter(fakes.deps)
     try {
       const event = buildEvent({
@@ -502,7 +521,7 @@ describe('billing-webhook router — dispatch routing', () => {
           customer: 'cus_abc',
           status: 'active',
           cancel_at_period_end: false,
-          items: { data: [{ price: { id: 'price_supporter_monthly' } }] },
+          items: { data: [{ price: { id: 'price_stale' } }] },
         },
       })
       const res = await signedPost(server.url, event)
@@ -567,6 +586,7 @@ describe('billing-webhook router — dispatch routing', () => {
         data: {
           id: 'ch_one_time',
           customer: 'cus_one_time',
+          refunded: true,
         },
       })
       const res = await signedPost(server.url, event)
@@ -588,6 +608,7 @@ describe('billing-webhook router — dispatch routing', () => {
         data: {
           id: 'ch_subscription',
           customer: 'cus_sub',
+          refunded: true,
           invoice: 'in_123',
         },
       })
@@ -601,6 +622,40 @@ describe('billing-webhook router — dispatch routing', () => {
     } finally {
       await server.close()
     }
+  })
+
+  async function refund(charge: Record<string, unknown>, sessions: unknown[]): Promise<FakeState> {
+    const fakes = makeFakes({ resolveUserResult: 'user-refund' })
+    useStripeApi(fakes.deps, { sessions })
+    const server = await serveRouter(fakes.deps)
+    try {
+      const event = buildEvent({
+        type: 'charge.refunded',
+        data: { id: 'ch_1', customer: 'cus_1', payment_intent: 'pi_1', ...charge },
+      })
+      const res = await signedPost(server.url, event)
+      assert.equal(res.status, 200)
+      return fakes.state
+    } finally {
+      await server.close()
+    }
+  }
+
+  it('keeps the entitlement on a partial refund', async () => {
+    const state = await refund({ refunded: false, amount_refunded: 100 }, [
+      { metadata: { tier: 'supporter_lifetime' } },
+    ])
+    assert.equal(state.revokeSupporterCalls.length, 0)
+  })
+
+  it('keeps the entitlement when the refunded payment is not a supporter checkout', async () => {
+    const state = await refund({ refunded: true }, [])
+    assert.equal(state.revokeSupporterCalls.length, 0)
+  })
+
+  it('revokes when the fully refunded payment is the supporter checkout', async () => {
+    const state = await refund({ refunded: true }, [{ metadata: { tier: 'supporter_lifetime' } }])
+    assert.equal(state.revokeSupporterCalls.length, 1)
   })
 
   it('ignores unknown event types without error', async () => {

@@ -327,6 +327,7 @@ export interface StartChallengeResponse {
   tierSessionId: string
   totalScreenshots: number
   sessionStartedAt: string
+  resumed?: boolean
 }
 
 export type StartTierResponse = StartChallengeResponse
@@ -336,6 +337,7 @@ export interface ScreenshotResponse {
   position: number
   imageUrl: string
   timeLimitSeconds: number
+  timeSpentMs?: number
   letterReveal?: LetterRevealState
 }
 
@@ -568,7 +570,7 @@ export interface GameSessionDetailsResponse {
   }>
 }
 
-export type JobType = 'import-games' | 'import-screenshots' | 'sync-new-games' | 'batch-import-games' | 'create-daily-challenge' | 'sync-all-games' | 'cleanup-anonymous-users' | 'recalculate-scores' | 'clear-daily-data' | 'refresh-game-aliases'
+export type JobType = 'import-games' | 'import-screenshots' | 'sync-new-games' | 'batch-import-games' | 'create-daily-challenge' | 'sync-all-games' | 'cleanup-anonymous-users' | 'clear-daily-data' | 'refresh-game-aliases'
 export type JobStatus = 'waiting' | 'active' | 'completed' | 'failed' | 'delayed'
 
 export type ImportStatus = 'pending' | 'in_progress' | 'paused' | 'completed' | 'failed'
@@ -628,7 +630,6 @@ export interface JobData {
   isResume?: boolean
   syncStateId?: number
   updateExistingMetadata?: boolean
-  recalculateStateId?: number
   dryRun?: boolean
   startDate?: string
   endDate?: string
@@ -657,7 +658,6 @@ export interface JobResult {
   sessionsUpdated?: number
   sessionsSkipped?: number
   totalScoreChanges?: number
-  recalculateStateId?: number
   dryRun?: boolean
   sessionsDeleted?: number
   challengeId?: number
@@ -1490,6 +1490,8 @@ export interface GeoGamersRunView {
   game?: { id: number; name: string }
   maps?: GeoMapOption[]
   gamePoints?: number
+  isCurrent: boolean
+  result?: GeoGamersGuessLocationResult
 }
 
 export interface GeoGamersGuessGameResult {
@@ -1509,14 +1511,10 @@ export interface GeoGamersGuessLocationResult {
   gamePoints: number
   totalPoints: number
   scoreVersion: number
+  correctMapId: number
+  wrongMap: boolean
   ghostRank?: number
   rank?: number
-}
-
-export interface GeoGamersClaimResult {
-  claimed: boolean
-  challengeDate: string
-  totalPoints: number
 }
 
 export interface GeoGamersSeasonStanding {
@@ -1585,6 +1583,8 @@ export interface GeoGamersPartyRound {
   gameName: string
   geoMapId: number
   canonical: GeoPoint
+  gameAliases?: string[]
+  deadlineMs?: number | null
   results: Record<string, GeoGamersPartyRoundResult>
   revealed: boolean
 }
@@ -1612,6 +1612,7 @@ export interface GeoGamersPartyView {
   round?: {
     index: number
     screenshotUrl: string
+    remainingMs?: number
     maps?: GeoMapOption[]
     gameName?: string
   }

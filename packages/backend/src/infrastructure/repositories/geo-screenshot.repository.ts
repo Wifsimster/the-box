@@ -72,10 +72,27 @@ export const geoScreenshotRepository = {
     return row ? mapCandidate(row) : null
   },
 
-  async findRandomUnlabeledForGame(gameId: number): Promise<GeoScreenshotCandidate | null> {
+  async isCandidateOpen(id: number): Promise<boolean> {
+    const row = await db('geo_screenshot_candidate')
+      .where({ id, is_active: true })
+      .whereIn('status', ['pending', 'collecting'])
+      .first<{ id: number }>('id')
+    return row !== undefined
+  },
+
+  async findRandomUnlabeledForGame(
+    gameId: number,
+    userId: string,
+  ): Promise<GeoScreenshotCandidate | null> {
     const row = await db('geo_screenshot_candidate')
       .where({ game_id: gameId, is_active: true })
       .whereIn('status', ['pending', 'collecting'])
+      .whereNotExists(function alreadyPinned() {
+        this.select(db.raw('1'))
+          .from('geo_pin_submission')
+          .whereRaw('geo_pin_submission.geo_screenshot_candidate_id = geo_screenshot_candidate.id')
+          .where('geo_pin_submission.user_id', userId)
+      })
       .orderByRaw('RANDOM()')
       .first<GeoScreenshotCandidateRow>()
     return row ? mapCandidate(row) : null
@@ -211,12 +228,24 @@ export const geoScreenshotRepository = {
 
   async repointPendingCandidates(gameId: number, newMapId: number): Promise<number> {
     log.info({ gameId, newMapId }, 'repointPendingCandidates')
-    const updated = await db('geo_screenshot_candidate')
-      .where({ game_id: gameId, is_active: true })
-      .whereNot({ status: 'promoted' })
-      .whereNot({ geo_map_id: newMapId })
-      .update({ geo_map_id: newMapId })
-    return updated
+    return db.transaction(async (trx) => {
+      const moved = await trx('geo_screenshot_candidate')
+        .where({ game_id: gameId, is_active: true })
+        .whereNot({ status: 'promoted' })
+        .whereNot({ geo_map_id: newMapId })
+        .update({
+          geo_map_id: newMapId,
+          pin_count: 0,
+          status: trx.raw("CASE WHEN status = 'collecting' THEN 'pending' ELSE status END"),
+        })
+        .returning<Array<{ id: number }>>('id')
+      if (moved.length > 0) {
+        await trx('geo_pin_submission')
+          .whereIn('geo_screenshot_candidate_id', moved.map((row) => row.id))
+          .del()
+      }
+      return moved.length
+    })
   },
 
   async listGeoCatalog(limit = 200): Promise<GeoCatalogGame[]> {
@@ -271,8 +300,10 @@ export const geoScreenshotRepository = {
         'geo_screenshot_meta.geo_screenshot_candidate_id',
         'geo_screenshot_candidate.id',
       )
+      .join('geo_map', 'geo_map.id', 'geo_screenshot_meta.geo_map_id')
       .where('geo_screenshot_candidate.game_id', gameId)
       .where('geo_screenshot_candidate.is_active', true)
+      .where('geo_map.is_active', true)
       .count<{ count: string }[]>('geo_screenshot_meta.id as count')
       .first()
     return Number(result?.count ?? 0)
@@ -289,8 +320,10 @@ export const geoScreenshotRepository = {
         'geo_screenshot_meta.geo_screenshot_candidate_id',
         'geo_screenshot_candidate.id',
       )
+      .join('geo_map', 'geo_map.id', 'geo_screenshot_meta.geo_map_id')
       .where('geo_screenshot_candidate.game_id', gameId)
       .where('geo_screenshot_candidate.is_active', true)
+      .where('geo_map.is_active', true)
       .orderByRaw('RANDOM()')
       .select<GeoScreenshotMetaRow>('geo_screenshot_meta.*')
     if (geoMapId !== undefined) {
@@ -316,7 +349,9 @@ export const geoScreenshotRepository = {
     const rows = await db('games as g')
       .join('geo_screenshot_candidate as gsc', 'gsc.game_id', 'g.id')
       .join('geo_screenshot_meta as gsm', 'gsm.geo_screenshot_candidate_id', 'gsc.id')
+      .join('geo_map as gm', 'gm.id', 'gsm.geo_map_id')
       .where('gsc.is_active', true)
+      .where('gm.is_active', true)
       .groupBy('g.id', 'g.name', 'g.cover_image_url', 'g.real_world_setting')
       .orderByRaw('COUNT(DISTINCT gsm.id) DESC')
       .orderBy('g.name', 'asc')

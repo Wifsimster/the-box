@@ -7,10 +7,8 @@ import {
   webhookRepository,
   webhookDeliveryRepository,
 } from '../../repositories/webhook.repository.js'
-import {
-  resolveWebhookUrlSafely,
-  signWebhookBody,
-} from '../../../domain/services/webhook-signer.service.js'
+import { signWebhookBody } from '../../../domain/services/webhook-signer.service.js'
+import { BlockedAddressError, safeRequest } from '../../http/safe-request.js'
 
 const log = queueLogger.child({ worker: 'webhook-delivery' })
 
@@ -27,6 +25,10 @@ function classifyHttpStatus(status: number): 'success' | 'retryable' | 'permanen
 async function deliverOne(deliveryId: number): Promise<void> {
   const claimed = await webhookDeliveryRepository.markInProgress(deliveryId)
   if (!claimed) {
+    const current = await webhookDeliveryRepository.findById(deliveryId)
+    if (current?.status === 'in_progress') {
+      throw new Error('delivery still claimed by a previous attempt')
+    }
     log.debug({ deliveryId }, 'delivery not claimable — skipping')
     return
   }
@@ -51,33 +53,21 @@ async function deliverOne(deliveryId: number): Promise<void> {
     return
   }
 
-  const resolved = await resolveWebhookUrlSafely(target.url)
-  if (!resolved.ok) {
-    await webhookDeliveryRepository.markFailed({
-      id: deliveryId,
-      status: null,
-      error: `dns guard: ${resolved.code}`,
-      nextAttemptAt: null,
-      isDead: true,
-    })
-    return
-  }
-
   const secret = webhookRepository.decryptSecret(target)
   const body = JSON.stringify(delivery.payload)
   const sig = secret
     ? signWebhookBody(secret, body)
     : { signature: 'unsigned', timestamp: Math.floor(Date.now() / 1000) }
 
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), DELIVERY_TIMEOUT_MS)
-  let response: Response | null = null
+  let response: { status: number } | null = null
   let networkError: string | null = null
+  let blocked = false
   try {
-    response = await fetch(target.url, {
+    response = await safeRequest(target.url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Content-Length': String(Buffer.byteLength(body)),
         'X-TheBox-Event': delivery.event_type,
         'X-TheBox-Delivery': String(delivery.id),
         'X-TheBox-Event-Id': delivery.event_id,
@@ -85,13 +75,14 @@ async function deliverOne(deliveryId: number): Promise<void> {
         'User-Agent': 'TheBox-Webhooks/1 (+https://thebox.app/docs/public-api)',
       },
       body,
-      signal: controller.signal,
-      redirect: 'manual',
+      timeoutMs: DELIVERY_TIMEOUT_MS,
+      maxBytes: 0,
+      discardBody: true,
+      httpsOnly: true,
     })
   } catch (err) {
+    blocked = err instanceof BlockedAddressError
     networkError = err instanceof Error ? err.message : String(err)
-  } finally {
-    clearTimeout(timer)
   }
 
   if (response) {
@@ -115,7 +106,7 @@ async function deliverOne(deliveryId: number): Promise<void> {
     return
   }
 
-  const isDead = delivery.attempt_count + 1 >= MAX_ATTEMPTS
+  const isDead = blocked || delivery.attempt_count + 1 >= MAX_ATTEMPTS
   await webhookDeliveryRepository.markFailed({
     id: deliveryId,
     status: null,

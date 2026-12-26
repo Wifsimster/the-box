@@ -9,19 +9,24 @@ const log = repoLogger.child({ repository: 'geogamers-challenge' })
 
 interface GeoGamersChallengeRow {
   id: number
-  challenge_date: Date | string
+  challenge_date: string
   geo_screenshot_meta_id: number
   is_current: boolean
   created_at: Date
 }
 
+const CHALLENGE_COLUMNS = [
+  'id',
+  db.raw('challenge_date::text as challenge_date'),
+  'geo_screenshot_meta_id',
+  'is_current',
+  'created_at',
+]
+
 function mapChallenge(row: GeoGamersChallengeRow): GeoGamersChallengeRecord {
   return {
     id: row.id,
-    challengeDate:
-      row.challenge_date instanceof Date
-        ? row.challenge_date.toISOString().slice(0, 10)
-        : String(row.challenge_date).slice(0, 10),
+    challengeDate: row.challenge_date,
     geoScreenshotMetaId: row.geo_screenshot_meta_id,
   }
 }
@@ -41,6 +46,15 @@ export const geoGamersChallengeRepository: GeoGamersChallengeRepository & {
   async findCurrent(): Promise<GeoGamersChallengeRecord | null> {
     const row = await db('geogamers_challenge')
       .where({ is_current: true })
+      .select(CHALLENGE_COLUMNS)
+      .first<GeoGamersChallengeRow>()
+    return row ? mapChallenge(row) : null
+  },
+
+  async findById(id: number): Promise<GeoGamersChallengeRecord | null> {
+    const row = await db('geogamers_challenge')
+      .where({ id })
+      .select(CHALLENGE_COLUMNS)
       .first<GeoGamersChallengeRow>()
     return row ? mapChallenge(row) : null
   },
@@ -48,6 +62,7 @@ export const geoGamersChallengeRepository: GeoGamersChallengeRepository & {
   async findByDate(date: string): Promise<GeoGamersChallengeRecord | null> {
     const row = await db('geogamers_challenge')
       .where({ challenge_date: date })
+      .select(CHALLENGE_COLUMNS)
       .first<GeoGamersChallengeRow>()
     return row ? mapChallenge(row) : null
   },
@@ -61,10 +76,11 @@ export const geoGamersChallengeRepository: GeoGamersChallengeRepository & {
       })
       .onConflict('challenge_date')
       .ignore()
-      .returning<GeoGamersChallengeRow[]>('*')
+      .returning<GeoGamersChallengeRow[]>(CHALLENGE_COLUMNS)
     if (row) return mapChallenge(row)
     const existing = await db('geogamers_challenge')
       .where({ challenge_date: data.challengeDate })
+      .select(CHALLENGE_COLUMNS)
       .first<GeoGamersChallengeRow>()
     return mapChallenge(existing!)
   },

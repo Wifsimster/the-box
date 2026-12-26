@@ -21,6 +21,7 @@ import type {
   FunnelEventRepository,
   PositionSecondChanceRepository,
   PositionLetterRevealRepository,
+  GameSessionRecord,
   TierSessionWithContextRecord,
 } from '../ports/repositories.js'
 import type { FuzzyMatchService } from './fuzzy-match.service.js'
@@ -32,7 +33,13 @@ import {
   LETTER_PENALTY_STEPS,
 } from './letter-reveal.service.js'
 import { computeGuessProximityHint } from './guess-proximity.service.js'
-import { resolveMatchPrecision, resolveRoundTimer } from './guess-validation.service.js'
+import {
+  DEFAULT_ROUND_LIMIT_SECONDS,
+  allRoundsCouldHaveExpired,
+  isRoundBudgetSpent,
+  resolveMatchPrecision,
+  resolveRoundTimer,
+} from './guess-validation.service.js'
 import {
   SECOND_CHANCE_FLOOR,
   calculateGuessScore,
@@ -55,6 +62,12 @@ const UNFOUND_PENALTY = 0
 const WRONG_GUESS_PENALTY = 0
 const CATCH_UP_DAYS = 0
 export const PREMIUM_CATCH_UP_DAYS = 365
+const DAY_MS = 24 * 60 * 60 * 1000
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+function utcDateString(at: number = Date.now()): string {
+  return new Date(at).toISOString().slice(0, 10)
+}
 
 function buildLetterRevealState(
   gameName: string,
@@ -125,6 +138,10 @@ export interface GameService {
     userId: string
   }): Promise<GuessResponse>
   endGame(sessionId: string, userId: string): Promise<EndGameResponse>
+  autoEndSession(
+    sessionId: string,
+    userId: string
+  ): Promise<{ ended: boolean; newlyEarnedAchievements: NewlyEarnedAchievement[] }>
   activateSecondChance(input: {
     tierSessionId: string
     position: number
@@ -156,9 +173,10 @@ export function createGameService(deps: GameServiceDeps): GameService {
 
   async function calculateAndUpdateStreak(
     userId: string,
-    user: { currentStreak: number; longestStreak?: number; lastPlayedAt?: string } | null
+    user: { currentStreak: number; longestStreak?: number; lastPlayedAt?: string } | null,
+    playedAt: Date = new Date()
   ): Promise<{ currentStreak: number; longestStreak: number }> {
-    const today = new Date()
+    const today = new Date(playedAt)
     today.setUTCHours(0, 0, 0, 0)
 
     let currentStreak = user?.currentStreak || 0
@@ -175,6 +193,9 @@ export function createGameService(deps: GameServiceDeps): GameService {
 
       const daysDiff = Math.floor((today.getTime() - lastPlayed.getTime()) / (1000 * 60 * 60 * 24))
 
+      if (daysDiff < 0) {
+        return { currentStreak, longestStreak }
+      }
       if (daysDiff === 0) {
         log.debug({ userId, currentStreak }, 'Same day play - streak unchanged')
       } else if (daysDiff === 1) {
@@ -201,7 +222,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
       }
     }
 
-    await userRepository.updateStreak(userId, currentStreak, longestStreak)
+    await userRepository.updateStreak(userId, currentStreak, longestStreak, playedAt)
     log.info({ userId, currentStreak, longestStreak }, 'Streak updated in database')
 
     return { currentStreak, longestStreak }
@@ -323,14 +344,132 @@ export function createGameService(deps: GameServiceDeps): GameService {
     return { correctGame, newlyEarnedAchievements }
   }
 
+  async function forfeitSession(
+    session: GameSessionRecord,
+    playedAt: Date
+  ): Promise<EndGameResponse> {
+    const sessionId = session.id
+    const userId = session.user_id
+    const correctPositions = await sessionRepository.getCorrectPositions(sessionId)
+    const screenshotsFound = correctPositions.length
+    const unfoundCount = TOTAL_SCREENSHOTS - screenshotsFound
+
+    const penaltyApplied = unfoundCount * UNFOUND_PENALTY
+
+    const finalScore = session.total_score - penaltyApplied
+
+    const unfoundGames: Array<{ position: number; game: Game; screenshot: Screenshot }> = []
+    if (unfoundCount > 0) {
+      const tiers = await challengeRepository.findTiersByChallenge(session.daily_challenge_id)
+      const tier = tiers[0]
+      if (tier) {
+        const allTierScreenshots = await challengeRepository.findTierScreenshotsExcludingPositions(
+          tier.id,
+          correctPositions
+        )
+        for (const row of allTierScreenshots) {
+          unfoundGames.push(row)
+        }
+      }
+    }
+
+    const completed = await sessionRepository.completeGameSessionIfActive(sessionId, {
+      totalScore: finalScore,
+      currentPosition: session.current_position,
+    })
+    if (!completed) {
+      throw new GameError('SESSION_ALREADY_COMPLETED', 'Session already completed', 400)
+    }
+
+    let newlyEarnedAchievements: NewlyEarnedAchievement[] = []
+    try {
+      const user = await userRepository.findById(userId)
+
+      const updatedStreak = await calculateAndUpdateStreak(userId, user, playedAt)
+
+      log.info({ userId, scoreToAdd: finalScore }, 'Updating user total score (forfeit)')
+      await userRepository.updateScore(userId, finalScore)
+
+      const allGuesses = await sessionRepository.findAchievementGuessData(sessionId)
+      const gameGenres = await gameRepository.getGenresByScreenshotIds(
+        allGuesses.map(g => g.screenshotId)
+      )
+
+      newlyEarnedAchievements = await achievementService.checkAchievementsAfterGame({
+        userId,
+        sessionId,
+        challengeId: session.daily_challenge_id,
+        totalScore: finalScore,
+        streakBonusTotal: session.streak_bonus_total,
+        guesses: allGuesses,
+        gameGenres,
+        currentStreak: updatedStreak.currentStreak,
+        longestStreak: updatedStreak.longestStreak,
+      })
+    } catch (error) {
+      log.error({ error, userId }, 'Failed to check achievements on forfeit')
+    }
+
+    log.info(
+      {
+        userId,
+        sessionId,
+        finalScore,
+        screenshotsFound,
+        unfoundCount,
+        penaltyApplied,
+        completionReason: 'forfeit'
+      },
+      'game ended by user (forfeit)'
+    )
+
+    void funnelEventRepository.record({
+      eventName: 'session_abandoned',
+      userId,
+      sessionId,
+      payload: { finalScore, screenshotsFound, unfoundCount },
+    })
+
+    if (deps.onAfterSessionCompleted) {
+      void deps.onAfterSessionCompleted({
+        userId,
+        sessionId,
+        challengeId: session.daily_challenge_id,
+        finalScore,
+        screenshotsFound,
+        reason: 'forfeit',
+        isCatchUp: session.is_catch_up,
+      }).catch((error) => {
+        log.warn(
+          { userId, error: String(error) },
+          'onAfterSessionCompleted hook failed (non-fatal)',
+        )
+      })
+    }
+
+    return {
+      totalScore: finalScore,
+      screenshotsFound,
+      unfoundCount,
+      penaltyApplied,
+      isCompleted: true,
+      completionReason: 'forfeit',
+      unfoundGames,
+      newlyEarnedAchievements:
+        newlyEarnedAchievements.length > 0 ? newlyEarnedAchievements : undefined,
+    }
+  }
 
   return {
   async getTodayChallenge(userId?: string, date?: string): Promise<TodayChallengeResponse> {
-    const today = new Date().toISOString().split('T')[0]!
+    const today = utcDateString()
     const targetDate = date || today
     log.debug({ date: targetDate, userId }, 'getTodayChallenge')
 
-    const challenge = await challengeRepository.findByDate(targetDate)
+    const challenge =
+      ISO_DATE.test(targetDate) && Number.isFinite(Date.parse(targetDate)) && targetDate <= today
+        ? await challengeRepository.findByDate(targetDate)
+        : null
 
     if (!challenge) {
       log.debug({ date: targetDate }, 'no challenge found for date')
@@ -368,9 +507,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
 
     let yesterdayChallenge = null
     if (!date && userId) {
-      const yesterday = new Date()
-      yesterday.setDate(yesterday.getDate() - 1)
-      const yesterdayDate = yesterday.toISOString().split('T')[0]!
+      const yesterdayDate = utcDateString(Date.now() - DAY_MS)
 
       const yesterdayChallengeData = await challengeRepository.findByDate(yesterdayDate)
       if (yesterdayChallengeData) {
@@ -416,33 +553,22 @@ export function createGameService(deps: GameServiceDeps): GameService {
       throw new GameError('CHALLENGE_NOT_FOUND', 'Challenge not found', 404)
     }
 
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const allowedDays = isPremium ? PREMIUM_CATCH_UP_DAYS : CATCH_UP_DAYS
-    const oldestAllowed = new Date(today)
-    oldestAllowed.setDate(oldestAllowed.getDate() - allowedDays)
-
-    const challengeDate = new Date(challenge.challenge_date)
-    challengeDate.setHours(0, 0, 0, 0)
-
-    const todayStr = new Date().toISOString().split('T')[0]
-    const challengeDateStr = typeof challenge.challenge_date === 'string'
-      ? challenge.challenge_date
-      : challengeDate.toISOString().split('T')[0]
+    const todayStr = utcDateString()
+    const challengeDateStr = challenge.challenge_date
+    if (challengeDateStr > todayStr) {
+      throw new GameError('CHALLENGE_NOT_FOUND', 'Challenge not found', 404)
+    }
 
     const isCatchUp = challengeDateStr !== todayStr
-    if (isCatchUp && challengeDate < oldestAllowed) {
-      if (!isPremium) {
-        const freeOldest = new Date(today)
-        freeOldest.setDate(freeOldest.getDate() - CATCH_UP_DAYS)
-        if (challengeDate >= new Date(today.getTime() - PREMIUM_CATCH_UP_DAYS * 24 * 60 * 60 * 1000) && challengeDate < freeOldest) {
-          throw new GameError(
-            'PREMIUM_REQUIRED_FOR_OLD_CATCHUP',
-            'Catch-up requires Premium',
-            402,
-          )
-        }
+    const allowedDays = isPremium ? PREMIUM_CATCH_UP_DAYS : CATCH_UP_DAYS
+    const ageDays = Math.round((Date.parse(todayStr) - Date.parse(challengeDateStr)) / DAY_MS)
+    if (isCatchUp && ageDays > allowedDays) {
+      if (!isPremium && ageDays <= PREMIUM_CATCH_UP_DAYS) {
+        throw new GameError(
+          'PREMIUM_REQUIRED_FOR_OLD_CATCHUP',
+          'Catch-up requires Premium',
+          402,
+        )
       }
       throw new GameError(
         'CHALLENGE_TOO_OLD',
@@ -453,12 +579,18 @@ export function createGameService(deps: GameServiceDeps): GameService {
 
     let gameSession = await sessionRepository.findGameSession(userId, challengeId)
 
+    let created = false
     if (!gameSession) {
-      gameSession = await sessionRepository.createGameSession({
+      const result = await sessionRepository.createGameSession({
         userId,
         dailyChallengeId: challengeId,
         isCatchUp,
       })
+      gameSession = result.session
+      created = result.created
+    }
+
+    if (created) {
       log.info({ sessionId: gameSession.id, challengeId, userId, isCatchUp }, 'new game session started')
       void funnelEventRepository.record({
         eventName: 'session_started',
@@ -472,7 +604,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
           userId,
           sessionId: gameSession.id,
           challengeId,
-          challengeDate: challengeDateStr ?? challengeDate.toISOString().slice(0, 10),
+          challengeDate: challengeDateStr,
           isCatchUp,
         }).catch((error) => {
           log.warn(
@@ -488,7 +620,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
       log.debug({ sessionId: gameSession.id, challengeId, userId }, 'resuming existing session')
     }
 
-    const tierSession = await sessionRepository.createTierSessionIfActive({
+    const tierSession = await sessionRepository.findOrCreateActiveTierSession({
       gameSessionId: gameSession.id,
       tierId: tier.id,
     })
@@ -501,6 +633,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
       tierSessionId: tierSession.id,
       totalScreenshots: TOTAL_SCREENSHOTS,
       sessionStartedAt: gameSession.started_at.toISOString(),
+      resumed: !created,
     }
   },
 
@@ -534,9 +667,10 @@ export function createGameService(deps: GameServiceDeps): GameService {
         409
       )
     }
-    if (!prefetch) {
-      await sessionRepository.markRoundStarted(latestTier.id, position)
-    }
+    const roundTimeMs = prefetch
+      ? undefined
+      : await sessionRepository.markRoundStarted(latestTier.id, position)
+    const timeSpentMs = latestTier.round_budget_enforced ? roundTimeMs : undefined
 
     const proxyImageUrl = `/api/game/image/${tierScreenshot.screenshot_id}`
 
@@ -556,7 +690,8 @@ export function createGameService(deps: GameServiceDeps): GameService {
       screenshotId: tierScreenshot.screenshot_id,
       position: tierScreenshot.position,
       imageUrl: proxyImageUrl,
-      timeLimitSeconds: tier.time_limit_seconds ?? 45,
+      timeLimitSeconds: tier.time_limit_seconds ?? DEFAULT_ROUND_LIMIT_SECONDS,
+      timeSpentMs,
       letterReveal,
     }
   },
@@ -570,7 +705,11 @@ export function createGameService(deps: GameServiceDeps): GameService {
     roundTimeTakenMs: number
     userId: string
   }): Promise<GuessResponse> {
-    return sessionRepository.withTierSessionLock(data.tierSessionId, async (): Promise<GuessResponse> => {
+    const owned = await sessionRepository.findTierSessionWithContext(data.tierSessionId)
+    if (!owned || owned.user_id !== data.userId) {
+      throw new GameError('SESSION_NOT_FOUND', 'Session not found', 404)
+    }
+    return sessionRepository.withGameSessionLock(owned.game_session_id, async (): Promise<GuessResponse> => {
     log.debug({ tierSessionId: data.tierSessionId, position: data.position, userId: data.userId }, 'submitGuess')
 
     const tierSession = await sessionRepository.findTierSessionWithContext(data.tierSessionId)
@@ -635,6 +774,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
       submittedPosition: data.position,
       clientElapsedMs: data.roundTimeTakenMs,
       now: Date.now(),
+      priorSpentMs: Number(tierSession.round_time_spent?.[String(data.position)] ?? 0),
     })
 
     if (!timer.valid) {
@@ -646,6 +786,12 @@ export function createGameService(deps: GameServiceDeps): GameService {
     }
 
     const { serverElapsedMs, effectiveTimeTakenMs } = timer
+    if (
+      tierSession.round_budget_enforced &&
+      isRoundBudgetSpent(serverElapsedMs, tierSession.time_limit_seconds)
+    ) {
+      throw new GameError('ROUND_TIME_EXPIRED', 'The time for this screenshot is up.', 409)
+    }
     if (timer.diverged) {
       log.warn(
         {
@@ -761,7 +907,18 @@ export function createGameService(deps: GameServiceDeps): GameService {
       'guess submitted'
     )
 
-    await sessionRepository.saveGuess({
+    const correctAnswersBefore = await sessionRepository.getCorrectAnswersCount(data.tierSessionId)
+    const totalScreenshotsFound = correctAnswersBefore + (isCorrect ? 1 : 0)
+    const isCompleted = totalScreenshotsFound >= TOTAL_SCREENSHOTS
+    const completionReason: 'all_found' | undefined = isCompleted ? 'all_found' : undefined
+    const nextPosition = isCorrect
+      ? (data.position < TOTAL_SCREENSHOTS ? data.position + 1 : null)
+      : data.position
+    const newTotalScore = Math.max(0, tierSession.game_total_score + scoreEarned - wrongGuessPenalty)
+    const newStreakBonusTotal = (tierSession.game_streak_bonus_total ?? 0) + streakBonus
+
+    const recorded = await sessionRepository.recordGuess({
+      gameSessionId: tierSession.game_session_id,
       tierSessionId: data.tierSessionId,
       screenshotId: data.screenshotId,
       position: data.position,
@@ -770,11 +927,19 @@ export function createGameService(deps: GameServiceDeps): GameService {
       isCorrect,
       sessionElapsedMs: effectiveTimeTakenMs,
       scoreEarned,
-      powerUpUsed: null,
-      hintFromInventory: false,
       letterPenalty,
       streakBonus,
+      tierScore: newSessionScore,
+      correctAnswers: totalScreenshotsFound,
+      wrongGuesses: newWrongGuesses,
+      totalScore: newTotalScore,
+      currentPosition: nextPosition ?? data.position,
+      isCompleted,
+      streakBonusTotal: newStreakBonusTotal,
     })
+    if (!recorded) {
+      throw new GameError('SESSION_ALREADY_COMPLETED', 'Session already completed', 409)
+    }
 
     if (pendingSecondChanceActivationId !== null) {
       await positionSecondChanceRepository.markApplied(
@@ -806,37 +971,6 @@ export function createGameService(deps: GameServiceDeps): GameService {
         roundTimeTakenMs: effectiveTimeTakenMs,
         powerUpUsed: null,
       },
-    })
-
-    await sessionRepository.updateTierSession(data.tierSessionId, {
-      score: newSessionScore,
-      correctAnswers: tierSession.correct_answers + (isCorrect ? 1 : 0),
-      wrongGuesses: newWrongGuesses,
-    })
-
-    const totalScreenshotsFound = await sessionRepository.getCorrectAnswersCount(data.tierSessionId)
-
-    const shouldAdvance = isCorrect
-
-    let isCompleted = false
-    let completionReason: 'all_found' | undefined
-
-    if (totalScreenshotsFound >= TOTAL_SCREENSHOTS) {
-      isCompleted = true
-      completionReason = 'all_found'
-    }
-
-    const nextPosition = shouldAdvance
-      ? (data.position < TOTAL_SCREENSHOTS ? data.position + 1 : null)
-      : data.position
-
-    const newTotalScore = Math.max(0, tierSession.game_total_score + scoreEarned - wrongGuessPenalty)
-    const newStreakBonusTotal = (tierSession.game_streak_bonus_total ?? 0) + streakBonus
-    await sessionRepository.updateGameSession(tierSession.game_session_id, {
-      totalScore: newTotalScore,
-      currentPosition: nextPosition ?? data.position,
-      isCompleted,
-      streakBonusTotal: streakBonus > 0 ? newStreakBonusTotal : undefined,
     })
 
     if (isCompleted) {
@@ -943,7 +1077,11 @@ export function createGameService(deps: GameServiceDeps): GameService {
     isPremium?: boolean
   }): Promise<RevealLetterResponse> {
     const { tierSessionId, position, userId, isPremium } = input
-    return sessionRepository.withTierSessionLock(tierSessionId, async (): Promise<RevealLetterResponse> => {
+    const owned = await sessionRepository.findTierSessionWithContext(tierSessionId)
+    if (!owned || owned.user_id !== userId) {
+      throw new GameError('SESSION_NOT_FOUND', 'Session not found', 404)
+    }
+    return sessionRepository.withGameSessionLock(owned.game_session_id, async (): Promise<RevealLetterResponse> => {
       log.info({ tierSessionId, position, userId }, 'revealLetter')
 
       const tierSession = await sessionRepository.findTierSessionWithContext(tierSessionId)
@@ -1070,132 +1208,56 @@ export function createGameService(deps: GameServiceDeps): GameService {
   async endGame(sessionId: string, userId: string): Promise<EndGameResponse> {
     log.info({ sessionId, userId }, 'endGame')
 
-    const session = await sessionRepository.findGameSessionById(sessionId, userId)
-    if (!session) {
-      throw new GameError('SESSION_NOT_FOUND', 'Session not found', 404)
-    }
+    return sessionRepository.withGameSessionLock(sessionId, async () => {
+      const session = await sessionRepository.findGameSessionById(sessionId, userId)
+      if (!session) {
+        throw new GameError('SESSION_NOT_FOUND', 'Session not found', 404)
+      }
 
-    if (session.is_completed) {
-      throw new GameError('SESSION_ALREADY_COMPLETED', 'Session already completed', 400)
-    }
+      if (session.is_completed) {
+        throw new GameError('SESSION_ALREADY_COMPLETED', 'Session already completed', 400)
+      }
 
-    const guessCount = await sessionRepository.countGuessesBySession(sessionId)
-    if (guessCount === 0) {
-      throw new GameError(
-        'SESSION_HAS_NO_PROGRESS',
-        'Cannot forfeit a session without attempting any guess',
-        400,
-      )
-    }
-
-    const correctPositions = await sessionRepository.getCorrectPositions(sessionId)
-    const screenshotsFound = correctPositions.length
-    const unfoundCount = TOTAL_SCREENSHOTS - screenshotsFound
-
-    const penaltyApplied = unfoundCount * UNFOUND_PENALTY
-
-    const finalScore = session.total_score - penaltyApplied
-
-    const unfoundGames: Array<{ position: number; game: Game; screenshot: Screenshot }> = []
-    if (unfoundCount > 0) {
-      const tiers = await challengeRepository.findTiersByChallenge(session.daily_challenge_id)
-      const tier = tiers[0]
-      if (tier) {
-        const allTierScreenshots = await challengeRepository.findTierScreenshotsExcludingPositions(
-          tier.id,
-          correctPositions
-        )
-        for (const row of allTierScreenshots) {
-          unfoundGames.push(row)
+      const guessCount = await sessionRepository.countGuessesBySession(sessionId)
+      if (guessCount === 0) {
+        const tiers = await challengeRepository.findTiersByChallenge(session.daily_challenge_id)
+        const everyRoundExpired = allRoundsCouldHaveExpired({
+          sessionStartedAt: session.started_at,
+          timeLimitSeconds: tiers[0]?.time_limit_seconds ?? null,
+          totalRounds: TOTAL_SCREENSHOTS,
+          now: Date.now(),
+        })
+        if (!everyRoundExpired) {
+          throw new GameError(
+            'SESSION_HAS_NO_PROGRESS',
+            'Cannot forfeit a session without attempting any guess',
+            400,
+          )
         }
       }
-    }
 
-    const completed = await sessionRepository.completeGameSessionIfActive(sessionId, {
-      totalScore: finalScore,
-      currentPosition: session.current_position,
+      return forfeitSession(session, new Date())
     })
-    if (!completed) {
-      throw new GameError('SESSION_ALREADY_COMPLETED', 'Session already completed', 400)
-    }
+  },
 
-    let newlyEarnedAchievements: NewlyEarnedAchievement[] = []
-    try {
-      const user = await userRepository.findById(userId)
+  async autoEndSession(sessionId: string, userId: string) {
+    return sessionRepository.withGameSessionLock(sessionId, async () => {
+      const session = await sessionRepository.findGameSessionById(sessionId, userId)
+      if (!session || session.is_completed) {
+        return { ended: false, newlyEarnedAchievements: [] }
+      }
 
-      const updatedStreak = await calculateAndUpdateStreak(userId, user)
+      if ((await sessionRepository.countGuessesBySession(sessionId)) === 0) {
+        const ended = await sessionRepository.completeGameSessionIfActive(sessionId, {
+          totalScore: session.total_score,
+          currentPosition: session.current_position,
+        })
+        return { ended, newlyEarnedAchievements: [] }
+      }
 
-      log.info({ userId, scoreToAdd: finalScore }, 'Updating user total score (forfeit)')
-      await userRepository.updateScore(userId, finalScore)
-
-      const allGuesses = await sessionRepository.findAchievementGuessData(sessionId)
-      const gameGenres = await gameRepository.getGenresByScreenshotIds(
-        allGuesses.map(g => g.screenshotId)
-      )
-
-      newlyEarnedAchievements = await achievementService.checkAchievementsAfterGame({
-        userId,
-        sessionId: sessionId,
-        challengeId: session.daily_challenge_id,
-        totalScore: finalScore,
-        streakBonusTotal: session.streak_bonus_total,
-        guesses: allGuesses,
-        gameGenres,
-        currentStreak: updatedStreak.currentStreak,
-        longestStreak: updatedStreak.longestStreak,
-      })
-    } catch (error) {
-      log.error({ error, userId }, 'Failed to check achievements on forfeit')
-    }
-
-    log.info(
-      {
-        userId,
-        sessionId,
-        finalScore,
-        screenshotsFound,
-        unfoundCount,
-        penaltyApplied,
-        completionReason: 'forfeit'
-      },
-      'game ended by user (forfeit)'
-    )
-
-    void funnelEventRepository.record({
-      eventName: 'session_abandoned',
-      userId,
-      sessionId,
-      payload: { finalScore, screenshotsFound, unfoundCount },
+      const result = await forfeitSession(session, new Date(session.started_at))
+      return { ended: true, newlyEarnedAchievements: result.newlyEarnedAchievements ?? [] }
     })
-
-    if (deps.onAfterSessionCompleted) {
-      void deps.onAfterSessionCompleted({
-        userId,
-        sessionId,
-        challengeId: session.daily_challenge_id,
-        finalScore,
-        screenshotsFound,
-        reason: 'forfeit',
-        isCatchUp: session.is_catch_up,
-      }).catch((error) => {
-        log.warn(
-          { userId, error: String(error) },
-          'onAfterSessionCompleted hook failed (non-fatal)',
-        )
-      })
-    }
-
-    return {
-      totalScore: finalScore,
-      screenshotsFound,
-      unfoundCount,
-      penaltyApplied,
-      isCompleted: true,
-      completionReason: 'forfeit',
-      unfoundGames,
-      newlyEarnedAchievements:
-        newlyEarnedAchievements.length > 0 ? newlyEarnedAchievements : undefined,
-    }
   },
   }
 }

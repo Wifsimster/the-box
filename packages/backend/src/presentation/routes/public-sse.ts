@@ -1,10 +1,11 @@
 import type { Request, Response } from 'express'
-import type { Logger } from 'pino'
 import { publicProfileRepository } from '../../infrastructure/repositories/public-profile.repository.js'
 import { leaderboardRepository } from '../../infrastructure/repositories/leaderboard.repository.js'
 import { challengeRepository } from '../../infrastructure/repositories/challenge.repository.js'
 import { hashPayload } from '../../domain/services/webhook-dispatch.service.js'
 import { isSandboxSlug, sandboxState } from '../../domain/services/sandbox.service.js'
+import { routeLogger } from '../../infrastructure/logger/logger.js'
+import { createPollerHub, createStreamSlots } from './live-stream-hub.js'
 import type { SseEventName } from '@the-box/types'
 
 const POLL_INTERVAL_MS = 1_500
@@ -12,11 +13,12 @@ const HEARTBEAT_INTERVAL_MS = 15_000
 const HARD_MAX_DURATION_MS = 2 * 60 * 60 * 1_000
 const IDLE_TIMEOUT_MS = 30 * 60 * 1_000
 
+const EVICTED_RETRY_MS = 60_000
+
 const TOTAL_SCREENSHOTS = 10
 
 interface SseContext {
   slug: string
-  log: Logger
 }
 
 interface PollSnapshot {
@@ -27,6 +29,13 @@ interface PollSnapshot {
   startedAt: string | null
   completedAt: string | null
 }
+
+const slots = createStreamSlots({ perKey: 3, perIp: 20, total: 300 })
+
+const hub = createPollerHub<PollSnapshot>({
+  intervalMs: POLL_INTERVAL_MS,
+  onError: (slug, err) => routeLogger.warn({ err: String(err), slug }, 'sse poll error'),
+})
 
 function writeFrame(res: Response, event: SseEventName, data: unknown, id?: string): void {
   if (id) res.write(`id: ${id}\n`)
@@ -73,6 +82,20 @@ export async function setupSseChannel(
   res: Response,
   ctx: SseContext,
 ): Promise<void> {
+  let evict = (): void => {
+    res.end()
+  }
+  const release = slots.acquire(req.apiKey?.id ?? 0, req.ip ?? 'unknown', () => evict())
+  if (!release) {
+    res.setHeader('Retry-After', '30')
+    res.status(429).json({
+      success: false,
+      error: { code: 'RATE_LIMITED', message: 'Too many open streams' },
+    })
+    return
+  }
+  res.on('close', release)
+
   const isSandbox = isSandboxSlug(ctx.slug)
 
   let getSnapshot: () => Promise<PollSnapshot | null>
@@ -90,12 +113,15 @@ export async function setupSseChannel(
     }
   } else {
     const target = await findUserBySlug(ctx.slug)
+    if (res.writableEnded) return
     if (!target) {
       res.status(404).json({ success: false, error: { code: 'STREAMER_NOT_FOUND' } })
       return
     }
     getSnapshot = () => pollSnapshot(target.id)
   }
+
+  if (res.destroyed || res.writableEnded) return
 
   res.status(200)
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
@@ -114,7 +140,7 @@ export async function setupSseChannel(
   function close(reason: string): void {
     if (closed) return
     closed = true
-    clearInterval(pollTimer)
+    unsubscribe()
     clearInterval(heartbeatTimer)
     try {
       writeFrame(res, 'heartbeat', { reason, closedAt: new Date().toISOString() })
@@ -123,33 +149,30 @@ export async function setupSseChannel(
     res.end()
   }
 
-  const pollTimer = setInterval(() => {
+  const unsubscribe = hub.subscribe(ctx.slug, getSnapshot, (snap) => {
     if (closed) return
-    void (async () => {
-      try {
-        const snap = await getSnapshot()
-        if (!snap) return
-        const hash = hashPayload(snap)
-        if (hash === lastHash) return
-        lastHash = hash
-        lastActivity = Date.now()
+    const hash = hashPayload(snap)
+    if (hash === lastHash) return
+    lastHash = hash
+    lastActivity = Date.now()
 
-        const eventName =
-          snap.status === 'completed'
-            ? 'session.completed'
-            : snap.status === 'in_progress'
-              ? 'screenshot.scored'
-              : 'heartbeat'
-        writeFrame(res, eventName as SseEventName, snap)
+    const eventName: SseEventName =
+      snap.status === 'completed'
+        ? 'session.completed'
+        : snap.status === 'in_progress'
+          ? 'screenshot.scored'
+          : 'heartbeat'
+    writeFrame(res, eventName, snap)
 
-        if (snap.status === 'completed' && !isSandbox) {
-          setTimeout(() => close('completed'), 30_000)
-        }
-      } catch (err) {
-        ctx.log.warn({ err: String(err), slug: ctx.slug }, 'sse poll error')
-      }
-    })()
-  }, POLL_INTERVAL_MS)
+    if (snap.status === 'completed' && !isSandbox) {
+      setTimeout(() => close('completed'), 30_000)
+    }
+  })
+
+  evict = () => {
+    if (!closed) res.write(`retry: ${EVICTED_RETRY_MS}\n`)
+    close('replaced')
+  }
 
   const heartbeatTimer = setInterval(() => {
     if (closed) return
@@ -169,6 +192,6 @@ export async function setupSseChannel(
     }
   }, HEARTBEAT_INTERVAL_MS)
 
-  req.on('close', () => close('client-disconnect'))
+  res.on('close', () => close('client-disconnect'))
   req.on('error', () => close('client-error'))
 }

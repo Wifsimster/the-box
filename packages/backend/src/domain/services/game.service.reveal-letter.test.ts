@@ -67,14 +67,15 @@ function buildHarness(opts: { letterItems?: number; isCatchUp?: boolean } = {}) 
       }),
     },
     sessionRepository: {
-      withTierSessionLock: async <T>(_id: string, fn: () => Promise<T>) => fn(),
+      withGameSessionLock: async <T>(_id: string, fn: () => Promise<T>) => fn(),
       findTierSessionWithContext: async () => ({ ...tierSession }),
-      saveGuess: async (data: { position: number; isCorrect: boolean; scoreEarned: number }) => {
+      recordGuess: async (data: { position: number; isCorrect: boolean; scoreEarned: number }) => {
         guesses.push({
           position: data.position,
           isCorrect: data.isCorrect,
           scoreEarned: data.scoreEarned,
         })
+        return true
       },
       getCorrectAnswersCount: async () => {
         const solved = new Set(guesses.filter((g) => g.isCorrect).map((g) => g.position))
@@ -84,8 +85,6 @@ function buildHarness(opts: { letterItems?: number; isCatchUp?: boolean } = {}) 
         guesses.some((g) => g.isCorrect && g.position === position),
       hasWrongGuessForPosition: async (_id: string, position: number) =>
         guesses.some((g) => !g.isCorrect && g.position === position),
-      updateTierSession: async () => {},
-      updateGameSession: async () => {},
       findAchievementGuessData: async () => [],
     },
     screenshotRepository: {

@@ -76,6 +76,13 @@ async function findCandidates(): Promise<ReactivationCandidate[]> {
                 AND rg.granted_at > NOW() - INTERVAL '${REGRANT_COOLDOWN_DAYS} days'
             )`
         )
+        .whereRaw(
+            `NOT EXISTS (
+              SELECT 1 FROM reactivation_holdouts rh
+              WHERE rh.user_id = u.id
+                AND rh.created_at > NOW() - INTERVAL '${REGRANT_COOLDOWN_DAYS} days'
+            )`
+        )
         .limit(MAX_CANDIDATES_PER_RUN + 1)
     return rows
 }
@@ -133,25 +140,27 @@ export async function scanReactivationCandidates(
                     .onConflict(['user_id', 'week'])
                     .ignore()
                 holdouts++
-            } else {
-                const result = await rewardsService.grant({
-                    userId: user.id,
-                    source: 'reactivation',
-                    sourceRef,
-                    items: REACTIVATION_ITEMS.map((it) => ({ ...it })),
-                })
-                if (result.wasNew) {
-                    treatmentGrants++
-                    const event: RewardGrantedEvent = {
-                        rewardId: result.grant.id,
-                        source: result.grant.source,
-                        sourceRef: result.grant.sourceRef,
-                        items: result.grant.payload.items,
-                        grantedAt: result.grant.grantedAt,
-                        unlockedAt: result.grant.unlockedAt,
-                    }
-                    emitRewardGranted(user.id, event)
+                if (onProgress) onProgress(i + 1, candidates.length)
+                continue
+            }
+
+            const result = await rewardsService.grant({
+                userId: user.id,
+                source: 'reactivation',
+                sourceRef,
+                items: REACTIVATION_ITEMS.map((it) => ({ ...it })),
+            })
+            if (result.wasNew) {
+                treatmentGrants++
+                const event: RewardGrantedEvent = {
+                    rewardId: result.grant.id,
+                    source: result.grant.source,
+                    sourceRef: result.grant.sourceRef,
+                    items: result.grant.payload.items,
+                    grantedAt: result.grant.grantedAt,
+                    unlockedAt: result.grant.unlockedAt,
                 }
+                emitRewardGranted(user.id, event)
             }
 
             const { subject, html, text } = buildReactivationEmail({

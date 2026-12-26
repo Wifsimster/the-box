@@ -365,42 +365,50 @@ export class AchievementRepository {
     }
 
     async findChallengeUserRanking(
-        challengeId: number
-    ): Promise<Array<{ userId: string }>> {
-        const rows = await db('game_sessions')
-            .where('daily_challenge_id', challengeId)
-            .where('is_completed', true)
-            .orderBy('total_score', 'desc')
-            .select<Array<{ user_id: string }>>('user_id')
-        return rows.map(r => ({ userId: r.user_id }))
+        challengeId: number,
+        maxRank: number
+    ): Promise<Array<{ userId: string; rank: number }>> {
+        const { rows } = await db.raw<{ rows: Array<{ user_id: string; rank: string }> }>(
+            `SELECT user_id, rank FROM (
+               SELECT gs.user_id, RANK() OVER (ORDER BY gs.total_score DESC) AS rank
+                 FROM game_sessions gs
+                 JOIN "user" u ON u.id = gs.user_id
+                WHERE gs.daily_challenge_id = ?
+                  AND gs.is_completed = true
+                  AND gs.is_catch_up = false
+                  AND gs.total_score > 0
+                  AND u."isAnonymous" = false
+             ) ranked
+             WHERE rank <= ?
+             ORDER BY rank, user_id`,
+            [challengeId, maxRank]
+        )
+        return rows.map(r => ({ userId: r.user_id, rank: Number(r.rank) }))
     }
 
     async getUserBestChallengeRank(userId: string): Promise<number | null> {
-        const userChallenges = await db('game_sessions')
-            .where('user_id', userId)
-            .where('is_completed', true)
-            .select<Array<{ daily_challenge_id: number; total_score: number }>>(
-                'daily_challenge_id',
-                'total_score'
-            )
-
-        if (userChallenges.length === 0) return null
-
-        let bestRank: number | null = null
-        for (const userChallenge of userChallenges) {
-            const rankings = await db('game_sessions')
-                .where('daily_challenge_id', userChallenge.daily_challenge_id)
-                .where('is_completed', true)
-                .orderBy('total_score', 'desc')
-                .select<Array<{ user_id: string }>>('user_id')
-
-            const rank = rankings.findIndex(r => r.user_id === userId) + 1
-            if (rank > 0 && (bestRank === null || rank < bestRank)) {
-                bestRank = rank
-            }
-        }
-
-        return bestRank
+        const { rows } = await db.raw<{ rows: Array<{ best_rank: string | null }> }>(
+            `SELECT MIN(ranked.rank) AS best_rank FROM (
+               SELECT gs.user_id,
+                      RANK() OVER (PARTITION BY gs.daily_challenge_id ORDER BY gs.total_score DESC) AS rank
+                 FROM game_sessions gs
+                 JOIN daily_challenges dc ON dc.id = gs.daily_challenge_id
+                 JOIN "user" u ON u.id = gs.user_id
+                WHERE gs.is_completed = true
+                  AND gs.is_catch_up = false
+                  AND gs.total_score > 0
+                  AND u."isAnonymous" = false
+                  AND dc.challenge_date < (now() AT TIME ZONE 'UTC')::date
+                  AND gs.daily_challenge_id IN (
+                    SELECT daily_challenge_id FROM game_sessions
+                     WHERE user_id = ? AND is_completed = true AND is_catch_up = false
+                  )
+             ) ranked
+             WHERE ranked.user_id = ?`,
+            [userId, userId]
+        )
+        const best = rows[0]?.best_rank
+        return best == null ? null : Number(best)
     }
 }
 

@@ -10,9 +10,11 @@ interface RateLimitOptions {
   windowMs: number
   max: number
   key?: (req: Request) => string
+  logKey?: boolean
+  onLimit?: (res: Response) => void
 }
 
-export function createRateLimiter({ windowMs, max, key }: RateLimitOptions) {
+export function createRateLimiter({ windowMs, max, key, logKey = true, onLimit }: RateLimitOptions) {
   const buckets = new Map<string, Bucket>()
 
   const sweep = setInterval(() => {
@@ -36,8 +38,12 @@ export function createRateLimiter({ windowMs, max, key }: RateLimitOptions) {
 
     if (bucket.count >= max) {
       const retryAfter = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))
+      logger.warn({ clientKey: logKey ? clientKey : undefined, path: req.path, retryAfter }, 'rate limit hit')
+      if (onLimit) {
+        onLimit(res)
+        return
+      }
       res.setHeader('Retry-After', String(retryAfter))
-      logger.warn({ clientKey, path: req.path, retryAfter }, 'rate limit hit')
       res.status(429).json({
         success: false,
         error: { code: 'RATE_LIMITED', message: 'Too many requests' },

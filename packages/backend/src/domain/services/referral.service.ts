@@ -1,6 +1,5 @@
 import type {
   DomainLogger,
-  InventoryRepository,
   ReferralUserStore,
 } from '../ports/index.js'
 
@@ -12,6 +11,10 @@ export class ReferralError extends Error {
 }
 
 const GUEST_EMAIL_DOMAIN = 'guest.thebox.local'
+
+export const REFERRER_REWARD_CAP = 10
+
+const REFERRER_REWARD_WINDOW_DAYS = 30
 
 const REFEREE_REWARDS = [
   { itemType: 'powerup', itemKey: 'hint_letter', quantity: 2 },
@@ -43,11 +46,10 @@ export interface ReferralService {
 export interface ReferralServiceDeps {
   logger: DomainLogger
   userRepository: ReferralUserStore
-  inventoryRepository: InventoryRepository
 }
 
 export function createReferralService(deps: ReferralServiceDeps): ReferralService {
-  const { userRepository, inventoryRepository } = deps
+  const { userRepository } = deps
   const log = deps.logger.child({ service: 'referral' })
 
   return {
@@ -79,16 +81,20 @@ export function createReferralService(deps: ReferralServiceDeps): ReferralServic
         throw new ReferralError('REFERRER_INVALID', 'Referrer account is not eligible')
       }
 
-      const linked = await userRepository.linkReferral(refereeId, referrer.id, new Date())
+      const { linked, referrerRewarded } = await userRepository.claimReferral({
+        refereeId,
+        referrerId: referrer.id,
+        refereeItems: REFEREE_REWARDS,
+        referrerItems: REFERRER_REWARDS,
+        rewardCap: REFERRER_REWARD_CAP,
+        rewardWindowDays: REFERRER_REWARD_WINDOW_DAYS,
+      })
 
       if (!linked) {
         throw new ReferralError('ALREADY_CLAIMED', 'Referral already claimed')
       }
 
-      await inventoryRepository.addMultipleItems(refereeId, REFEREE_REWARDS)
-      await inventoryRepository.addMultipleItems(referrer.id, REFERRER_REWARDS)
-
-      log.info({ refereeId, referrerId: referrer.id }, 'referral claimed')
+      log.info({ refereeId, referrerId: referrer.id, referrerRewarded }, 'referral claimed')
 
       return { rewards: REFEREE_REWARDS, referrerId: referrer.id }
     },

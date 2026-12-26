@@ -96,14 +96,8 @@ router.post(
       res.json({ success: true, data: { candidate, map } })
     } catch (err) {
       if (err instanceof GeoGameError) {
-        const status =
-          err.code === 'CONTRIBUTE_RATE_LIMIT'
-            ? 429
-            : err.code === 'CONTRIBUTE_NOT_UNLOCKED'
-              ? 403
-              : 404
         res
-          .status(status)
+          .status(contributeStatus(err.code))
           .json({ success: false, error: { code: err.code, message: err.message } })
         return
       }
@@ -112,9 +106,25 @@ router.post(
   },
 )
 
+const contributePinLimiter = createRateLimiter({ windowMs: 60_000, max: 20 })
+
+function contributeStatus(code: GeoGameError['code']): number {
+  switch (code) {
+    case 'CONTRIBUTE_RATE_LIMIT':
+      return 429
+    case 'CONTRIBUTE_NOT_UNLOCKED':
+      return 403
+    case 'CANDIDATE_CLOSED':
+      return 409
+    default:
+      return 404
+  }
+}
+
 router.post(
   '/contribute/pin',
   authMiddleware,
+  contributePinLimiter,
   validateBody(pinBodySchema),
   async (req, res, next) => {
     try {
@@ -138,6 +148,8 @@ router.post(
         return
       }
 
+      await geoGameService.assertCanPin({ userId, isAnonymous, geoScreenshotCandidateId })
+
       const submission = await geoPinRepository.submit({
         userId,
         geoScreenshotCandidateId,
@@ -146,7 +158,7 @@ router.post(
         isAnonymous,
       })
 
-      if (submission) {
+      if (submission && !isAnonymous) {
         const newPinCount =
           await geoScreenshotRepository.incrementPinCount(geoScreenshotCandidateId)
 
@@ -181,6 +193,12 @@ router.post(
 
       res.json({ success: true, data: { received: true } })
     } catch (err) {
+      if (err instanceof GeoGameError) {
+        res
+          .status(contributeStatus(err.code))
+          .json({ success: false, error: { code: err.code, message: err.message } })
+        return
+      }
       next(err)
     }
   },

@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express'
 import { apiKeyRepository, hashApiKey, type ApiKeyRow } from '../../infrastructure/repositories/api-key.repository.js'
 import { logger } from '../../infrastructure/logger/logger.js'
+import { sanitizeUrl } from './request-logger.middleware.js'
 
 const log = logger.child({ middleware: 'public-api' })
 
@@ -56,7 +57,7 @@ export function requireApiKey(opts: { allowQueryParam?: boolean } = {}) {
         .catch((err) => log.warn({ err: String(err), keyId: row.id }, 'recordUsage failed'))
       next()
     } catch (err) {
-      log.error({ err: String(err), url: req.url }, 'requireApiKey error')
+      log.error({ err: String(err), url: sanitizeUrl(req.url) }, 'requireApiKey error')
       res.status(500).json({
         success: false,
         error: { code: 'INTERNAL_ERROR' },

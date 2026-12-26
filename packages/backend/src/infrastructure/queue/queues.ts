@@ -75,7 +75,7 @@ export type GeoJobData =
       rawgId: number
       maxItems?: number
     }
-  | { kind: 'resolve-metadata'; batchSize?: number; gameId?: number }
+  | { kind: 'resolve-metadata'; batchSize?: number; gameId?: number; thenIngest?: boolean }
   | { kind: 'ingest-tick'; batchSize?: number; gameId?: number }
   | { kind: 'backfill-tick'; batchSize?: number }
   | { kind: 'maps:pipeline'; gameId: number; correlationId?: string }
@@ -99,6 +99,12 @@ export const geoQueue = new Queue<GeoJobData>('geo-jobs', {
     removeOnComplete: { count: 200 },
     removeOnFail: { count: 100 },
   },
+})
+
+export const manualGeoJobOptions = (jobId: string) => ({
+  jobId,
+  removeOnComplete: true,
+  removeOnFail: true,
 })
 
 export const geoQueueEvents = new QueueEvents('geo-jobs', {

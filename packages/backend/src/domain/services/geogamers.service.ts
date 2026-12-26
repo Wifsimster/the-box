@@ -1,5 +1,6 @@
 import type { DomainLogger } from '../ports/logger.js'
 import type {
+  Game,
   GeoGamersGameAttempt,
   GeoGamersGuessGameResult,
   GeoGamersGuessLocationResult,
@@ -15,6 +16,7 @@ import type {
   GeoScreenshotRepository,
 } from '../ports/repositories.js'
 import type { FuzzyMatchService } from './fuzzy-match.service.js'
+import { computeGuessProximityHint } from './guess-proximity.service.js'
 import {
   GEOGAMERS_ATTEMPTS_MAX,
   gamePointsForAttempt,
@@ -77,6 +79,7 @@ export interface GeoGamersRunRecord {
 
 export interface GeoGamersChallengeRepository {
   findCurrent(): Promise<GeoGamersChallengeRecord | null>
+  findById(id: number): Promise<GeoGamersChallengeRecord | null>
   findByDate(date: string): Promise<GeoGamersChallengeRecord | null>
 }
 
@@ -105,7 +108,6 @@ export interface GeoGamersRunRepository {
   findByToken(runToken: string): Promise<GeoGamersRunRecord | null>
   findRankedForUser(challengeId: number, userId: string): Promise<GeoGamersRunRecord | null>
   create(input: CreateRunInput): Promise<GeoGamersRunRecord>
-  update(runId: number, patch: UpdateRunInput): Promise<GeoGamersRunRecord>
   updateIfUnchanged(
     runId: number,
     expected: { attemptCount: number; gamePoints: number | null },
@@ -119,14 +121,20 @@ export interface GeoGamersRunRepository {
   }): Promise<GeoGamersRunRecord | null>
 }
 
+export type GeoGamersRerollOutcome =
+  | { status: 'rerolled'; run: GeoGamersRunRecord }
+  | { status: 'already_used' }
+  | { status: 'run_changed' }
+
 export interface GeoGamersJokerRepository {
   hasUsed(userId: string, seasonMonth: string): Promise<boolean>
-  record(input: {
+  rerollRun(input: {
     userId: string
     seasonMonth: string
     challengeId: number
+    runId: number
     rerolledMetaId: number
-  }): Promise<void>
+  }): Promise<GeoGamersRerollOutcome>
 }
 
 export interface GeoGamersAlternatePicker {
@@ -144,7 +152,8 @@ export interface GeoGamersServiceDeps {
   gameRepo: GameLookup
   fuzzyMatch: FuzzyMatchService
   scoring: GeoGamersScoringService
-  screenshotUrlFor: (runToken: string) => string
+  screenshotUrlFor: (runToken: string, version: number) => string
+  findGuessCandidates?: (guess: string) => Promise<Game[]>
   now?: () => number
 }
 
@@ -215,9 +224,51 @@ export function createGeoGamersService(deps: GeoGamersServiceDeps): GeoGamersSer
   }
 
   async function loadChallengeForRun(run: GeoGamersRunRecord): Promise<GeoGamersChallengeRecord> {
-    const current = await deps.challengeRepo.findCurrent()
-    if (current && current.id === run.challengeId) return current
-    throw new GeoGamersError('challenge for run not found', 'NO_CHALLENGE')
+    const challenge = await deps.challengeRepo.findById(run.challengeId)
+    if (!challenge) throw new GeoGamersError('challenge for run not found', 'NO_CHALLENGE')
+    return challenge
+  }
+
+  async function buildResult(
+    run: GeoGamersRunRecord,
+    meta: GeoScreenshotMeta,
+  ): Promise<GeoGamersGuessLocationResult | null> {
+    if (!run.guess || run.totalPoints === null || run.distance === null) return null
+    const result: GeoGamersGuessLocationResult = {
+      guess: run.guess,
+      canonical: meta.canonical,
+      distance: run.distance,
+      locationPoints: run.locationPoints ?? 0,
+      gamePoints: run.gamePoints ?? 0,
+      totalPoints: run.totalPoints,
+      scoreVersion: run.scoreVersion ?? 0,
+      correctMapId: meta.geoMapId,
+      wrongMap: run.distance >= 1,
+    }
+    const position = (await deps.runRepo.countCompletedBetter(run.challengeId, run.totalPoints)) + 1
+    if (run.userId) result.rank = position
+    else result.ghostRank = position
+    return result
+  }
+
+  async function guessProximity(
+    guess: string,
+    game: Game,
+  ): Promise<GeoGamersGuessGameResult['proximity']> {
+    if (!deps.findGuessCandidates) return undefined
+    try {
+      const hint = computeGuessProximityHint({
+        guessText: guess,
+        answer: game,
+        candidates: await deps.findGuessCandidates(guess),
+        fuzzyMatch: deps.fuzzyMatch,
+      })
+      if (!hint) return 'far'
+      return hint.relation === 'same_franchise' ? 'very_close' : 'close'
+    } catch (err) {
+      log.warn({ err: String(err) }, 'geogamers proximity failed')
+      return undefined
+    }
   }
 
   async function buildView(
@@ -225,16 +276,18 @@ export function createGeoGamersService(deps: GeoGamersServiceDeps): GeoGamersSer
     challenge: GeoGamersChallengeRecord,
   ): Promise<GeoGamersRunView> {
     const phase = computeRunPhase(run)
+    const current = await deps.challengeRepo.findCurrent()
     const view: GeoGamersRunView = {
       runToken: run.runToken,
       challengeDate: challenge.challengeDate,
       phase,
-      screenshotUrl: deps.screenshotUrlFor(run.runToken),
+      screenshotUrl: deps.screenshotUrlFor(run.runToken, run.jokerUsed ? 1 : 0),
       attemptsUsed: run.gameAttempts.length,
       attemptsMax: GEOGAMERS_ATTEMPTS_MAX,
       timeLimitSeconds: GEOGAMERS_PHASE_TIME_LIMIT_SECONDS,
       timeSpentMs: run.timeSpentMs,
       jokerAvailable: false,
+      isCurrent: current?.id === run.challengeId,
     }
 
     if (run.userId && phase === 'identify' && run.gameAttempts.length === 0 && !run.jokerUsed) {
@@ -254,6 +307,10 @@ export function createGeoGamersService(deps: GeoGamersServiceDeps): GeoGamersSer
             view.game = { id: game.id, name: game.name }
             view.maps = maps.map(mapToOption)
           }
+        }
+        if (phase === 'done') {
+          const result = await buildResult(run, meta)
+          if (result) view.result = result
         }
       }
       view.gamePoints = run.gamePoints ?? 0
@@ -279,12 +336,21 @@ export function createGeoGamersService(deps: GeoGamersServiceDeps): GeoGamersSer
       }
 
       const runToken = globalThis.crypto.randomUUID()
-      const run = await deps.runRepo.create({
-        challengeId: challenge.id,
-        userId,
-        anonymousSessionId: userId ? null : anonymousSessionId,
-        runToken,
-      })
+      let run: GeoGamersRunRecord
+      try {
+        run = await deps.runRepo.create({
+          challengeId: challenge.id,
+          userId,
+          anonymousSessionId: userId ? null : anonymousSessionId,
+          runToken,
+        })
+      } catch (err) {
+        const raced = userId
+          ? await deps.runRepo.findRankedForUser(challenge.id, userId)
+          : null
+        if (!raced) throw err
+        return buildView(raced, challenge)
+      }
       log.info({ runId: run.id, ranked: !!userId }, 'started geogamers run')
       return buildView(run, challenge)
     },
@@ -349,6 +415,10 @@ export function createGeoGamersService(deps: GeoGamersServiceDeps): GeoGamersSer
         run: await buildView(updated, challenge),
       }
       if (gamePoints !== null) result.gamePoints = gamePoints
+      if (!correct) {
+        const proximity = await guessProximity(guess, game)
+        if (proximity) result.proximity = proximity
+      }
       return result
     },
 
@@ -396,24 +466,9 @@ export function createGeoGamersService(deps: GeoGamersServiceDeps): GeoGamersSer
         throw new GeoGamersError('run changed concurrently, reload and retry', 'WRONG_PHASE')
       }
 
-      const result: GeoGamersGuessLocationResult = {
-        guess,
-        canonical: meta.canonical,
-        distance: scored.distance,
-        locationPoints: scored.locationPoints,
-        gamePoints,
-        totalPoints,
-        scoreVersion: scored.scoreVersion,
-      }
-
-      if (updated.userId) {
-        const better = await deps.runRepo.countCompletedBetter(challenge.id, totalPoints)
-        result.rank = better + 1
-      } else {
-        const better = await deps.runRepo.countCompletedBetter(challenge.id, totalPoints)
-        result.ghostRank = better + 1
-      }
-      return result
+      const result = await buildResult(updated, meta)
+      if (!result) throw new GeoGamersError('run result missing', 'WRONG_PHASE')
+      return { ...result, wrongMap }
     },
 
     async useJoker({ userId, runToken }) {
@@ -438,19 +493,21 @@ export function createGeoGamersService(deps: GeoGamersServiceDeps): GeoGamersSer
       const alternate = await deps.alternatePicker.pickAlternate({ excludeMetaId: currentMetaId })
       if (!alternate) throw new GeoGamersError('no alternate screenshot available', 'NO_ALTERNATE')
 
-      await deps.jokerRepo.record({
+      const outcome = await deps.jokerRepo.rerollRun({
         userId,
         seasonMonth: month,
         challengeId: challenge.id,
+        runId: run.id,
         rerolledMetaId: alternate,
       })
-      const updated = await deps.runRepo.update(run.id, {
-        geoScreenshotMetaId: alternate,
-        jokerUsed: true,
-        gameAttempts: [],
-      })
+      if (outcome.status === 'already_used') {
+        throw new GeoGamersError('joker already used this season', 'JOKER_ALREADY_USED')
+      }
+      if (outcome.status === 'run_changed') {
+        throw new GeoGamersError('joker not allowed now', 'JOKER_NOT_ALLOWED')
+      }
       log.info({ runId: run.id, alternate }, 'joker re-rolled run')
-      return buildView(updated, challenge)
+      return buildView(outcome.run, challenge)
     },
 
     async claimRun({ userId, runToken }) {
@@ -484,9 +541,10 @@ export function createGeoGamersService(deps: GeoGamersServiceDeps): GeoGamersSer
     async resolveScreenshotSource(runToken) {
       const run = await deps.runRepo.findByToken(runToken)
       if (!run) return null
-      const challenge = await deps.challengeRepo.findCurrent()
       const metaId =
-        run.geoScreenshotMetaId ?? (challenge?.id === run.challengeId ? challenge.geoScreenshotMetaId : null)
+        run.geoScreenshotMetaId ??
+        (await deps.challengeRepo.findById(run.challengeId))?.geoScreenshotMetaId ??
+        null
       if (metaId == null) return null
       const meta = await deps.screenshotRepo.findMetaById(metaId)
       if (!meta) return null

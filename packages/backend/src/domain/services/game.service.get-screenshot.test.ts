@@ -11,7 +11,11 @@ const silentLogger: DomainLogger = {
   error: () => {},
 }
 
-function buildService(timeLimitSeconds: number | null) {
+function buildService(
+  timeLimitSeconds: number | null,
+  markedPositions: number[] = [],
+  budgetEnforced = true,
+) {
   const deps = {
     logger: silentLogger,
     fuzzyMatchService: {
@@ -20,8 +24,14 @@ function buildService(timeLimitSeconds: number | null) {
     },
     sessionRepository: {
       findGameSessionById: async () => ({ id: 'game-1', daily_challenge_id: 1 }),
-      findLatestTierSession: async () => ({ id: 'tier-session-1' }),
-      markRoundStarted: async () => {},
+      findLatestTierSession: async () => ({
+        id: 'tier-session-1',
+        round_budget_enforced: budgetEnforced,
+      }),
+      markRoundStarted: async (_id: string, position: number) => {
+        markedPositions.push(position)
+        return 12_000
+      },
     },
     challengeRepository: {
       findTiersByChallenge: async () => [{ id: 7, time_limit_seconds: timeLimitSeconds }],
@@ -77,5 +87,28 @@ describe('game.service getScreenshot — countdown limit', () => {
     assert.equal(res.letterReveal?.penaltyPct, 0)
     assert.ok(!JSON.stringify(res).includes('Elden'), 'response must not leak the title')
     assert.ok(!JSON.stringify(res).includes('_'), 'response must not leak the word shape')
+  })
+})
+
+describe('game.service getScreenshot — server clock', () => {
+  it('returns the time already spent on the position', async () => {
+    const marked: number[] = []
+    const res = await buildService(45, marked).getScreenshot('game-1', 3, 'user-1')
+    assert.equal(res.timeSpentMs, 12_000)
+    assert.deepEqual(marked, [3])
+  })
+
+  it('starts the clock but hides it for a game opened before the budget existed', async () => {
+    const marked: number[] = []
+    const res = await buildService(45, marked, false).getScreenshot('game-1', 3, 'user-1')
+    assert.equal(res.timeSpentMs, undefined)
+    assert.deepEqual(marked, [3])
+  })
+
+  it('does not start the clock on a prefetch', async () => {
+    const marked: number[] = []
+    const res = await buildService(45, marked).getScreenshot('game-1', 3, 'user-1', true)
+    assert.equal(res.timeSpentMs, undefined)
+    assert.deepEqual(marked, [])
   })
 })

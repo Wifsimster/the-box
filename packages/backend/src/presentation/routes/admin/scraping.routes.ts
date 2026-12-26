@@ -29,6 +29,16 @@ router.post('/scraping/reset', async (req, res, next) => {
       'admin requested scraping/reset',
     )
     const result = await geoAdminRepository.resetAllScrapingState()
+    if (!result) {
+      res.status(409).json({
+        success: false,
+        error: {
+          code: 'GEO_HISTORY_PRESENT',
+          message: 'maps are referenced by games already played',
+        },
+      })
+      return
+    }
 
     await recordAdminGeoAudit(req, {
       action: 'scraping.reset',

@@ -101,7 +101,6 @@ export const geoIngestAttemptRepository = {
         FROM geo_ingest_attempt
         WHERE game_id = ?
           AND source = ?
-          AND outcome <> 'success'
           AND attempted_at > NOW() - (? * INTERVAL '1 second')
       ) AS exists
       `,

@@ -11,7 +11,7 @@ import type { GeoGamersGameAttempt } from '@the-box/types'
 
 const log = repoLogger.child({ repository: 'geogamers-run' })
 
-interface GeoGamersRunRow {
+export interface GeoGamersRunRow {
   id: number
   geogamers_challenge_id: number
   user_id: string | null
@@ -39,7 +39,7 @@ function toIso(v: Date | string | null): string | null {
   return v instanceof Date ? v.toISOString() : String(v)
 }
 
-function mapRun(row: GeoGamersRunRow): GeoGamersRunRecord {
+export function mapRun(row: GeoGamersRunRow): GeoGamersRunRecord {
   const attempts =
     typeof row.game_attempts === 'string'
       ? (JSON.parse(row.game_attempts) as GeoGamersGameAttempt[])
@@ -110,14 +110,6 @@ export const geoGamersRunRepository: GeoGamersRunRepository = {
         run_token: input.runToken,
         game_attempts: JSON.stringify([]),
       })
-      .returning<GeoGamersRunRow[]>('*')
-    return mapRun(row!)
-  },
-
-  async update(runId: number, patch: UpdateRunInput): Promise<GeoGamersRunRecord> {
-    const [row] = await db('geogamers_run')
-      .where({ id: runId })
-      .update(toDbPatch(patch))
       .returning<GeoGamersRunRow[]>('*')
     return mapRun(row!)
   },

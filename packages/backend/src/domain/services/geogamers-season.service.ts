@@ -3,6 +3,7 @@ import type { GeoGamersSeasonStanding, GeoGamersSeasonMe } from '@the-box/types'
 
 export interface SeasonRanking {
   findBySeason(month: string, limit?: number, offset?: number): Promise<GeoGamersSeasonStanding[]>
+  findPayoutStandings(month: string, limit: number): Promise<GeoGamersSeasonStanding[]>
   findUserSeason(month: string, userId: string): Promise<GeoGamersSeasonMe | null>
   playerCount(month: string): Promise<number>
   currentSeasonMonth(referenceMs?: number): string
@@ -11,6 +12,7 @@ export interface SeasonRanking {
 export interface GeoGamersSeasonService {
   currentMonth(): string
   standings(month?: string, limit?: number, offset?: number): Promise<GeoGamersSeasonStanding[]>
+  payoutStandings(month: string, limit: number): Promise<GeoGamersSeasonStanding[]>
   myStanding(userId: string, month?: string): Promise<GeoGamersSeasonMe | null>
   playerCount(month?: string): Promise<number>
 }
@@ -34,6 +36,10 @@ export function createGeoGamersSeasonService(
       const rows = await deps.ranking.findBySeason(season, limit, offset)
       log.debug({ season, count: rows.length }, 'season standings')
       return rows
+    },
+
+    async payoutStandings(m, limit) {
+      return deps.ranking.findPayoutStandings(m, limit)
     },
 
     async myStanding(userId, m) {

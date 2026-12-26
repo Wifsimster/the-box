@@ -4,13 +4,12 @@ import { queueLogger } from '../../logger/logger.js'
 import type { JobData, JobResult } from '@the-box/types'
 import { fetchGamesFromRAWG, saveData, downloadAllScreenshots } from './import-logic.js'
 import { processBatch, scheduleNextBatch } from './batch-import-logic.js'
-import { processSyncAllBatch, scheduleSyncAllNextBatch } from './sync-all-logic.js'
+import { processSyncAllBatch, scheduleSyncAllNextBatch, startScheduledSyncAll } from './sync-all-logic.js'
 import { createDailyChallenge } from './daily-challenge-logic.js'
 import { createGeoGamersChallenge } from './geogamers-challenge-logic.js'
 import { grantGeoGamersSeasonPayout } from './geogamers-season-payout-logic.js'
 import { sendGeoGamersDailyPush } from './geogamers-daily-push-logic.js'
 import { cleanupAnonymousUsers } from './cleanup-anonymous-logic.js'
-import { processRecalculateScoresJob } from './recalculate-scores-logic.js'
 import { clearDailyData } from './clear-daily-data-logic.js'
 import { refreshGameAliases } from './refresh-game-aliases-logic.js'
 import { importQueue } from '../queues.js'
@@ -185,7 +184,14 @@ export const importWorker = new Worker<JobData, JobResult>(
       if (name === 'sync-all-games') {
         const { syncStateId, updateExistingMetadata, isResume } = data
         if (!syncStateId) {
-          throw new Error('syncStateId is required for sync-all-games job')
+          const scheduled = await startScheduledSyncAll({
+            batchSize: data.batchSize,
+            minMetacritic: data.minMetacritic,
+            screenshotsPerGame: data.screenshotsPerGame,
+            updateExistingMetadata,
+          })
+          log.info({ jobId: id, ...scheduled }, 'scheduled sync-all-games job handled')
+          return { message: scheduled.message }
         }
 
         log.info({
@@ -252,69 +258,6 @@ export const importWorker = new Worker<JobData, JobResult>(
         }
 
         log.info({ jobId: id, result: jobResult }, 'cleanup-anonymous-users job completed')
-        return jobResult
-      }
-
-      if (name === 'recalculate-scores') {
-        let { recalculateStateId } = data
-        const { isResume } = data
-
-        if (!recalculateStateId) {
-          const { importStateRepository } = await import('../../repositories/import-state.repository.js')
-          const newState = await importStateRepository.create({
-            importType: 'recalculate-scores',
-            batchSize: data.batchSize || 100,
-          })
-          recalculateStateId = newState.id
-          await job.updateData({ ...data, recalculateStateId })
-          log.info({ recalculateStateId }, 'Created new recalculate state for recurring job')
-        }
-
-        log.info({
-          jobId: id,
-          recalculateStateId,
-          isResume: !!isResume,
-          dryRun: data.dryRun ?? false,
-        }, `Processing recalculate-scores job (${isResume ? 'RESUME' : 'NEW'})`)
-
-        const result = await processRecalculateScoresJob(job, (current, total, _message, _state) => {
-          const progress = total > 0 ? Math.round((current / total) * 100) : 0
-          job.updateProgress(progress)
-        })
-
-        const jobResult: JobResult = {
-          sessionsProcessed: result.sessionsProcessed,
-          sessionsUpdated: result.sessionsUpdated,
-          sessionsSkipped: result.sessionsSkipped,
-          totalScoreChanges: result.totalScoreChanges,
-          recalculateStateId: result.recalculateStateId,
-          batchNumber: result.currentBatch,
-          totalBatches: result.totalBatches ?? undefined,
-          isComplete: result.isComplete,
-          dryRun: result.dryRun,
-          message: result.isPaused
-            ? `Recalculation paused after ${result.sessionsProcessed} sessions`
-            : result.isComplete
-              ? result.dryRun
-                ? `[DRY RUN] Would update ${result.sessionsUpdated} sessions (${result.sessionsSkipped} unchanged, total score changes: ${result.totalScoreChanges})`
-                : `Recalculation complete! ${result.sessionsUpdated} sessions updated (${result.sessionsSkipped} unchanged, total score changes: ${result.totalScoreChanges})`
-              : result.dryRun
-                ? `[DRY RUN] Batch ${result.currentBatch}: ${result.sessionsUpdated} would be updated, ${result.sessionsSkipped} unchanged`
-                : `Batch ${result.currentBatch} complete: ${result.sessionsUpdated} updated, ${result.sessionsSkipped} unchanged`,
-        }
-
-        if (result.isPaused) {
-          log.info({ jobId: id }, 'Recalculate job stopped (paused by user)')
-        } else if (result.isComplete) {
-          log.info({
-            jobId: id,
-            sessionsUpdated: result.sessionsUpdated,
-            totalScoreChanges: result.totalScoreChanges,
-            dryRun: result.dryRun
-          }, `Score recalculation completed${result.dryRun ? ' (dry run)' : ''}!`)
-        } else {
-          log.info({ jobId: id, nextBatch: result.currentBatch + 1 }, 'Recalculate batch completed, continuing...')
-        }
         return jobResult
       }
 

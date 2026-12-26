@@ -52,6 +52,9 @@ async function findCandidates(): Promise<RelanceCandidate[]> {
     .whereRaw(
       `(u.last_streak_risk_email_at IS NULL OR u.last_streak_risk_email_at < CURRENT_DATE)`
     )
+    .whereRaw(
+      `NOT (u.current_streak >= 1 AND (u.last_played_at IS NULL OR u.last_played_at < CURRENT_DATE))`
+    )
 
   return rows
 }

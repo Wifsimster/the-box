@@ -74,6 +74,7 @@ export async function resolvePartyRoundContents(count: number): Promise<PartyRou
       geoScreenshotMetaId: meta.id,
       gameId: candidate.gameId,
       gameName: game.name,
+      gameAliases: game.aliases ?? [],
       geoMapId: meta.geoMapId,
       canonical: meta.canonical,
     })

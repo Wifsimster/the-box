@@ -42,13 +42,15 @@ const GAME = { id: 42, name: 'Elden Ring', aliases: [] as string[] }
 const MAP = { id: 900, gameId: 42, source: 'manual', imageUrl: 'm.png', widthPx: 1000, heightPx: 1000, kind: 'image', consensusRadius: 0.03, license: 'CC' }
 const OTHER_MAP = { ...MAP, id: 901 }
 
-function makeDeps(overrides: { jokerUsed?: boolean } = {}) {
+function makeDeps(overrides: { jokerUsed?: boolean; currentChallengeId?: number; rerollOutcome?: 'run_changed' | 'already_used' } = {}) {
   const runs = new Map<string, GeoGamersRunRecord>()
   let seq = 1
   const completedScores: number[] = []
+  const state = { currentChallengeId: overrides.currentChallengeId ?? CHALLENGE.id }
 
   const challengeRepo: GeoGamersChallengeRepository = {
-    async findCurrent() { return CHALLENGE },
+    async findCurrent() { return { ...CHALLENGE, id: state.currentChallengeId } },
+    async findById(id) { return id === CHALLENGE.id ? CHALLENGE : null },
     async findByDate(d) { return d === CHALLENGE.challengeDate ? CHALLENGE : null },
   }
 
@@ -70,18 +72,14 @@ function makeDeps(overrides: { jokerUsed?: boolean } = {}) {
       runs.set(r.runToken, r)
       return r
     },
-    async update(runId: number, patch: UpdateRunInput) {
-      const r = [...runs.values()].find((x) => x.id === runId)!
-      Object.assign(r, patch)
-      if (patch.completedAt && r.totalPoints != null) completedScores.push(r.totalPoints)
-      return r
-    },
-    async updateIfUnchanged(runId, expected, patch) {
+    async updateIfUnchanged(runId, expected, patch: UpdateRunInput) {
       const r = [...runs.values()].find((x) => x.id === runId)!
       if (r.completedAt || r.gameAttempts.length !== expected.attemptCount || r.gamePoints !== expected.gamePoints) {
         return null
       }
-      return this.update(runId, patch)
+      Object.assign(r, patch)
+      if (patch.completedAt && r.totalPoints != null) completedScores.push(r.totalPoints)
+      return r
     },
     async countCompletedBetter(_cid, points) {
       return completedScores.filter((s) => s > points).length
@@ -98,7 +96,12 @@ function makeDeps(overrides: { jokerUsed?: boolean } = {}) {
 
   const jokerRepo: GeoGamersJokerRepository = {
     async hasUsed() { return !!overrides.jokerUsed },
-    async record() {},
+    async rerollRun({ runId, rerolledMetaId }) {
+      if (overrides.rerollOutcome) return { status: overrides.rerollOutcome }
+      const run = [...runs.values()].find((x) => x.id === runId)!
+      Object.assign(run, { geoScreenshotMetaId: rerolledMetaId, jokerUsed: true })
+      return { status: 'rerolled', run }
+    },
   }
   const alternatePicker: GeoGamersAlternatePicker = {
     async pickAlternate() { return ALT_META.id },
@@ -119,6 +122,9 @@ function makeDeps(overrides: { jokerUsed?: boolean } = {}) {
     evaluateMatch(input: string) {
       return { matched: input.trim().toLowerCase() === 'elden ring', precision: 'exact' as const }
     },
+    parseGameTitle(title: string) {
+      return { seriesName: title.startsWith('Elden Ring') ? 'Elden Ring' : null, baseName: title }
+    },
   } as never
 
   const scoring = createGeoGamersScoringService({ logger: noopLogger })
@@ -126,10 +132,11 @@ function makeDeps(overrides: { jokerUsed?: boolean } = {}) {
   const svc = createGeoGamersService({
     logger: noopLogger, challengeRepo, runRepo, jokerRepo, alternatePicker,
     screenshotRepo, mapRepo, gameRepo, fuzzyMatch, scoring,
-    screenshotUrlFor: (t) => `/api/geogamers/image/${t}`,
+    screenshotUrlFor: (t, v) => `/api/geogamers/image/${t}?v=${v}`,
+    findGuessCandidates: async () => [{ id: 43, name: 'Elden Ring Nightreign' }] as never,
     now: () => 60_000,
   })
-  return { svc, runs }
+  return { svc, runs, state }
 }
 
 describe('geogamers.service anti-leak', () => {
@@ -220,6 +227,16 @@ describe('geogamers.service joker', () => {
     const view = await svc.useJoker({ userId: 'u1', runToken: start.runToken })
     assert.equal(view.phase, 'identify')
     assert.equal(view.attemptsUsed, 0)
+    assert.notEqual(view.screenshotUrl, start.screenshotUrl)
+  })
+
+  it('reports a run that changed while the joker was being spent', async () => {
+    const { svc } = makeDeps({ rerollOutcome: 'run_changed' })
+    const start = await svc.startOrResumeRun({ userId: 'u1', anonymousSessionId: null })
+    await assert.rejects(
+      svc.useJoker({ userId: 'u1', runToken: start.runToken }),
+      (e) => e instanceof GeoGamersError && e.code === 'JOKER_NOT_ALLOWED',
+    )
   })
 
   it('is refused after an attempt has been spent', async () => {
@@ -259,5 +276,28 @@ describe('geogamers.service claim', () => {
     await svc.guessLocation({ runToken: start.runToken, geoMapId: MAP.id, guess: { x: 0.5, y: 0.5 } })
     const claimed = await svc.claimRun({ userId: 'u9', runToken: start.runToken })
     assert.equal(claimed.phase, 'done')
+  })
+})
+
+describe('geogamers.service reload', () => {
+  it('returns the stored result when a finished run is resumed', async () => {
+    const { svc } = makeDeps()
+    const start = await svc.startOrResumeRun({ userId: 'u1', anonymousSessionId: null })
+    await svc.guessGame({ runToken: start.runToken, guess: 'Elden Ring' })
+    const played = await svc.guessLocation({ runToken: start.runToken, geoMapId: MAP.id, guess: { x: 0.5, y: 0.5 } })
+    const resumed = await svc.startOrResumeRun({ userId: 'u1', anonymousSessionId: null })
+    assert.equal(resumed.phase, 'done')
+    assert.deepEqual(resumed.result, played)
+    assert.equal(resumed.result?.correctMapId, MAP.id)
+  })
+
+  it('lets a run finish after the daily challenge has rolled over', async () => {
+    const { svc, state } = makeDeps()
+    const start = await svc.startOrResumeRun({ userId: null, anonymousSessionId: 'guest-1' })
+    assert.equal(start.isCurrent, true)
+    state.currentChallengeId = 2
+    const guess = await svc.guessGame({ runToken: start.runToken, guess: 'Elden Ring' })
+    assert.equal(guess.run.isCurrent, false)
+    assert.equal(guess.run.phase, 'locate')
   })
 })

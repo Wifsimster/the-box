@@ -200,8 +200,12 @@ export const geoAdminRepository = {
     ingestFailures: number
     challenges: number
     maps: number
-  }> {
+  } | null> {
     return db.transaction(async (trx) => {
+      for (const table of ['geogamers_challenge', 'geo_guess']) {
+        if (await trx(table).first('id')) return null
+      }
+
       const importStates = await trx('import_states').delete()
       const ingestFailures = await trx('geo_ingest_failure').delete()
 

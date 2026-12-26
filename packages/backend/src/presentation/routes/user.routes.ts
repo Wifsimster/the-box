@@ -9,6 +9,7 @@ import { requirePremium } from '../middleware/require-premium.middleware.js'
 import { userRepository } from '../../infrastructure/repositories/user.repository.js'
 import { gdprRepository } from '../../infrastructure/repositories/gdpr.repository.js'
 import { isDisplayNameSafe } from '../../domain/services/display-name-safety.js'
+import { GameError } from '../../domain/services/game.service.js'
 import type { CountryCode } from '@the-box/types'
 import { parseCountryInput } from './country-input.js'
 import {
@@ -104,6 +105,13 @@ router.get('/history/:sessionId', authMiddleware, async (req, res, next) => {
       data,
     })
   } catch (error) {
+    if (error instanceof GameError) {
+      res.status(error.statusCode).json({
+        success: false,
+        error: { code: error.code, message: error.message },
+      })
+      return
+    }
     next(error)
   }
 })

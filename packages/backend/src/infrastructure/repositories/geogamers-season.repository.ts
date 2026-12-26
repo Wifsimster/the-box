@@ -101,6 +101,17 @@ function mapStanding(row: StandingRow): GeoGamersSeasonStanding {
 export const geoGamersSeasonRepository = {
   currentSeasonMonth,
 
+  async findPayoutStandings(month: string, limit: number): Promise<GeoGamersSeasonStanding[]> {
+    const rows = (await db
+      .with('leaderboard', rankingCte(month))
+      .select<StandingRow[]>('*')
+      .from('leaderboard')
+      .where('days_played', '>=', SEASON_MIN_DAYS_FOR_DROP)
+      .orderBy('rank', 'asc')
+      .limit(limit)) as StandingRow[]
+    return rows.map(mapStanding)
+  },
+
   async findBySeason(month: string, limit = 100, offset = 0): Promise<GeoGamersSeasonStanding[]> {
     const cte = rankingCte(month)
     const rows = (await db
@@ -133,14 +144,14 @@ export const geoGamersSeasonRepository = {
       .orderBy('c.challenge_date', 'asc')
       .select<
         Array<{
-          challenge_date: Date | string
+          challenge_date: string
           game_points: number | null
           location_points: number | null
           total_points: number | null
           joker_used: boolean
         }>
       >(
-        'c.challenge_date',
+        db.raw('c.challenge_date::text as challenge_date'),
         'r.game_points',
         'r.location_points',
         'r.total_points',
@@ -156,10 +167,7 @@ export const geoGamersSeasonRepository = {
     )
 
     const dailyBreakdown = dailyRows.map((d, idx) => ({
-      date:
-        d.challenge_date instanceof Date
-          ? d.challenge_date.toISOString().slice(0, 10)
-          : String(d.challenge_date).slice(0, 10),
+      date: d.challenge_date,
       gamePoints: Number(d.game_points ?? 0),
       locationPoints: Number(d.location_points ?? 0),
       total: Number(d.total_points ?? 0),

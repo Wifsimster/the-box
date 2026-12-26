@@ -78,7 +78,11 @@ RateLimit-Reset: 42
 On exhaustion: `429` with `Retry-After` (seconds) and
 `{ "error": { "code": "RATE_LIMITED" } }`.
 
-SSE connections are capped at 3 concurrent per key.
+SSE connections are capped at 3 concurrent per key. A fourth one closes the
+oldest, whose last frame is a `heartbeat` with `reason: "replaced"`; its
+`EventSource` waits 60 s before reconnecting. Past 20 streams per IP the
+endpoint answers `429 RATE_LIMITED` with `Retry-After`, which `EventSource` does
+not retry by itself.
 
 ## Sandbox
 
@@ -350,7 +354,7 @@ Body:
 ```
 
 Retries: 3 attempts, exponential backoff (15s / 60s / 240s). `2xx` = success,
-`429` + `5xx` = retry, other `4xx` = permanent failure. After 3 failures the
+`429` + `5xx` + network or DNS failure = retry, other `4xx` = permanent failure. After 3 failures the
 delivery is marked `dead` and kept 24h for debugging. Redirects are **not**
 followed.
 
