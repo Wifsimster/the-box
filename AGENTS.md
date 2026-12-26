@@ -22,7 +22,7 @@ Single source of truth for any coding agent (Claude Code, Codex, Copilot, autono
 - **Animation / UI**: Framer Motion, Radix UI primitives, shadcn/ui, Lucide icons
 - **Forms**: React Hook Form + Zod
 - **Validation**: Zod (frontend and backend)
-- **Analytics**: Umami (self-hosted, cookieless, `index.html`) + Koe feedback widget (HMAC identity)
+- **Analytics**: Umami (self-hosted, cookieless, loaded by `useAnalytics` only in production and after consent) + Koe feedback widget (HMAC identity)
 - **Logging**: Pino (pino-pretty in dev)
 - **Marketing**: Remotion (`@the-box/marketing-video` package) for rendered promo videos
 - **Testing**: Node test runner (unit) + Playwright (E2E, incl. a11y & visual-regression specs)
