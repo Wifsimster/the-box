@@ -2,7 +2,7 @@ ARG VERSION=dev
 ARG BUILD_DATE
 ARG VCS_REF
 
-FROM node:24.24.0-alpine AS deps
+FROM node:26.15.1-alpine AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -33,7 +33,7 @@ ENV VITE_KOE_PROJECT_KEY=${VITE_KOE_PROJECT_KEY}
 ENV VITE_KOE_API_URL=${VITE_KOE_API_URL}
 RUN npm run build:frontend
 
-FROM node:24.24.0-alpine AS runner
+FROM node:26.15.1-alpine AS runner
 
 RUN apk add --no-cache font-dejavu su-exec
 
