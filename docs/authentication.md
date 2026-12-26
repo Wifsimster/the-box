@@ -70,6 +70,8 @@ Depuis la migration `20260520_twofactor_passkey.ts`, l'app expose deux seconds f
 - **TOTP** (plugin `twoFactor`) — code à 6 chiffres généré par une app type Google Authenticator, 1Password, Authy. 10 codes de secours générés à l'activation, à usage unique.
 - **Passkey / WebAuthn** (plugin `@better-auth/passkey`) — empreinte digitale, Face ID, Windows Hello, clés FIDO2. L'utilisateur peut enregistrer plusieurs passkeys (recommandé : un appareil mobile + un poste de travail).
 
+Ajouter une passkey demande une connexion de moins de 24 h (`SESSION_NOT_FRESH` sinon). Après 10 codes TOTP faux, le second facteur est bloqué 15 minutes (`twoFactor.lockedUntil`).
+
 Les deux facteurs sont **opt-in côté joueurs**, gérés depuis la page `/settings/security`. Le rollout admin-forcé est tracké séparément (voir `tasks/2fa-webauthn-subagents-meeting.html`, décision n°2).
 
 ### Endpoints exposés par les plugins

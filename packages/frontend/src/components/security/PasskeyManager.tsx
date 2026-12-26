@@ -52,7 +52,8 @@ export function PasskeyManager({ isAnonymous }: { isAnonymous: boolean }) {
         name: passkeyName.trim() || undefined,
       })
       if (result?.error) {
-        toast.error(t('security.passkey.registerError'))
+        const isStaleSession = 'code' in result.error && result.error.code === 'SESSION_NOT_FRESH'
+        toast.error(t(isStaleSession ? 'security.passkey.staleSession' : 'security.passkey.registerError'))
         return
       }
       toast.success(t('security.passkey.registerSuccess'))

@@ -2349,6 +2349,7 @@
       "namePrompt": "Nom de l'appareil (ex. « iPhone perso », « MacBook »)",
       "registerSuccess": "Passkey enregistrée.",
       "registerError": "Impossible d'enregistrer la passkey. Votre navigateur la prend-il en charge ?",
+      "staleSession": "Par sécurité, déconnectez-vous puis reconnectez-vous avant d'ajouter une passkey.",
       "deleteConfirm": "Supprimer cette passkey ? Vous ne pourrez plus l'utiliser pour vous connecter.",
       "delete": "Supprimer",
       "deleteSuccess": "Passkey supprimée.",

@@ -10,13 +10,13 @@ Guide pas-à-pas pour terminer la configuration de Better Auth dans un environne
 
 ## Étape 1 — Générer le schéma de base de données
 
-Better Auth requiert ses propres tables. Lancez la CLI pour les créer :
+Les tables de Better Auth sont créées par les migrations Knex du projet, comme le reste du schéma :
 
 ```bash
-cd packages/backend
-npx @better-auth/cli generate   # Génère le fichier de migration
-npx @better-auth/cli migrate    # Applique les migrations
+npm run db:migrate
 ```
+
+Après une mise à jour de Better Auth, comparer le schéma attendu avec `getMigrations` (`better-auth/db/migration`) et ajouter les colonnes manquantes dans une migration Knex.
 
 Tables créées :
 

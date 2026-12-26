@@ -2349,6 +2349,7 @@
       "namePrompt": "Device name (e.g. \"Personal iPhone\", \"MacBook\")",
       "registerSuccess": "Passkey registered.",
       "registerError": "Could not register the passkey. Does your browser support it?",
+      "staleSession": "For your security, sign out and back in before adding a passkey.",
       "deleteConfirm": "Delete this passkey? You will no longer be able to use it to sign in.",
       "delete": "Delete",
       "deleteSuccess": "Passkey deleted.",

@@ -170,6 +170,7 @@ app.use('/api/auth/sign-up', createRateLimiter({ windowMs: 15 * 60_000, max: 10 
 
 app.use('/api/auth', (req, res, next) => {
   try {
+    if (req.ip) req.headers['x-forwarded-for'] = req.ip
     toNodeHandler(auth)(req, res).catch((error: Error) => {
       logger.error({ error: error.message, stack: error.stack, url: sanitizeUrl(req.originalUrl) }, 'better-auth error')
       res.status(500).json({
