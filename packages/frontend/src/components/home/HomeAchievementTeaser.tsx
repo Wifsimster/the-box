@@ -200,7 +200,7 @@ export function HomeAchievementTeaser() {
         <div className="flex items-center gap-3 min-w-0">
           <GradientIcon
             size="sm"
-            icon={<Trophy className="size-4 text-white" aria-hidden="true" />}
+            icon={<Trophy className="size-4 text-primary-foreground" aria-hidden="true" />}
             className="shrink-0"
           />
           <div className="min-w-0">

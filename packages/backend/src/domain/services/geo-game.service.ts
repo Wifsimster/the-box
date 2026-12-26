@@ -21,6 +21,7 @@ export class GeoGameError extends Error {
       | 'INVALID_POINT'
       | 'INVALID_MAP'
       | 'NO_CANDIDATE'
+      | 'CANDIDATE_CLOSED'
       | 'CONTRIBUTE_RATE_LIMIT'
       | 'CONTRIBUTE_NOT_UNLOCKED',
   ) {
@@ -58,6 +59,14 @@ export interface GeoGameService {
     userId: string
     isAnonymous?: boolean
   }): Promise<GeoScreenshotCandidate>
+
+  assertCanContribute(args: { userId: string; isAnonymous?: boolean }): Promise<void>
+
+  assertCanPin(args: {
+    userId: string
+    isAnonymous?: boolean
+    geoScreenshotCandidateId: number
+  }): Promise<void>
 
   pickFreePlayScreenshot(args: {
     gameId: number
@@ -186,7 +195,7 @@ export function createGeoGameService(deps: GeoGameServiceDeps): GeoGameService {
       }
     },
 
-    async pickContributionTarget({ gameId, userId, isAnonymous }) {
+    async assertCanContribute({ userId, isAnonymous }) {
       if (!isAnonymous) {
         const daysPlayed = await sessionRepository.countDistinctDaysPlayed(userId)
         if (daysPlayed < GEO_CONTRIBUTE_MIN_DAYS_PLAYED) {
@@ -204,8 +213,19 @@ export function createGeoGameService(deps: GeoGameServiceDeps): GeoGameService {
           'CONTRIBUTE_RATE_LIMIT',
         )
       }
+    },
 
-      const candidate = await geoScreenshotRepository.findRandomUnlabeledForGame(gameId)
+    async assertCanPin({ userId, isAnonymous, geoScreenshotCandidateId }) {
+      await this.assertCanContribute({ userId, isAnonymous })
+      const open = await geoScreenshotRepository.isCandidateOpen(geoScreenshotCandidateId)
+      if (!open) {
+        throw new GeoGameError('capture is not open to contributions', 'CANDIDATE_CLOSED')
+      }
+    },
+
+    async pickContributionTarget({ gameId, userId, isAnonymous }) {
+      await this.assertCanContribute({ userId, isAnonymous })
+      const candidate = await geoScreenshotRepository.findRandomUnlabeledForGame(gameId, userId)
       if (!candidate) {
         throw new GeoGameError('no unlabeled screenshots available', 'NO_CANDIDATE')
       }

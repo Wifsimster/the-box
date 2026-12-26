@@ -11,14 +11,8 @@ import { gameApi } from '@/lib/api/game'
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe'
 import { HistoryTimeline, type TimelineItem } from '@/components/history/HistoryTimeline'
 import { HistoryFilters } from '@/components/history/HistoryFilters'
+import { computeDayStreak, formatUtcDate, utcDateString } from '@/lib/utcDate'
 import type { GameHistoryEntry, MissedChallenge } from '@/types'
-
-function ymd(d: Date): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
 
 const SCORE_RANGE: readonly [number, number] = [-1000, 2000]
 
@@ -67,25 +61,7 @@ function calculateStreak(entries: GameHistoryEntry[]): number {
   for (const e of entries) {
     if (e.isCompleted) playedDates.add(e.challengeDate)
   }
-  if (playedDates.size === 0) return 0
-
-  const today = new Date()
-  const todayStr = ymd(today)
-  const yesterday = new Date(today)
-  yesterday.setDate(today.getDate() - 1)
-  const yesterdayStr = ymd(yesterday)
-
-  let cursor: Date
-  if (playedDates.has(todayStr)) cursor = today
-  else if (playedDates.has(yesterdayStr)) cursor = yesterday
-  else return 0
-
-  let count = 0
-  while (playedDates.has(ymd(cursor))) {
-    count++
-    cursor.setDate(cursor.getDate() - 1)
-  }
-  return count
+  return computeDayStreak(playedDates, utcDateString())
 }
 
 export function ActivityPanel() {
@@ -134,15 +110,7 @@ export function ActivityPanel() {
   }, [])
 
   const formatDate = useCallback(
-    (dateStr: string) => {
-      const date = new Date(dateStr)
-      return date.toLocaleDateString(i18n.language, {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    },
+    (dateStr: string) => formatUtcDate(dateStr, i18n.language),
     [i18n.language],
   )
 
@@ -218,7 +186,7 @@ export function ActivityPanel() {
               style={{ boxShadow: 'var(--glow-md)' }}
               aria-hidden="true"
             >
-              <Sparkles className="size-8 sm:size-10 text-white" />
+              <Sparkles className="size-8 sm:size-10 text-primary-foreground" />
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-foreground">
               {t('history.empty.title')}

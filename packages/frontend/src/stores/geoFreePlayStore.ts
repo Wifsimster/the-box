@@ -114,6 +114,8 @@ interface GeoFreePlayState {
     reset(): void
 }
 
+let latestRequest = 0
+
 export const useGeoFreePlayStore = create<GeoFreePlayState>()(
     persist(
         (set, get) => ({
@@ -159,6 +161,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
             },
 
             async selectGame(gameId) {
+                const request = ++latestRequest
                 set({
                     phase: 'loading',
                     currentGameId: gameId,
@@ -173,10 +176,12 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
                 })
                 try {
                     const maps = await geoApi.listGameMaps(gameId)
+                    if (request !== latestRequest) return
                     const autoMapId = maps.length === 1 ? (maps[0]?.id ?? null) : null
                     set({ maps, currentMapId: autoMapId })
                     await get().rerollScreenshot()
                 } catch (err) {
+                    if (request !== latestRequest) return
                     set({
                         phase: isAuthError(err) ? 'authRequired' : 'error',
                         errorMessage: getApiErrorMessage(err),
@@ -195,6 +200,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
             async rerollScreenshot() {
                 const { currentGameId, currentMapId, playedByGame, view: currentView } = get()
                 if (currentGameId == null) return
+                const request = ++latestRequest
                 const currentMetaId = currentView?.meta.id ?? null
                 set({
                     phase: 'loading',
@@ -217,6 +223,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
                         excludeMetaIds:
                             excludeMetaIds.length > 0 ? excludeMetaIds : undefined,
                     })
+                    if (request !== latestRequest) return
                     const { history, historyIndex } = get()
                     const truncated = history.slice(0, historyIndex + 1)
                     const nextHistory = [
@@ -236,6 +243,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
                         historyIndex: nextHistory.length - 1,
                     })
                 } catch (err) {
+                    if (request !== latestRequest) return
                     const code = err instanceof GeoApiError ? err.code : null
                     let phase: Phase = 'error'
                     if (code === 'ALL_PLAYED') phase = 'exhausted'
@@ -276,6 +284,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
                 const newIndex = historyIndex - 1
                 const entry = history[newIndex]
                 if (!entry) return
+                latestRequest++
                 set({
                     historyIndex: newIndex,
                     currentGameId: entry.gameId,
@@ -298,6 +307,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
                     const newIndex = historyIndex + 1
                     const entry = history[newIndex]
                     if (entry) {
+                        latestRequest++
                         set({
                             historyIndex: newIndex,
                             currentGameId: entry.gameId,
@@ -336,6 +346,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
                 const pickedMapId =
                     currentMapId ?? (maps.length === 1 ? (maps[0]?.id ?? null) : null)
                 if (pickedMapId == null) return null
+                const request = ++latestRequest
                 set({ phase: 'submitting', errorMessage: null })
                 try {
                     const result = await geoApi.submitFreePlayGuess({
@@ -367,6 +378,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
                             bestScoreByGame,
                         })
                     }
+                    if (request !== latestRequest) return result
                     const { run } = get()
                     const nextRun =
                         run && !run.finished
@@ -381,6 +393,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
                     })
                     return result
                 } catch (err) {
+                    if (request !== latestRequest) return null
                     set({
                         phase: isAuthError(err) ? 'authRequired' : 'error',
                         errorMessage: getApiErrorMessage(err),
@@ -432,6 +445,7 @@ export const useGeoFreePlayStore = create<GeoFreePlayState>()(
             },
 
             reset() {
+                latestRequest++
                 set({
                     currentGameId: null,
                     currentMapId: null,

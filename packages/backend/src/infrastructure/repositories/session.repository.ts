@@ -1,7 +1,11 @@
 import { db } from '../database/connection.js'
+import { createKeyedLimiter } from '../database/keyed-limiter.js'
 import { repoLogger } from '../logger/logger.js'
 
 const log = repoLogger.child({ repository: 'session' })
+
+const MAX_CONCURRENT_SESSION_LOCKS = 4
+const sessionLockLimiter = createKeyedLimiter(MAX_CONCURRENT_SESSION_LOCKS)
 
 export interface GameSessionRow {
   id: string
@@ -39,6 +43,8 @@ export interface TierSessionRow {
   completed_at: Date | null
   round_started_at: Date | null
   round_position: number | null
+  round_time_spent: Record<string, number>
+  round_budget_enforced: boolean
 }
 
 export interface TierSessionWithContext extends TierSessionRow {
@@ -100,7 +106,7 @@ export const sessionRepository = {
     userId: string
     dailyChallengeId: number
     isCatchUp?: boolean
-  }): Promise<GameSessionRow> {
+  }): Promise<{ session: GameSessionRow; created: boolean }> {
     log.info({ userId: data.userId, challengeId: data.dailyChallengeId, isCatchUp: data.isCatchUp }, 'createGameSession')
     const [row] = await db('game_sessions')
       .insert({
@@ -109,62 +115,84 @@ export const sessionRepository = {
         current_tier: 1,
         is_catch_up: data.isCatchUp ?? false,
       })
+      .onConflict(['user_id', 'daily_challenge_id'])
+      .ignore()
       .returning<GameSessionRow[]>('*')
-    log.info({ sessionId: row!.id, userId: data.userId, isCatchUp: row!.is_catch_up }, 'game session created')
-    return row!
+    if (row) {
+      log.info({ sessionId: row.id, userId: data.userId, isCatchUp: row.is_catch_up }, 'game session created')
+      return { session: row, created: true }
+    }
+    const existing = await db('game_sessions')
+      .where('user_id', data.userId)
+      .andWhere('daily_challenge_id', data.dailyChallengeId)
+      .first<GameSessionRow>()
+    if (!existing) throw new Error('Game session could not be created')
+    return { session: existing, created: false }
   },
 
-  async createTierSession(data: {
-    gameSessionId: string
-    tierId: number
-  }): Promise<TierSessionRow> {
-    log.debug({ gameSessionId: data.gameSessionId, tierId: data.tierId }, 'createTierSession')
-    const [row] = await db('tier_sessions')
-      .insert({
-        game_session_id: data.gameSessionId,
-        tier_id: data.tierId,
+  async withGameSessionLock<T>(gameSessionId: string, fn: () => Promise<T>): Promise<T> {
+    return sessionLockLimiter.run(gameSessionId, () =>
+      db.transaction(async (trx) => {
+        await trx.raw('SELECT pg_advisory_xact_lock(hashtext(?))', [`game_session:${gameSessionId}`])
+        return fn()
       })
-      .returning<TierSessionRow[]>('*')
-    log.debug({ tierSessionId: row!.id }, 'tier session created')
-    return row!
+    )
   },
 
-  async withTierSessionLock<T>(tierSessionId: string, fn: () => Promise<T>): Promise<T> {
-    return db.transaction(async (trx) => {
-      await trx.raw('SELECT pg_advisory_xact_lock(hashtext(?))', [`tier_session:${tierSessionId}`])
-      return fn()
-    })
-  },
-
-  async markRoundStarted(tierSessionId: string, position: number): Promise<void> {
+  async markRoundStarted(tierSessionId: string, position: number): Promise<number> {
     log.debug({ tierSessionId, position }, 'markRoundStarted')
-    await db('tier_sessions')
-      .where('id', tierSessionId)
-      .whereRaw('(round_position IS DISTINCT FROM ? OR round_started_at IS NULL)', [position])
-      .update({
-        round_started_at: db.fn.now(),
-        round_position: position,
-      })
+    await db.raw(
+      `UPDATE tier_sessions
+          SET round_time_spent = CASE
+                WHEN round_position IS NULL OR round_started_at IS NULL THEN round_time_spent
+                ELSE jsonb_set(
+                  round_time_spent,
+                  ARRAY[round_position::text],
+                  to_jsonb(
+                    COALESCE((round_time_spent ->> round_position::text)::bigint, 0)
+                    + GREATEST(0, (EXTRACT(EPOCH FROM (now() - round_started_at)) * 1000)::bigint)
+                  )
+                )
+              END,
+              round_started_at = now(),
+              round_position = ?
+        WHERE id = ?
+          AND (round_position IS DISTINCT FROM ? OR round_started_at IS NULL)`,
+      [position, tierSessionId, position]
+    )
+    const result = await db.raw<{ rows: Array<{ spent_ms: string }> }>(
+      `SELECT COALESCE((round_time_spent ->> ?::text)::bigint, 0)
+              + GREATEST(0, (EXTRACT(EPOCH FROM (now() - round_started_at)) * 1000)::bigint) AS spent_ms
+         FROM tier_sessions
+        WHERE id = ? AND round_position = ?`,
+      [String(position), tierSessionId, position]
+    )
+    return Number(result.rows[0]?.spent_ms ?? 0)
   },
 
-  async createTierSessionIfActive(data: {
+  async findOrCreateActiveTierSession(data: {
     gameSessionId: string
     tierId: number
   }): Promise<TierSessionRow | null> {
-    log.debug({ gameSessionId: data.gameSessionId, tierId: data.tierId }, 'createTierSessionIfActive')
-    const rows = await db.raw<{ rows: TierSessionRow[] }>(
+    log.debug({ gameSessionId: data.gameSessionId, tierId: data.tierId }, 'findOrCreateActiveTierSession')
+    await db.raw(
       `INSERT INTO tier_sessions (game_session_id, tier_id)
        SELECT ?, ?
        WHERE EXISTS (
          SELECT 1 FROM game_sessions
          WHERE id = ? AND is_completed = false
        )
-       RETURNING *`,
+       ON CONFLICT (game_session_id, tier_id) DO NOTHING`,
       [data.gameSessionId, data.tierId, data.gameSessionId]
     )
-    const row = rows.rows[0] ?? null
-    log.debug({ tierSessionId: row?.id, inserted: !!row }, 'createTierSessionIfActive result')
-    return row
+    const row = await db('tier_sessions')
+      .join('game_sessions', 'tier_sessions.game_session_id', 'game_sessions.id')
+      .where('tier_sessions.game_session_id', data.gameSessionId)
+      .andWhere('tier_sessions.tier_id', data.tierId)
+      .andWhere('game_sessions.is_completed', false)
+      .select('tier_sessions.*')
+      .first<TierSessionRow>()
+    return row ?? null
   },
 
   async findTierSessionWithContext(tierSessionId: string): Promise<TierSessionWithContext | null> {
@@ -192,45 +220,6 @@ export const sessionRepository = {
     return row ?? null
   },
 
-  async updateTierSession(tierSessionId: string, data: {
-    score: number
-    correctAnswers: number
-    wrongGuesses?: number
-  }): Promise<void> {
-    log.debug({ tierSessionId, score: data.score, correctAnswers: data.correctAnswers, wrongGuesses: data.wrongGuesses }, 'updateTierSession')
-    const updateData: Record<string, number> = {
-      score: data.score,
-      correct_answers: data.correctAnswers,
-    }
-    if (data.wrongGuesses !== undefined) {
-      updateData.wrong_guesses = data.wrongGuesses
-    }
-    await db('tier_sessions')
-      .where('id', tierSessionId)
-      .update(updateData)
-  },
-
-  async updateGameSession(gameSessionId: string, data: {
-    totalScore: number
-    currentPosition: number
-    isCompleted: boolean
-    streakBonusTotal?: number
-  }): Promise<void> {
-    log.info(
-      { sessionId: gameSessionId, totalScore: data.totalScore, position: data.currentPosition, completed: data.isCompleted },
-      'updateGameSession'
-    )
-    await db('game_sessions')
-      .where('id', gameSessionId)
-      .update({
-        total_score: data.totalScore,
-        current_position: data.currentPosition,
-        is_completed: data.isCompleted,
-        completed_at: data.isCompleted ? new Date() : undefined,
-        streak_bonus_total: data.streakBonusTotal,
-      })
-  },
-
   async completeGameSessionIfActive(gameSessionId: string, data: {
     totalScore: number
     currentPosition: number
@@ -251,7 +240,8 @@ export const sessionRepository = {
     return updated > 0
   },
 
-  async saveGuess(data: {
+  async recordGuess(data: {
+    gameSessionId: string
     tierSessionId: string
     screenshotId: number
     position: number
@@ -260,35 +250,61 @@ export const sessionRepository = {
     isCorrect: boolean
     sessionElapsedMs: number
     scoreEarned: number
-    powerUpUsed: string | null
-    hintFromInventory: boolean
     letterPenalty: number
     streakBonus: number
-  }): Promise<void> {
+    tierScore: number
+    correctAnswers: number
+    wrongGuesses: number
+    totalScore: number
+    currentPosition: number
+    isCompleted: boolean
+    streakBonusTotal: number
+  }): Promise<boolean> {
     log.info(
       {
-        tierSessionId: data.tierSessionId,
+        gameSessionId: data.gameSessionId,
         position: data.position,
         isCorrect: data.isCorrect,
         scoreEarned: data.scoreEarned,
         sessionElapsedMs: data.sessionElapsedMs,
+        completed: data.isCompleted,
       },
-      'saveGuess'
+      'recordGuess'
     )
-    await db('guesses').insert({
-      tier_session_id: data.tierSessionId,
-      screenshot_id: data.screenshotId,
-      position: data.position,
-      guessed_game_id: data.guessedGameId,
-      guessed_text: data.guessedText,
-      is_correct: data.isCorrect,
-      time_taken_ms: data.sessionElapsedMs,
-      session_elapsed_ms: data.sessionElapsedMs,
-      score_earned: data.scoreEarned,
-      power_up_used: data.powerUpUsed,
-      hint_from_inventory: data.hintFromInventory,
-      letter_penalty: data.letterPenalty,
-      streak_bonus: data.streakBonus,
+    return db.transaction(async (trx) => {
+      const updated = await trx('game_sessions')
+        .where('id', data.gameSessionId)
+        .andWhere('is_completed', false)
+        .update({
+          total_score: data.totalScore,
+          current_position: data.currentPosition,
+          is_completed: data.isCompleted,
+          completed_at: data.isCompleted ? new Date() : undefined,
+          streak_bonus_total: data.streakBonusTotal,
+        })
+      if (updated === 0) return false
+
+      await trx('guesses').insert({
+        tier_session_id: data.tierSessionId,
+        screenshot_id: data.screenshotId,
+        position: data.position,
+        guessed_game_id: data.guessedGameId,
+        guessed_text: data.guessedText,
+        is_correct: data.isCorrect,
+        time_taken_ms: data.sessionElapsedMs,
+        session_elapsed_ms: data.sessionElapsedMs,
+        score_earned: data.scoreEarned,
+        power_up_used: null,
+        hint_from_inventory: false,
+        letter_penalty: data.letterPenalty,
+        streak_bonus: data.streakBonus,
+      })
+      await trx('tier_sessions').where('id', data.tierSessionId).update({
+        score: data.tierScore,
+        correct_answers: data.correctAnswers,
+        wrong_guesses: data.wrongGuesses,
+      })
+      return true
     })
   },
 
@@ -420,13 +436,12 @@ export const sessionRepository = {
     return row?.max ?? 0
   },
 
-  async findAllInProgressSessions(): Promise<GameSessionRow[]> {
-    log.debug('findAllInProgressSessions')
-    const rows = await db('game_sessions')
+  async findInProgressSessionsStartedBefore(cutoff: Date): Promise<GameSessionRow[]> {
+    log.debug({ cutoff }, 'findInProgressSessionsStartedBefore')
+    return db('game_sessions')
       .where('is_completed', false)
+      .andWhere('started_at', '<', cutoff)
       .select<GameSessionRow[]>('*')
-    log.debug({ count: rows.length }, 'findAllInProgressSessions result')
-    return rows
   },
 
   async findGuessesByGameSession(gameSessionId: string): Promise<Array<{

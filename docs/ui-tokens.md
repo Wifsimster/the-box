@@ -41,7 +41,9 @@ Le **chrome de marque** — le mark, le lockup du header, les cartes de partage 
 | Brand Purple | `--brand-purple` = `#a855f7` | `text-brand-purple` / `bg-brand-purple` | Mark, lockup, chrome de marque |
 | Brand Pink | `--brand-pink` = `#ec4899` | `text-brand-pink` / `bg-brand-pink` | Second arrêt du dégradé de marque |
 
-**Ces deux tokens ne sont redéfinis dans aucun bloc `[data-theme="…"]`**, et ne doivent jamais l'être. C'est le même contrat que les `--theme-swatch-*` : les six thèmes Premium re-skinnent `--primary` et `--neon-*`, donc un abonné en « Vert matrix » verrait autrement une marque verte. La personnalisation s'arrête au chrome.
+`--brand-purple-light` / `-dark` et `--brand-pink-light` / `-dark` sont les teintes des faces du mark (`BoxMark.tsx`), réservées à lui.
+
+**Ces tokens ne sont redéfinis dans aucun bloc `[data-theme="…"]`**, et ne doivent jamais l'être. C'est le même contrat que les `--theme-swatch-*` : les six thèmes Premium re-skinnent `--primary` et `--neon-*`, donc un abonné en « Vert matrix » verrait autrement une marque verte. La personnalisation s'arrête au chrome.
 
 Le dégradé du mark est figé dans `public/logo.svg` et `public/logo-open.svg` — ces fichiers sont aussi servis comme favicon et comme asset OG, contextes où les variables CSS n'existent pas. Si ces valeurs changent ici, changer les deux SVG dans la même PR.
 
@@ -60,11 +62,14 @@ Voir `docs/brand.md` §4.
 | Neon Blue | `--neon-blue` = `#3b82f6` | `text-neon-blue` / `bg-neon-blue` | Informational, hints, tutorial callouts |
 | Neon Cyan | `--neon-cyan` = `#06b6d4` | `text-neon-cyan` / `bg-neon-cyan` | Cold-tone accents, stats, counters |
 
+**Texte et icônes sur néon.** Toujours `text-primary-foreground`, jamais blanc : le blanc tombe à 2,65:1 sur `--neon-pink` et sous 4,5:1 dans les six thèmes, `--primary-foreground` passe partout.
+
 **Combinaisons de dégradés autorisées :**
 
 - `bg-gradient-to-r from-neon-purple to-neon-pink` — CTA de héros, bannière de révélation de palier
 - `bg-gradient-to-br from-neon-purple/20 to-neon-pink/20` — accent subtil sur surface
 - `bg-gradient-to-r from-neon-blue to-neon-cyan` — chips info / stats
+- `.gradient-gaming-title` (violet → rose → cyan) — titres de héros uniquement
 
 Tout autre dégradé néon doit être proposé et ajouté à cette section avant déploiement.
 
@@ -98,7 +103,7 @@ Pour le podium des classements et les accents de type trophée. Distinct des pal
 |---|---|---|---|
 | Medal Gold | `--medal-gold` = `#fbbf24` | `bg-medal-gold` / `text-medal-gold` / `from-medal-gold` | 1st-place podium, top achievements |
 | Medal Silver | `--medal-silver` = `#94a3b8` | `bg-medal-silver` / `text-medal-silver` / `from-medal-silver` | 2nd-place podium |
-| Medal Bronze | `--medal-bronze` = `#b45309` | `bg-medal-bronze` / `text-medal-bronze` / `from-medal-bronze` | 3rd-place podium |
+| Medal Bronze | `--medal-bronze` = `#d97a3a` | `bg-medal-bronze` / `text-medal-bronze` / `from-medal-bronze` | 3rd-place podium |
 
 Ne pas utiliser les tokens médailles pour signaler la qualité (réservé à `score-*`). Ne pas utiliser les tokens de score pour les positions du podium.
 
@@ -120,23 +125,37 @@ Teintes de surface ponctuelles qui ne rentrent pas dans une catégorie sémantiq
 |---|---|---|
 | `--table-row-hover` | `oklch(0.25 0.04 280 / 0.3)` | Row hover tint for admin data tables (used by `motion.tr whileHover`). |
 
+## Voiles sur image
+
+Pour le texte et les contrôles posés sur une capture ou une carte de jeu, là où le fond n'est pas une surface du thème.
+
+| Token | Value | Tailwind class | When to use |
+|---|---|---|---|
+| Scrim | `--scrim` = `oklch(0.09 0.03 283.713)` | `bg-scrim/60` / `from-scrim/75` | Voile sous un texte posé sur une image, overlay de dialogue |
+| On scrim | `--on-scrim` = `oklch(0.984 0.003 247.858)` | `text-on-scrim` / `border-on-scrim/20` | Texte et bordures posés sur un scrim |
+
+`text-white`, `bg-black` et leurs variantes sont interdits : le scrim les remplace.
+
 ## Ombres et halos
 
 Toute valeur `box-shadow` dans un composant doit référencer un de ces tokens.
 
 | Token | Value | Intended use |
 |---|---|---|
-| `--glow-sm` | `0 0 10px oklch(0.7 0.25 300 / 0.3)` | Subtle focus / hover on list items |
-| `--glow-md` | `0 0 20px oklch(0.7 0.25 300 / 0.4)` | Default hover on interactive cards, primary CTAs |
-| `--glow-lg` | `0 0 30px oklch(0.7 0.25 300 / 0.5)` | Tier reveal, score reveal, hero moments only |
+| `--glow-sm` | `0 0 10px`, `--neon-purple` à 30 % | Subtle focus / hover on list items |
+| `--glow-md` | `0 0 20px`, `--neon-purple` à 40 % | Default hover on interactive cards, primary CTAs |
+| `--glow-lg` | `0 0 30px`, `--neon-purple` à 50 % | Tier reveal, score reveal, hero moments only |
 | `--glow-success` | `0 0 20px oklch(0.75 0.2 145 / 0.5)` | Correct-guess pulse, success input state |
 | `--glow-warning` | `0 0 20px oklch(0.8 0.15 85 / 0.5)` | Cautionary progress bars, pending warnings |
 | `--glow-error` | `0 0 20px oklch(0.7 0.22 25 / 0.5)` | Wrong-guess shake, error input state |
-| `--glow-pink-sm` | `0 0 12px oklch(0.72 0.2 350 / 0.4)` | Pink selection ring (selected map tile) |
-| `--glow-pink-lg` | `0 0 40px -12px oklch(0.72 0.2 350 / 0.45)` | Diffuse pink card halo (highlighted pricing card) |
+| `--glow-pink-sm` | `0 0 12px`, `--neon-pink` à 40 % | Pink selection ring (selected map tile) |
+| `--glow-pink-lg` | `0 0 40px -12px`, `--neon-pink` à 45 % | Diffuse pink card halo (highlighted pricing card) |
 | `--text-shadow-neon` | stacked neon text shadow | Hero titles (TierIntro, landing heroes) |
 | `--shadow-raised` | Tailwind `shadow-sm` values | Neutral elevation of shadcn surfaces (Card, Button) — `shadow-raised` |
 | `--shadow-cta` | Tailwind `shadow-lg` values | Resting shadow of the `gaming` Button — `shadow-cta` |
+| `--shadow-overlay` | deep two-layer shadow | Dialogs, sheets, menus, popovers, toasts — `shadow-overlay` |
+
+Les halos `--glow-*` dérivent de `--neon-purple` / `--neon-pink` : ils suivent le thème Premium actif sans être redéfinis par bloc.
 
 **Classes utilitaires déjà câblées :**
 
@@ -166,10 +185,10 @@ Toute valeur `box-shadow` dans un composant doit référencer un de ces tokens.
 
 | Token | Value | Tailwind class |
 |---|---|---|
-| `--font-sans` | `'Inter', system-ui, -apple-system, sans-serif` | `font-sans` (default) |
-| `--font-mono` | `'JetBrains Mono', monospace` | `font-mono` |
+| `--font-sans` | `'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif` | `font-sans` (default) |
+| `--font-mono` | `'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace` | `font-mono` |
 
-Aucune autre police n'est autorisée. Les échelles de graisse et de taille suivent les valeurs Tailwind par défaut.
+Les deux polices sont auto-hébergées (`@fontsource-variable/*`, importées dans `main.tsx`). Aucune autre police n'est autorisée. Les échelles de graisse et de taille suivent les valeurs Tailwind par défaut.
 
 ## Animation — durée et courbe
 
@@ -181,6 +200,8 @@ Aucune autre police n'est autorisée. Les échelles de graisse et de taille suiv
 | `--ease-smooth` | `cubic-bezier(0.4, 0, 0.2, 1)` | Default for all transitions |
 | `--ease-out` | `cubic-bezier(0, 0, 0.2, 1)` | Entry animations (fade-in, slide-in) |
 | `--ease-bounce` | `cubic-bezier(0.68, -0.55, 0.265, 1.55)` | Achievement unlock, reward reveal only |
+
+Tailwind ne génère pas d'utilitaire pour `--duration-*` : écrire `duration-(--duration-fast)`, pas `duration-fast` ni `duration-200`.
 
 **Framer Motion :** préférez ces valeurs aux littéraux `duration: 0.3` codés en dur.
 
@@ -235,7 +256,8 @@ Respectez `@media (prefers-reduced-motion: reduce)` — `index.css` neutralise d
 
 Une règle ESLint locale, `design-tokens/no-raw-design-tokens` (source : `packages/frontend/eslint-local/no-raw-design-tokens.js`), applique les règles ci-dessus en CI. Elle signale :
 
-- **Littéraux de couleur bruts** — `rgba(`, `oklch(`, `hsl(`, `#RRGGBB[AA]`.
+- **Littéraux de couleur bruts** — `rgba(`, `oklch(`, `hsl(`, `#RRGGBB[AA]`, `#RGB[A]`.
+- **Blanc et noir** — `text-white`, `bg-black/60`, `border-white/20` : utiliser `on-scrim`, `scrim` ou `primary-foreground`.
 - **Utilitaires de palette Tailwind** — `bg-red-500`, `text-amber-400`, `border-cyan-600`, `from-green-500` (toutes les échelles de teintes brutes hors couche de tokens).
 - **Valeurs Tailwind arbitraires avec couleurs brutes** — `shadow-[0_0_20px_rgba(...)]`, `bg-[#a855f7]`. Les valeurs arbitraires référençant une variable CSS (`shadow-[var(--glow-md)]`) restent autorisées.
 

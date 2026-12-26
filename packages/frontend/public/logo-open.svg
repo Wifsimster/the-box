@@ -1,26 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- The Box — open state: today's box has not been played yet
-       (docs/brand.md §4). Same geometry as logo.svg with the lid lifted
-       and the body's top rim drawn, so the box reads as open rather than
-       as a detached shape. -->
   <defs>
-    <linearGradient id="boxEdgeOpen" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#a855f7"/>
-      <stop offset="100%" stop-color="#ec4899"/>
+    <linearGradient id="open-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8b4fe"/>
+      <stop offset="1" stop-color="#f9a8d4"/>
+    </linearGradient>
+    <linearGradient id="open-left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="open-right" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ec4899"/>
+      <stop offset="1" stop-color="#a21caf"/>
+    </linearGradient>
+    <linearGradient id="open-light" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f5d0fe"/>
+      <stop offset="1" stop-color="#ffffff"/>
     </linearGradient>
   </defs>
-  <g stroke="url(#boxEdgeOpen)" stroke-width="16" fill="none" stroke-linejoin="round" stroke-linecap="round">
-    <!-- Lifted lid -->
-    <polygon points="256,52 432,142 256,232 80,142"/>
-    <!-- Open rim of the body -->
-    <line x1="80" y1="170" x2="256" y2="260"/>
-    <line x1="432" y1="170" x2="256" y2="260"/>
-    <!-- Vertical edges -->
-    <line x1="256" y1="260" x2="256" y2="432"/>
-    <line x1="80" y1="170" x2="80" y2="342"/>
-    <line x1="432" y1="170" x2="432" y2="342"/>
-    <!-- Bottom edges -->
-    <line x1="80" y1="342" x2="256" y2="432"/>
-    <line x1="256" y1="432" x2="432" y2="342"/>
+  <g transform="translate(26 50) scale(0.9)">
+  <polygon points="82,216 244,297 244,452 82,371" fill="url(#open-left)" stroke="url(#open-left)" stroke-width="12" stroke-linejoin="round"/>
+  <polygon points="430,216 268,297 268,452 430,371" fill="url(#open-right)" stroke="url(#open-right)" stroke-width="12" stroke-linejoin="round"/>
+  <polygon points="76,206 256,116 436,206 256,296" fill="url(#open-light)"/>
+  <g transform="rotate(-7 56 120)">
+    <polygon points="56,118 244,212 244,238 56,144" fill="url(#open-left)" stroke="url(#open-left)" stroke-width="12" stroke-linejoin="round"/>
+    <polygon points="456,118 268,212 268,238 456,144" fill="url(#open-right)" stroke="url(#open-right)" stroke-width="12" stroke-linejoin="round"/>
+    <polygon points="256,6 450,103 256,200 62,103" fill="url(#open-top)" stroke="url(#open-top)" stroke-width="12" stroke-linejoin="round"/>
+  </g>
   </g>
 </svg>

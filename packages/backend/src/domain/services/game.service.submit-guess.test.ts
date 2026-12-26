@@ -13,12 +13,10 @@ const silentLogger: DomainLogger = {
 
 const TOTAL_SCREENSHOTS = 10
 
-function buildHarness(opts: { streakBonusEnabled?: boolean } = {}) {
+function buildHarness(opts: { streakBonusEnabled?: boolean; budgetEnforced?: boolean } = {}) {
   const guesses: Array<{
     position: number
     isCorrect: boolean
-    powerUpUsed: string | null
-    hintFromInventory: boolean
     scoreEarned: number
   }> = []
   const useItemsCalls: Array<{ itemType: string; itemKey: string }> = []
@@ -38,25 +36,41 @@ function buildHarness(opts: { streakBonusEnabled?: boolean } = {}) {
     game_is_completed: false,
     streak_bonus_enabled: opts.streakBonusEnabled ?? false,
     game_streak_bonus_total: 0,
+    time_limit_seconds: 45,
+    round_time_spent: {} as Record<string, number>,
+    round_budget_enforced: opts.budgetEnforced ?? true,
   }
+  const control = { completedMeanwhile: false }
+  const lockedSessions: string[] = []
 
   const sessionRepository = {
-    withTierSessionLock: async <T>(_id: string, fn: () => Promise<T>) => fn(),
+    withGameSessionLock: async <T>(id: string, fn: () => Promise<T>) => {
+      lockedSessions.push(id)
+      return fn()
+    },
     findTierSessionWithContext: async () => ({ ...tierSession }),
-    saveGuess: async (data: {
+    recordGuess: async (data: {
       position: number
       isCorrect: boolean
-      powerUpUsed: string | null
-      hintFromInventory: boolean
       scoreEarned: number
+      tierScore: number
+      correctAnswers: number
+      wrongGuesses: number
+      totalScore: number
+      streakBonusTotal: number
     }) => {
+      if (control.completedMeanwhile) return false
       guesses.push({
         position: data.position,
         isCorrect: data.isCorrect,
-        powerUpUsed: data.powerUpUsed,
-        hintFromInventory: data.hintFromInventory,
         scoreEarned: data.scoreEarned,
       })
+      tierSession.score = data.tierScore
+      tierSession.correct_answers = data.correctAnswers
+      tierSession.wrong_guesses = data.wrongGuesses
+      tierSession.game_total_score = data.totalScore
+      tierSession.game_streak_bonus_total = data.streakBonusTotal
+      return true
     },
     getCorrectAnswersCount: async () => {
       const solved = new Set(guesses.filter((g) => g.isCorrect).map((g) => g.position))
@@ -70,23 +84,6 @@ function buildHarness(opts: { streakBonusEnabled?: boolean } = {}) {
       [...new Set(guesses.filter((g) => g.isCorrect).map((g) => g.position))].filter(
         (position) => !guesses.some((g) => !g.isCorrect && g.position === position)
       ),
-    updateTierSession: async (
-      _id: string,
-      data: { score: number; correctAnswers: number; wrongGuesses: number }
-    ) => {
-      tierSession.score = data.score
-      tierSession.correct_answers = data.correctAnswers
-      tierSession.wrong_guesses = data.wrongGuesses
-    },
-    updateGameSession: async (
-      _id: string,
-      data: { totalScore: number; streakBonusTotal?: number }
-    ) => {
-      tierSession.game_total_score = data.totalScore
-      if (data.streakBonusTotal !== undefined) {
-        tierSession.game_streak_bonus_total = data.streakBonusTotal
-      }
-    },
     findAchievementGuessData: async () => [],
   }
 
@@ -169,7 +166,7 @@ function buildHarness(opts: { streakBonusEnabled?: boolean } = {}) {
     } as Parameters<typeof service.submitGuess>[0])
   }
 
-  return { submit, guesses, tierSession, useItemsCalls, candidateLookups }
+  return { submit, guesses, tierSession, useItemsCalls, candidateLookups, control, lockedSessions }
 }
 
 describe('game.service submitGuess — completion tally', () => {
@@ -240,7 +237,7 @@ describe('game.service submitGuess — completion tally', () => {
 })
 
 describe('game.service submitGuess — legacy metadata hints retired', () => {
-  it('ignores a client-supplied powerUpUsed: no penalty, no inventory decrement, persists null', async () => {
+  it('ignores a client-supplied powerUpUsed: no penalty, no inventory decrement, accepts the guess', async () => {
     const h = buildHarness()
     const res = await h.submit(1, 'right', { powerUpUsed: 'hint_genre' })
     assert.equal(res.isCorrect, true)
@@ -251,21 +248,12 @@ describe('game.service submitGuess — legacy metadata hints retired', () => {
     )
 
     const saved = h.guesses[0]!
-    assert.equal(saved.powerUpUsed, null, 'retired hint types must persist as null')
-    assert.equal(saved.hintFromInventory, false)
     assert.equal(saved.scoreEarned, 150)
     assert.equal(
       h.useItemsCalls.length,
       0,
       'a stale powerUpUsed must never decrement inventory'
     )
-  })
-
-  it('persists powerUpUsed=null for a plain guess', async () => {
-    const h = buildHarness()
-    await h.submit(1, 'right')
-    assert.equal(h.guesses[0]!.powerUpUsed, null)
-    assert.equal(h.guesses[0]!.hintFromInventory, false)
   })
 })
 
@@ -408,5 +396,56 @@ describe('game.service submitGuess — in-game streak bonus', () => {
     const res = await h.submit(1, 'right', { streakBonus: 100, streak: 10 })
     assert.equal(res.scoreEarned, 150)
     assert.equal(res.streakBonus, undefined)
+  })
+})
+
+describe('game.service submitGuess — server-side round budget', () => {
+  const expired = (err: unknown) =>
+    err instanceof GameError && err.code === 'ROUND_TIME_EXPIRED' && err.statusCode === 409
+
+  it('rejects a guess once the accumulated time exceeds the limit plus the grace', async () => {
+    const h = buildHarness()
+    h.tierSession.round_time_spent = { '1': 71_000 }
+    await assert.rejects(() => h.submit(1, 'right'), expired)
+    assert.equal(h.guesses.length, 0)
+  })
+
+  it('accepts a late guess that is still within the grace', async () => {
+    const h = buildHarness()
+    h.tierSession.round_time_spent = { '1': 60_000 }
+    const res = await h.submit(1, 'right')
+    assert.equal(res.isCorrect, true)
+    assert.equal(res.scoreEarned, 100, 'returning to a screenshot does not restore the speed bonus')
+  })
+
+  it('does not charge the time spent on another position', async () => {
+    const h = buildHarness()
+    h.tierSession.round_time_spent = { '2': 500_000 }
+    assert.equal((await h.submit(1, 'right')).scoreEarned, 150)
+  })
+
+  it('does not enforce the budget on sessions started before the deploy', async () => {
+    const h = buildHarness({ budgetEnforced: false })
+    h.tierSession.round_time_spent = { '1': 500_000 }
+    assert.equal((await h.submit(1, 'right')).isCorrect, true)
+  })
+})
+
+describe('game.service submitGuess — concurrent end', () => {
+  it('locks the game session, not the tier session', async () => {
+    const h = buildHarness()
+    await h.submit(1, 'right')
+    assert.deepEqual(h.lockedSessions, ['game-1'])
+  })
+
+  it('rejects the guess when the session was completed before it could be recorded', async () => {
+    const h = buildHarness()
+    h.control.completedMeanwhile = true
+    await assert.rejects(
+      () => h.submit(1, 'right'),
+      (err: unknown) =>
+        err instanceof GameError && err.code === 'SESSION_ALREADY_COMPLETED' && err.statusCode === 409
+    )
+    assert.equal(h.tierSession.game_total_score, 0)
   })
 })

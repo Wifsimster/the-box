@@ -68,7 +68,7 @@ export function createBillingWebhookRouter(deps: BillingWebhookDeps): Router {
 
   router.post(
     '/',
-    express.raw({ type: 'application/json', limit: '1mb' }),
+    express.raw({ type: 'application/json', limit: '1mb', inflate: false }),
     async (req, res) => {
       const signature = req.headers['stripe-signature']
       if (!signature || typeof signature !== 'string') {
@@ -158,16 +158,20 @@ async function dispatch(deps: BillingWebhookDeps, log: DomainLogger, event: Stri
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
     case 'customer.subscription.deleted': {
-      const sub = event.data.object as Stripe.Subscription
-      const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id
+      const eventSub = event.data.object as Stripe.Subscription
+      const customerId = typeof eventSub.customer === 'string' ? eventSub.customer : eventSub.customer.id
       const userId = await deps.billingService.resolveUserIdFromCustomer(customerId)
       if (!userId) {
         log.warn(
-          { eventType: event.type, customerId, subscriptionId: sub.id },
+          { eventType: event.type, customerId, subscriptionId: eventSub.id },
           'subscription event for unknown customer',
         )
         return
       }
+      const sub =
+        event.type === 'customer.subscription.deleted'
+          ? eventSub
+          : await deps.getStripe().subscriptions.retrieve(eventSub.id)
       const fields = deps.billingService.fromStripeSubscription(sub)
       await deps.subscriptionRepository.upsert({
         userId,
@@ -223,6 +227,10 @@ async function dispatch(deps: BillingWebhookDeps, log: DomainLogger, event: Stri
       let charge: Stripe.Charge
       if (event.type === 'charge.refunded') {
         charge = event.data.object as Stripe.Charge
+        if (charge.refunded !== true) {
+          log.info({ chargeId: charge.id }, 'partial refund — entitlement kept')
+          return
+        }
       } else {
         const dispute = event.data.object as Stripe.Dispute
         const chargeRef = dispute.charge
@@ -252,6 +260,22 @@ async function dispatch(deps: BillingWebhookDeps, log: DomainLogger, event: Stri
           'refund/dispute on subscription charge — handled via subscription event',
         )
         return
+      }
+
+      const paymentIntentRef = charge.payment_intent
+      const paymentIntentId =
+        typeof paymentIntentRef === 'string' ? paymentIntentRef : paymentIntentRef?.id ?? null
+      if (paymentIntentId) {
+        const sessions = await deps
+          .getStripe()
+          .checkout.sessions.list({ payment_intent: paymentIntentId, limit: 1 })
+        if (sessions.data[0]?.metadata?.['tier'] !== 'supporter_lifetime') {
+          log.info(
+            { chargeId: charge.id, type: event.type },
+            'refund/dispute not linked to a supporter checkout — entitlement kept',
+          )
+          return
+        }
       }
 
       const customerRef = charge.customer

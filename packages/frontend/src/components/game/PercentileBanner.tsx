@@ -51,7 +51,9 @@ export function PercentileBanner({
         <div className="flex items-center gap-1.5 sm:gap-2 text-base sm:text-lg font-bold">
           <TrendingUp className="size-4 sm:size-5 text-neon-purple shrink-0" aria-hidden="true" />
           <span className="gradient-gaming bg-clip-text text-transparent text-sm sm:text-base md:text-lg">
-            {t('game.results.percentileTop', { percent: topPercent })}
+            {rank === 1
+              ? t('game.results.percentileFirst')
+              : t('game.results.percentileTop', { percent: topPercent })}
           </span>
         </div>
         {rank !== null && (

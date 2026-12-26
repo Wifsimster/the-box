@@ -10,6 +10,7 @@ export function mergeSessionResults(session: GameSessionDetailsResponse): GuessR
       timeTakenMs: g.timeTakenMs,
       scoreEarned: g.scoreEarned,
       hintPenalty: g.hintPenalty,
+      letterPenalty: g.letterPenalty,
       wrongGuessPenalty: g.wrongGuessPenalty,
       screenshot: g.screenshot,
       attempts: g.attempts ?? [],

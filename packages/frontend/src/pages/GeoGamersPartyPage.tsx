@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Copy, Crown, Loader2, LogOut, MapPin, Users } from 'lucide-react'
+import { Check, Copy, Crown, Loader2, LogOut, Map as MapIcon, MapPin, Timer, Users } from 'lucide-react'
 import { useGeoGamersPartyStore } from '@/stores/geoGamersPartyStore'
 import { GeoMapCanvas } from '@/components/geo/GeoMapCanvas'
+import { MapPicker } from '@/components/geo/MapPicker'
 import { ScreenshotPip } from '@/components/geo/ScreenshotPip'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -11,6 +12,34 @@ import { useIsMobile } from '@/hooks/useIsMobile'
 import { toast } from '@/lib/toast'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import type { GeoMap } from '@the-box/types'
+
+const LOW_TIME_SECONDS = 10
+
+function RoundCountdown({ deadlineAt }: { deadlineAt: number }) {
+    const { t } = useTranslation()
+    const [now, setNow] = useState(() => Date.now())
+
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 250)
+        return () => clearInterval(timer)
+    }, [])
+
+    const seconds = Math.max(0, Math.ceil((deadlineAt - now) / 1000))
+    return (
+        <span
+            role="timer"
+            aria-label={t('geogamersParty.timeLeft', { count: seconds })}
+            className={cn(
+                'inline-flex items-center gap-1.5 text-base font-semibold',
+                seconds <= LOW_TIME_SECONDS ? 'text-warning' : 'text-foreground',
+            )}
+        >
+            <Timer className="size-4" aria-hidden />
+            {t('geogamersParty.seconds', { count: seconds })}
+        </span>
+    )
+}
 
 export default function GeoGamersPartyPage() {
     const { t } = useTranslation()
@@ -18,7 +47,8 @@ export default function GeoGamersPartyPage() {
     const {
         view,
         code,
-        error,
+        errorCode,
+        deadlineAt,
         connected,
         playerId,
         lastGuessCorrect,
@@ -30,6 +60,7 @@ export default function GeoGamersPartyPage() {
         start,
         guessGame,
         setPendingPin,
+        selectMap,
         submitLocation,
         advance,
         forceReveal,
@@ -42,6 +73,12 @@ export default function GeoGamersPartyPage() {
     const [guessText, setGuessText] = useState('')
     const [copied, setCopied] = useState(false)
     const [confirmLeave, setConfirmLeave] = useState(false)
+    const [mapPickerOpen, setMapPickerOpen] = useState(false)
+    const error =
+        errorCode &&
+        t(`geogamersParty.errors.${errorCode}`, {
+            defaultValue: t('geogamersParty.errors.default'),
+        })
 
     useEffect(() => {
         connect()
@@ -72,7 +109,7 @@ export default function GeoGamersPartyPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle id="party-join-title">{t('geogamersParty.join')}</CardTitle>
+                        <CardTitle as="h2" id="party-join-title">{t('geogamersParty.join')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <form
@@ -104,7 +141,7 @@ export default function GeoGamersPartyPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>{t('geogamersParty.create')}</CardTitle>
+                        <CardTitle as="h2">{t('geogamersParty.create')}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div>
@@ -190,7 +227,7 @@ export default function GeoGamersPartyPage() {
                             )}
                             {view.hostId === s.playerId && (
                                 <Crown
-                                    className="size-3.5 shrink-0 text-medal-gold"
+                                    className="size-3.5 shrink-0 text-warning"
                                     aria-label={t('geogamersParty.host')}
                                 />
                             )}
@@ -302,7 +339,7 @@ export default function GeoGamersPartyPage() {
                                 >
                                     {p.isHost && (
                                         <Crown
-                                            className="size-4 shrink-0 text-medal-gold"
+                                            className="size-4 shrink-0 text-warning"
                                             aria-label={t('geogamersParty.host')}
                                         />
                                     )}
@@ -337,12 +374,15 @@ export default function GeoGamersPartyPage() {
 
             {view.status === 'in_round' && view.round && (
                 <section>
-                    <p className="mb-2 text-sm font-medium text-muted-foreground tabular-nums">
-                        {t('geogamersParty.round', {
-                            n: view.round.index + 1,
-                            total: view.totalRounds,
-                        })}
-                    </p>
+                    <div className="mb-2 flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground tabular-nums">
+                        <p>
+                            {t('geogamersParty.round', {
+                                n: view.round.index + 1,
+                                total: view.totalRounds,
+                            })}
+                        </p>
+                        {deadlineAt != null && <RoundCountdown deadlineAt={deadlineAt} />}
+                    </div>
 
                     {view.you?.done ? (
                         <Card>
@@ -352,16 +392,6 @@ export default function GeoGamersPartyPage() {
                                     {t('geogamersParty.waitingOthers')}
                                 </p>
                                 {scoreboard}
-                                {isHost && (
-                                    <div className="space-y-2">
-                                        <Button variant="outline" className="w-full" onClick={forceReveal}>
-                                            {t('geogamersParty.forceReveal')}
-                                        </Button>
-                                        <p className="text-xs text-muted-foreground">
-                                            {t('geogamersParty.forceRevealHint')}
-                                        </p>
-                                    </div>
-                                )}
                             </CardContent>
                         </Card>
                     ) : !view.you?.resolvedPhase1 ? (
@@ -414,7 +444,7 @@ export default function GeoGamersPartyPage() {
                         </div>
                     ) : selectedMap ? (
                         <div>
-                            <div className="mb-3 rounded-lg bg-primary/15 px-4 py-2">
+                            <div className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-lg bg-primary/15 px-4 py-2">
                                 <p className="text-center text-sm">
                                     <span className="text-muted-foreground">
                                         {t('geogamers.locate.banner')}{' '}
@@ -423,7 +453,30 @@ export default function GeoGamersPartyPage() {
                                         {view.round.gameName}
                                     </span>
                                 </p>
+                                {(view.round.maps?.length ?? 0) > 1 && (
+                                    <Button
+                                        variant="outline"
+                                        aria-label={t('geogamers.locate.changeMap')}
+                                        title={t('geogamers.locate.changeMap')}
+                                        onClick={() => setMapPickerOpen(true)}
+                                    >
+                                        <MapIcon aria-hidden />
+                                        <span className="max-w-40 truncate">
+                                            {selectedMap.region ??
+                                                t('geo.daily.chooseMap.worldFallback', 'World map')}
+                                        </span>
+                                    </Button>
+                                )}
                             </div>
+                            <MapPicker
+                                open={mapPickerOpen}
+                                onOpenChange={setMapPickerOpen}
+                                maps={(view.round.maps ?? []) as unknown as GeoMap[]}
+                                selectedMapId={selectedMap.id}
+                                onSelect={(id) => {
+                                    if (id != null) selectMap(id)
+                                }}
+                            />
                             <div className="relative">
                                 <GeoMapCanvas
                                     imageUrl={selectedMap.imageUrl}
@@ -461,6 +514,17 @@ export default function GeoGamersPartyPage() {
                             </div>
                         </div>
                     ) : null}
+
+                    {isHost && (
+                        <div className="mt-6 space-y-2 text-center">
+                            <Button variant="outline" className="w-full" onClick={forceReveal}>
+                                {t('geogamersParty.forceReveal')}
+                            </Button>
+                            <p className="text-xs text-muted-foreground">
+                                {t('geogamersParty.forceRevealHint')}
+                            </p>
+                        </div>
+                    )}
                 </section>
             )}
 

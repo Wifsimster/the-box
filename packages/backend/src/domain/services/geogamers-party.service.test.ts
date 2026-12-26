@@ -10,6 +10,7 @@ import {
   allConnectedDone,
   revealRound,
   advanceRound,
+  expireRound,
   scoreboard,
   PartyError,
   PARTY_MAX_PLAYERS,
@@ -79,11 +80,11 @@ describe('party lobby', () => {
 describe('party start', () => {
   it('requires content count to equal configured rounds', () => {
     const p = lobbyOf2()
-    assert.throws(() => startParty(p, [content(0)]), (e) => e instanceof PartyError && e.code === 'ROUND_COUNT_MISMATCH')
+    assert.throws(() => startParty(p, [content(0)], 0), (e) => e instanceof PartyError && e.code === 'ROUND_COUNT_MISMATCH')
   })
 
   it('loads round 0 and seeds results for all players', () => {
-    const p = startParty(lobbyOf2(), CONTENTS)
+    const p = startParty(lobbyOf2(), CONTENTS, 0)
     assert.equal(p.status, 'in_round')
     assert.equal(p.currentRound, 0)
     assert.equal(p.rounds.length, 3)
@@ -95,7 +96,7 @@ describe('party start', () => {
 
 describe('party round play', () => {
   it('correct first guess locks 100 game points then a perfect pin → 200', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', true)
     assert.equal(p.rounds[0]!.results['h']!.gamePoints, 100)
     assert.equal(p.rounds[0]!.results['h']!.solvedGame, true)
@@ -107,12 +108,12 @@ describe('party round play', () => {
   })
 
   it('rejects a location before phase 1 resolves', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     assert.throws(() => submitLocation(p, 'h', { x: 0.5, y: 0.5 }, 0, false), (e) => e instanceof PartyError && e.code === 'WRONG_PHASE')
   })
 
   it('three wrong guesses exhaust phase 1 to 0 but still allow a pin', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', false)
     p = submitGameGuess(p, 'h', false)
     p = submitGameGuess(p, 'h', false)
@@ -122,13 +123,13 @@ describe('party round play', () => {
   })
 
   it('rejects a second phase-1 guess after solving', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', true)
     assert.throws(() => submitGameGuess(p, 'h', false), (e) => e instanceof PartyError && e.code === 'WRONG_PHASE')
   })
 
   it('wrong map floors location to ~0', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', true)
     p = submitLocation(p, 'h', { x: 0.5, y: 0.5 }, 0, true)
     assert.ok(p.rounds[0]!.results['h']!.locationPoints! <= 1)
@@ -137,7 +138,7 @@ describe('party round play', () => {
 
 describe('party round transitions', () => {
   it('allConnectedDone flips only when every connected player is done', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', true)
     p = submitLocation(p, 'h', { x: 0.5, y: 0.5 }, 0, false)
     assert.equal(allConnectedDone(p), false)
@@ -147,7 +148,7 @@ describe('party round transitions', () => {
   })
 
   it('reveal force-times-out stragglers and marks the round revealed', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', true)
     p = submitLocation(p, 'h', { x: 0.5, y: 0.5 }, 0, false)
     p = revealRound(p)
@@ -158,27 +159,27 @@ describe('party round transitions', () => {
   })
 
   it('advances through all rounds then finishes', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     for (let i = 0; i < 3; i++) {
       p = submitGameGuess(p, 'h', true)
       p = submitLocation(p, 'h', { x: 0.5, y: 0.5 }, 0, false)
       p = submitGameGuess(p, 'p2', true)
       p = submitLocation(p, 'p2', { x: 0.5, y: 0.5 }, 0.5, false)
       p = revealRound(p)
-      p = advanceRound(p)
+      p = advanceRound(p, 0)
     }
     assert.equal(p.status, 'finished')
   })
 
   it('advanceRound is rejected outside the reveal screen', () => {
-    const p = startParty(lobbyOf2(), CONTENTS)
-    assert.throws(() => advanceRound(p), (e) => e instanceof PartyError && e.code === 'NOT_REVEAL')
+    const p = startParty(lobbyOf2(), CONTENTS, 0)
+    assert.throws(() => advanceRound(p, 0), (e) => e instanceof PartyError && e.code === 'NOT_REVEAL')
   })
 })
 
 describe('party scoreboard', () => {
   it('accumulates revealed-round totals and ranks players', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', true)
     p = submitLocation(p, 'h', { x: 0.5, y: 0.5 }, 0, false)
     p = submitGameGuess(p, 'p2', true)
@@ -192,7 +193,7 @@ describe('party scoreboard', () => {
   })
 
   it('excludes an unrevealed in-progress round from the scoreboard', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', true)
     p = submitLocation(p, 'h', { x: 0.5, y: 0.5 }, 0, false)
     assert.equal(scoreboard(p).find((s) => s.playerId === 'h')!.total, 0)
@@ -201,12 +202,40 @@ describe('party scoreboard', () => {
 
 describe('party disconnect mid-game', () => {
   it('keeps a disconnected player (scores persist) and lets the round close', () => {
-    let p = startParty(lobbyOf2(), CONTENTS)
+    let p = startParty(lobbyOf2(), CONTENTS, 0)
     p = submitGameGuess(p, 'h', true)
     p = submitLocation(p, 'h', { x: 0.5, y: 0.5 }, 0, false)
     p = leaveParty(p, 'p2')
     assert.equal(p.players.length, 2)
     assert.equal(p.players.find((x) => x.id === 'p2')!.connected, false)
     assert.equal(allConnectedDone(p), true)
+  })
+})
+
+describe('party round deadline', () => {
+  it('stamps each opened round from the configured timer', () => {
+    let p = startParty(lobbyOf2(), CONTENTS, 1_000)
+    assert.equal(p.rounds[0]!.deadlineMs, 46_000)
+    p = advanceRound(revealRound(p), 90_000)
+    assert.equal(p.rounds[1]!.deadlineMs, 135_000)
+  })
+
+  it('reveals only once the deadline has passed and keeps points already won', () => {
+    const p = submitGameGuess(startParty(lobbyOf2(), CONTENTS, 0), 'h', true)
+    assert.equal(expireRound(p, 44_999).status, 'in_round')
+    const expired = expireRound(p, 45_000)
+    assert.equal(expired.status, 'reveal')
+    assert.equal(expired.rounds[0]!.results['h']!.totalPoints, 100)
+    assert.equal(expired.rounds[0]!.results['p2']!.totalPoints, 0)
+  })
+})
+
+describe('party host recovery', () => {
+  it('makes the next joiner host when the lobby was emptied', () => {
+    let p = createParty({ code: 'X', host: { id: 'h', name: 'H' }, config: CONFIG, nowMs: 0 })
+    p = leaveParty(p, 'h')
+    p = joinParty(p, { id: 'n', name: 'New' })
+    assert.equal(p.hostId, 'n')
+    assert.equal(p.players[0]!.isHost, true)
   })
 })

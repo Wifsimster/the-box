@@ -1,4 +1,7 @@
+import path from 'path'
+import { fileURLToPath } from 'url'
 import { Router } from 'express'
+import type { NextFunction, Response } from 'express'
 import { z } from 'zod'
 import {
   GeoGamersError,
@@ -13,6 +16,8 @@ import { createRateLimiter } from '../middleware/rate-limit.middleware.js'
 import { routeLogger } from '../../infrastructure/logger/logger.js'
 import { achievementRepository } from '../../infrastructure/repositories/index.js'
 import { geoGamersPartyStore, resolvePartyRoundImage } from '../../infrastructure/repositories/geogamers-party.store.js'
+import { fetchRasterImage } from '../../infrastructure/http/safe-request.js'
+import { resolveUploadRelativePath, sendUploadFile } from './upload-file.js'
 import { emitAchievementUnlocked } from '../../infrastructure/socket/socket.js'
 import type { NewlyEarnedAchievement } from '@the-box/types'
 
@@ -90,6 +95,57 @@ function handleError(err: unknown, res: import('express').Response, next: import
 }
 
 const writeLimiter = createRateLimiter({ windowMs: 60_000, max: 30 })
+const runLimiter = createRateLimiter({ windowMs: 60_000, max: 20 })
+const imageLimiter = createRateLimiter({ windowMs: 60_000, max: 60 })
+
+const uploadsPath = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  '..',
+  '..',
+  '..',
+  'uploads',
+)
+
+async function relayImage(
+  imageUrl: string,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  if (/^https?:\/\//i.test(imageUrl)) {
+    const image = await fetchRasterImage(imageUrl).catch((err: unknown) => {
+      log.warn({ err: String(err) }, 'upstream image refused')
+      return null
+    })
+    if (!image) {
+      res.status(502).json({ success: false, error: { code: 'UPSTREAM', message: 'image fetch failed' } })
+      return
+    }
+    res.setHeader('Content-Type', image.contentType)
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Cache-Control', 'private, max-age=300')
+    res.end(image.body)
+    return
+  }
+  const relativePath = imageUrl.startsWith('/uploads/')
+    ? resolveUploadRelativePath(uploadsPath, imageUrl)
+    : null
+  if (!relativePath) {
+    res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'image missing' } })
+    return
+  }
+  sendUploadFile(
+    res,
+    uploadsPath,
+    relativePath,
+    { maxAge: '5m', headers: { 'Cache-Control': 'private, max-age=300' } },
+    (err) => {
+      if (res.headersSent) next(err)
+      else res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'image missing' } })
+    },
+  )
+}
 
 async function awardCompletionAchievements(
   userId: string,
@@ -121,7 +177,7 @@ async function awardCompletionAchievements(
   return earned
 }
 
-router.post('/run', optionalAuthMiddleware, async (req, res, next) => {
+router.post('/run', optionalAuthMiddleware, runLimiter, async (req, res, next) => {
   try {
     const view = await geoGamersService.startOrResumeRun(identity(req))
     res.json({ success: true, data: view })
@@ -238,6 +294,7 @@ router.get('/season/me', authMiddleware, async (req, res, next) => {
 router.get(
   '/image/:runToken',
   optionalAuthMiddleware,
+  imageLimiter,
   validateParams(runTokenParam),
   async (req, res, next) => {
     try {
@@ -247,19 +304,7 @@ router.get(
         res.status(404).json({ success: false, error: { code: 'RUN_NOT_FOUND', message: 'run not found' } })
         return
       }
-      if (/^https?:\/\//i.test(src.imageUrl)) {
-        const upstream = await fetch(src.imageUrl)
-        if (!upstream.ok || !upstream.body) {
-          res.status(502).json({ success: false, error: { code: 'UPSTREAM', message: 'image fetch failed' } })
-          return
-        }
-        res.setHeader('Content-Type', upstream.headers.get('content-type') ?? 'image/jpeg')
-        res.setHeader('Cache-Control', 'private, max-age=300')
-        const buf = Buffer.from(await upstream.arrayBuffer())
-        res.end(buf)
-        return
-      }
-      res.redirect(src.imageUrl)
+      await relayImage(src.imageUrl, res, next)
     } catch (err) {
       log.error({ err }, 'image proxy error')
       handleError(err, res, next)
@@ -267,7 +312,7 @@ router.get(
   },
 )
 
-router.get('/party/:code/round/:index/image', optionalAuthMiddleware, async (req, res, next) => {
+router.get('/party/:code/round/:index/image', optionalAuthMiddleware, imageLimiter, async (req, res, next) => {
   try {
     const { code } = req.params as { code: string; index: string }
     const index = Number(req.params['index'])
@@ -287,18 +332,7 @@ router.get('/party/:code/round/:index/image', optionalAuthMiddleware, async (req
       res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'image missing' } })
       return
     }
-    if (/^https?:\/\//i.test(imageUrl)) {
-      const upstream = await fetch(imageUrl)
-      if (!upstream.ok || !upstream.body) {
-        res.status(502).json({ success: false, error: { code: 'UPSTREAM', message: 'image fetch failed' } })
-        return
-      }
-      res.setHeader('Content-Type', upstream.headers.get('content-type') ?? 'image/jpeg')
-      res.setHeader('Cache-Control', 'private, max-age=300')
-      res.end(Buffer.from(await upstream.arrayBuffer()))
-      return
-    }
-    res.redirect(imageUrl)
+    await relayImage(imageUrl, res, next)
   } catch (err) {
     handleError(err, res, next)
   }

@@ -133,27 +133,6 @@ export const geoPinRepository = {
     return rows.map(mapPin)
   },
 
-  async listPendingByCandidate(candidateId: number): Promise<GeoPinSubmission[]> {
-    const rows = await db('geo_pin_submission')
-      .where({ geo_screenshot_candidate_id: candidateId, status: 'pending' })
-      .select<GeoPinSubmissionRow[]>('*')
-    return rows.map(mapPin)
-  },
-
-  async applyDecision(args: {
-    pinId: number
-    status: GeoPinStatus
-    distanceFromCentroid: number
-  }): Promise<void> {
-    await db('geo_pin_submission')
-      .where({ id: args.pinId })
-      .update({
-        status: args.status,
-        distance_from_centroid: args.distanceFromCentroid,
-        reviewed_at: db.fn.now(),
-      })
-  },
-
   async countByUserInWindow(userId: string, windowSeconds: number): Promise<number> {
     const seconds = Math.max(1, Math.floor(windowSeconds))
     const result = await db('geo_pin_submission')

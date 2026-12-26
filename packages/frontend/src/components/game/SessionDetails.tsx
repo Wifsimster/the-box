@@ -113,16 +113,16 @@ export function SessionDetails({
               transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.2, type: reducedMotion ? 'tween' : 'spring' }}
               style={{ boxShadow: isPersonalBest ? 'var(--glow-lg)' : 'var(--glow-md)' }}
               className={`inline-flex items-center justify-center ${iconWrapSize} mb-2 sm:mb-4 rounded-full bg-linear-to-br ${isPersonalBest
-                ? 'from-medal-gold to-medal-gold/70'
+                ? 'from-score-high to-score-high'
                 : 'from-neon-purple to-neon-pink'
                 }`}
               aria-hidden="true"
             >
-              <Trophy className={`${iconSize} text-white`} />
+              <Trophy className={`${iconSize} text-primary-foreground`} />
             </m.div>
             {isPersonalBest && (
               <div className="mb-2">
-                <Badge variant="warning" className="text-medal-gold border-medal-gold/40 bg-medal-gold/10">
+                <Badge variant="success">
                   <Trophy className="size-3 mr-1" aria-hidden="true" />
                   {t('history.personalBest')}
                 </Badge>
@@ -154,7 +154,7 @@ export function SessionDetails({
           className={`${scoreCls} ${isZero
             ? 'text-muted-foreground'
             : isPersonalBest
-              ? 'text-medal-gold'
+              ? 'text-score-high'
               : 'text-primary'
             }`}
           aria-label={`${totalScore} ${t('game.totalScore')}${isPersonalBest ? ` — ${t('history.personalBest')}` : ''}`}

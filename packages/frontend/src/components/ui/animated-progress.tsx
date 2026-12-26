@@ -49,7 +49,7 @@ export function AnimatedProgress({
     <div className={cn('w-full', className)}>
       <div
         className={cn(
-          'relative w-full bg-white/10 rounded-full overflow-hidden',
+          'relative w-full bg-on-scrim/10 rounded-full overflow-hidden',
           sizeClasses[size]
         )}
       >
@@ -74,7 +74,7 @@ export function AnimatedProgress({
         />
         {animated && isInProgress && (
           <m.div
-            className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent"
+            className="absolute inset-0 bg-linear-to-r from-transparent via-on-scrim/20 to-transparent"
             initial={{ x: '-100%' }}
             animate={{ x: '100%' }}
             transition={{

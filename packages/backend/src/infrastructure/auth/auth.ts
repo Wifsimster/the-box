@@ -26,6 +26,7 @@ function createAuth() {
     baseURL: env.API_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: pool,
+    disabledPaths: ["/update-user"],
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,

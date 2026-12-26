@@ -32,24 +32,78 @@ interface GeoGamersState {
 
     guestRunToken: string | null
 
-    claiming: boolean
     claimed: boolean
+    submitting: boolean
 
-    start: () => Promise<void>
+    start: (isRealAccount: boolean) => Promise<void>
     setGuessText: (v: string) => void
     submitGameGuess: () => Promise<void>
     selectMap: (id: number) => void
     setPendingPin: (p: GeoPoint | null) => void
     submitLocation: () => Promise<void>
     useJoker: () => Promise<void>
-    claimAfterSignup: () => Promise<boolean>
-    reset: () => void
 }
 
 function deriveUiPhase(run: GeoGamersRunView): Phase {
     if (run.phase === 'identify') return 'identify'
     if (run.phase === 'locate') return 'locate'
     return 'result'
+}
+
+type RunState = Pick<
+    GeoGamersState,
+    'run' | 'phase' | 'result' | 'selectedMapId' | 'pendingPin'
+>
+
+function hydrate(run: GeoGamersRunView): RunState {
+    const result = run.result ?? null
+    return {
+        run,
+        phase: deriveUiPhase(run),
+        result,
+        selectedMapId: result?.correctMapId ?? run.maps?.[0]?.id ?? null,
+        pendingPin: null,
+    }
+}
+
+function isRefused(err: unknown): boolean {
+    if (!(err instanceof GeoGamersApiError) || !err.status) return false
+    return err.status >= 400 && err.status < 500 && err.status !== 429
+}
+
+async function claimGuestRun(token: string): Promise<boolean> {
+    try {
+        await geoGamersApi.claimRun(token)
+        return true
+    } catch (err) {
+        if (isRefused(err)) return false
+        throw err
+    }
+}
+
+async function resumeGuestRun(token: string): Promise<GeoGamersRunView | null> {
+    try {
+        const run = await geoGamersApi.getRun(token)
+        return run.isCurrent ? run : null
+    } catch (err) {
+        if (isRefused(err)) return null
+        throw err
+    }
+}
+
+async function recoverFrom(
+    err: unknown,
+    run: GeoGamersRunView,
+): Promise<Partial<GeoGamersState>> {
+    const errorMessage = getApiErrorMessage(err)
+    if (!(err instanceof GeoGamersApiError) || err.code !== 'WRONG_PHASE') {
+        return { errorMessage }
+    }
+    try {
+        return hydrate(await geoGamersApi.getRun(run.runToken))
+    } catch {
+        return { errorMessage }
+    }
 }
 
 export const useGeoGamersStore = create<GeoGamersState>()(
@@ -65,29 +119,23 @@ export const useGeoGamersStore = create<GeoGamersState>()(
             pendingPin: null,
             result: null,
             guestRunToken: null,
-            claiming: false,
             claimed: false,
+            submitting: false,
 
-            async start() {
-                set({ phase: 'loading', errorMessage: null, result: null })
+            async start(isRealAccount) {
+                set({ phase: 'loading', errorMessage: null, result: null, claimed: false })
                 try {
                     const token = get().guestRunToken
-                    let run: GeoGamersRunView
-                    if (token) {
-                        try {
-                            run = await geoGamersApi.getRun(token)
-                        } catch {
-                            run = await geoGamersApi.startRun()
-                        }
-                    } else {
-                        run = await geoGamersApi.startRun()
+                    if (isRealAccount) {
+                        const claimed = token ? await claimGuestRun(token) : false
+                        set({ guestRunToken: null })
+                        const run = await geoGamersApi.startRun()
+                        set({ ...hydrate(run), claimed })
+                        return
                     }
-                    set({
-                        run,
-                        guestRunToken: run.runToken,
-                        phase: deriveUiPhase(run),
-                        selectedMapId: run.maps?.[0]?.id ?? null,
-                    })
+                    const resumed = token ? await resumeGuestRun(token) : null
+                    const run = resumed ?? (await geoGamersApi.startRun())
+                    set({ ...hydrate(run), guestRunToken: run.runToken })
                 } catch (err) {
                     set({ phase: 'error', errorMessage: getApiErrorMessage(err) })
                 }
@@ -98,23 +146,24 @@ export const useGeoGamersStore = create<GeoGamersState>()(
             },
 
             async submitGameGuess() {
-                const { run, guessText } = get()
-                if (!run || !guessText.trim()) return
+                const { run, guessText, submitting } = get()
+                if (!run || submitting || !guessText.trim()) return
+                set({ submitting: true, errorMessage: null })
                 try {
                     const res = await geoGamersApi.guessGame({
                         runToken: run.runToken,
                         guess: guessText.trim(),
                     })
                     set({
-                        run: res.run,
+                        ...hydrate(res.run),
                         lastCorrect: res.correct,
                         lastProximity: res.proximity ?? null,
-                        guessText: res.correct ? '' : '',
-                        phase: deriveUiPhase(res.run),
-                        selectedMapId: res.run.maps?.[0]?.id ?? get().selectedMapId,
+                        guessText: '',
                     })
                 } catch (err) {
-                    set({ errorMessage: getApiErrorMessage(err) })
+                    set(await recoverFrom(err, run))
+                } finally {
+                    set({ submitting: false })
                 }
             },
 
@@ -129,75 +178,46 @@ export const useGeoGamersStore = create<GeoGamersState>()(
             },
 
             async submitLocation() {
-                const { run, selectedMapId, pendingPin } = get()
-                if (!run || !selectedMapId || !pendingPin) return
+                const { run, selectedMapId, pendingPin, submitting } = get()
+                if (!run || submitting || !selectedMapId || !pendingPin) return
+                set({ submitting: true, errorMessage: null })
                 try {
                     const result = await geoGamersApi.guessLocation({
                         runToken: run.runToken,
                         geoMapId: selectedMapId,
                         guess: pendingPin,
                     })
-                    const refreshed = await geoGamersApi.getRun(run.runToken)
-                    set({ result, run: refreshed, phase: 'result' })
+                    set(hydrate({ ...run, phase: 'done', result }))
                 } catch (err) {
-                    set({ errorMessage: getApiErrorMessage(err) })
+                    set(await recoverFrom(err, run))
+                } finally {
+                    set({ submitting: false })
                 }
             },
 
             async useJoker() {
-                const { run } = get()
-                if (!run) return
+                const { run, submitting } = get()
+                if (!run || submitting) return
+                set({ submitting: true, errorMessage: null })
                 try {
-                    const refreshed = await geoGamersApi.useJoker(run.runToken)
                     set({
-                        run: refreshed,
-                        phase: deriveUiPhase(refreshed),
+                        ...hydrate(await geoGamersApi.useJoker(run.runToken)),
                         guessText: '',
-                        lastProximity: null,
                         lastCorrect: null,
+                        lastProximity: null,
                     })
                 } catch (err) {
-                    set({ errorMessage: getApiErrorMessage(err) })
+                    set(await recoverFrom(err, run))
+                } finally {
+                    set({ submitting: false })
                 }
-            },
-
-            async claimAfterSignup() {
-                const { run } = get()
-                if (!run) return false
-                set({ claiming: true })
-                try {
-                    await geoGamersApi.claimRun(run.runToken)
-                    set({ claiming: false, claimed: true })
-                    return true
-                } catch (err) {
-                    if (err instanceof GeoGamersApiError) {
-                        set({ claiming: false })
-                        return false
-                    }
-                    set({ claiming: false })
-                    return false
-                }
-            },
-
-            reset() {
-                set({
-                    phase: 'idle',
-                    errorMessage: null,
-                    run: null,
-                    guessText: '',
-                    lastCorrect: null,
-                    lastProximity: null,
-                    selectedMapId: null,
-                    pendingPin: null,
-                    result: null,
-                    claiming: false,
-                    claimed: false,
-                })
             },
         }),
         {
             name: 'geogamers-run',
+            version: 1,
             partialize: (s) => ({ guestRunToken: s.guestRunToken }),
+            migrate: () => ({ guestRunToken: null }),
         },
     ),
 )

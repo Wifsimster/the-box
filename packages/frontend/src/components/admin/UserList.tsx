@@ -178,7 +178,7 @@ export function UserList() {
   return (
     <Card className="bg-card/50 backdrop-blur-sm" data-testid="user-list">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+        <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg">
           {t('admin.users.title')}
           {usersPagination.total > 0 && (
             <span className="text-sm font-normal text-muted-foreground">

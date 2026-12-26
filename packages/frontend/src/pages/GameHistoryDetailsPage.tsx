@@ -11,6 +11,7 @@ import type { GameSessionDetailsResponse } from '@/types'
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe'
 import { SessionDetails } from '@/components/game/SessionDetails'
 import { mergeSessionResults } from '@/lib/sessionResults'
+import { formatUtcDate } from '@/lib/utcDate'
 
 interface DetailsState {
   sessionData: GameSessionDetailsResponse | null
@@ -56,13 +57,15 @@ export default function GameHistoryDetailsPage() {
       return
     }
 
+    let cancelled = false
     gameApi.getGameSessionDetails(sessionId)
       .then(data => {
-        dispatch({ type: 'loaded', sessionData: data })
+        if (!cancelled) dispatch({ type: 'loaded', sessionData: data })
       })
       .catch(err => {
-        dispatch({ type: 'failed', error: getApiErrorMessage(err) })
+        if (!cancelled) dispatch({ type: 'failed', error: getApiErrorMessage(err) })
       })
+    return () => { cancelled = true }
   }, [sessionId, t])
 
   const results = useMemo(
@@ -105,16 +108,6 @@ export default function GameHistoryDetailsPage() {
     )
   }
 
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr)
-    return date.toLocaleDateString(i18n.language, {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-  }
-
   return (
     <div className={containerClass}>
       <div className="mb-3 sm:mb-4">
@@ -134,7 +127,7 @@ export default function GameHistoryDetailsPage() {
         totalScreenshots={sessionData.totalScreenshots}
         challengeDate={sessionData.challengeDate}
         isPersonalBest={sessionData.isPersonalBest}
-        heroTitle={formatDate(sessionData.challengeDate)}
+        heroTitle={formatUtcDate(sessionData.challengeDate, i18n.language)}
         zeroScore={{
           title: t('history.zeroScore.title'),
           subtitle: t('history.zeroScore.subtitle'),

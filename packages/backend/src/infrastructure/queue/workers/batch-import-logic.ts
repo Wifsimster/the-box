@@ -11,6 +11,7 @@ import { importQueue } from '../queues.js'
 import { broadcastBatchImportProgress } from '../../socket/socket.js'
 import type { ImportState, JobData } from '@the-box/types'
 import { mergeGameAliases } from '../../../domain/services/game-aliases.service.js'
+import { RAWG_PAGE_SIZE, resumePosition } from './rawg-paging.js'
 
 const log = queueLogger.child({ module: 'batch-import' })
 
@@ -246,10 +247,13 @@ export async function startBatchImport(config: {
     throw new Error('RAWG_API_KEY environment variable is required')
   }
 
-  const activeImport = await importStateRepository.findActive()
+  const activeImport = await importStateRepository.findActiveByType('full-import')
   if (activeImport) {
     throw new Error('An import is already in progress or paused')
   }
+
+  const client = new RAWGBatchClient(apiKey)
+  const totalGamesAvailable = await client.fetchTotalCount(config.minMetacritic ?? 70)
 
   const importState = await importStateRepository.create({
     batchSize: config.batchSize ?? 100,
@@ -257,8 +261,6 @@ export async function startBatchImport(config: {
     screenshotsPerGame: config.screenshotsPerGame ?? 5,
   })
 
-  const client = new RAWGBatchClient(apiKey)
-  const totalGamesAvailable = await client.fetchTotalCount(importState.minMetacritic)
   const totalBatches = Math.ceil(totalGamesAvailable / importState.batchSize)
 
   await importStateRepository.update(importState.id, {
@@ -309,7 +311,7 @@ export async function processBatch(
     throw new Error(`Import state ${importStateId} not found`)
   }
 
-  if (state.status === 'paused') {
+  if (state.status !== 'in_progress') {
     log.info('──────────────────────────────────────────────────────────────────────────')
     log.info(`IMPORT PAUSED - Skipping batch processing`)
     log.info('──────────────────────────────────────────────────────────────────────────')
@@ -323,7 +325,9 @@ export async function processBatch(
   let gamesSkipped = 0
   let screenshotsDownloaded = 0
   let failedCount = 0
-  let page = state.currentPage
+  const resume = resumePosition(state.gamesProcessed)
+  let page = resume.page
+  let pageOffset = resume.offset
   let hasMorePages = true
 
   const batchNumber = state.currentBatch + 1
@@ -347,7 +351,7 @@ export async function processBatch(
 
   while (gamesInBatch < state.batchSize && hasMorePages) {
     const currentState = await importStateRepository.findById(importStateId)
-    if (currentState?.status === 'paused') {
+    if (currentState?.status !== 'in_progress') {
       log.info('──────────────────────────────────────────────────────────────────────────')
       log.info(`PAUSE SIGNAL RECEIVED - Saving progress and stopping batch`)
       log.info('──────────────────────────────────────────────────────────────────────────')
@@ -372,14 +376,18 @@ export async function processBatch(
       state
     )
 
-    const response = await client.fetchGames(page, 40, state.minMetacritic)
+    const response = await client.fetchGames(page, RAWG_PAGE_SIZE, state.minMetacritic)
     log.info(`  Page ${page}: ${response.results.length} games fetched`)
 
-    for (const rawGame of response.results) {
-      if (gamesInBatch >= state.batchSize) break
+    let pageFinished = true
+    for (const rawGame of response.results.slice(pageOffset)) {
+      if (gamesInBatch >= state.batchSize) {
+        pageFinished = false
+        break
+      }
 
       const midState = await importStateRepository.findById(importStateId)
-      if (midState?.status === 'paused') {
+      if (midState?.status !== 'in_progress') {
         log.info('──────────────────────────────────────────────────────────────────────────')
         log.info(`PAUSE SIGNAL RECEIVED during game processing`)
         log.info('──────────────────────────────────────────────────────────────────────────')
@@ -491,6 +499,9 @@ export async function processBatch(
       }
     }
 
+    if (!pageFinished) break
+    pageOffset = 0
+
     if (!response.next) {
       hasMorePages = false
       log.info('  Reached end of RAWG results (no more pages)')
@@ -522,7 +533,7 @@ export async function processBatch(
       progress,
       status: updatedState.status,
       message: `Batch ${updatedState.currentBatch}/${updatedState.totalBatchesEstimated || 0} completed`,
-      current: updatedState.currentPage,
+      current: updatedState.gamesProcessed,
       gamesImported: updatedState.gamesImported,
       gamesSkipped: updatedState.gamesSkipped,
       screenshotsDownloaded: updatedState.screenshotsDownloaded,
@@ -553,7 +564,7 @@ export async function processBatch(
     : '?'
   log.info(`Overall: ${updatedState!.gamesProcessed.toLocaleString()}/${(updatedState!.totalGamesAvailable || 0).toLocaleString()} games (${totalProgress}%)`)
 
-  if (isComplete) {
+  if (isComplete && updatedState!.status === 'in_progress') {
     await importStateRepository.setStatus(importStateId, 'completed')
     log.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
     log.info('FULL IMPORT COMPLETED')
@@ -658,7 +669,7 @@ export async function resumeImport(importStateId: number): Promise<{ importState
 }
 
 export async function getActiveImport(): Promise<ImportState | null> {
-  return importStateRepository.findActive()
+  return importStateRepository.findActiveByType('full-import')
 }
 
 export async function getImportState(id: number): Promise<ImportState | null> {

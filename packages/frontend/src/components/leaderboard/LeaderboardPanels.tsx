@@ -94,7 +94,7 @@ function PlayerAvatar({
     <AvatarFrame itemKey={frame}>
       <Avatar className={cn('size-10 shrink-0', className)}>
         <AvatarImage src={src ?? undefined} alt="" />
-        <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink font-bold text-white">
+        <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink font-bold text-primary-foreground">
           {name[0]?.toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -155,7 +155,7 @@ function LeaderboardList({
   currentUserId?: string | null
   onRowClick?: (index: number) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const reducedMotion = useReducedMotionSafe()
 
   return (
@@ -183,7 +183,7 @@ function LeaderboardList({
               </div>
             </div>
             <div className="shrink-0 text-right">
-              <div className="font-bold text-primary tabular-nums">{row.score.toLocaleString()}</div>
+              <div className="font-bold text-primary tabular-nums">{row.score.toLocaleString(i18n.language)}</div>
               {row.scoreSuffix && (
                 <div className="text-xs text-muted-foreground">{row.scoreSuffix}</div>
               )}
@@ -415,7 +415,7 @@ export function DailyLeaderboardPanel({
   onDateChange: (date: Date) => void
   onPlayerClick: (entry: LeaderboardEntry) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const rows: RowData[] = entries.map((e) => ({
     key: `${e.rank}-${e.userId}`,
     userId: e.userId,
@@ -459,7 +459,7 @@ export function DailyLeaderboardPanel({
             displayName: e.displayName,
             avatarUrl: e.avatarUrl,
             avatarFrame: e.avatarFrame,
-            scoreText: e.totalScore.toLocaleString(),
+            scoreText: e.totalScore.toLocaleString(i18n.language),
           }))}
           currentUserId={currentUserId}
           onRowClick={(index) => onPlayerClick(entries[index])}
@@ -499,7 +499,7 @@ export function MonthlyLeaderboardPanel({
   currentUserId?: string | null
   onMonthChange: (date: Date) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const rows: RowData[] = entries.map((e) => ({
     key: `${e.rank}-${e.userId}`,
     userId: e.userId,
@@ -541,7 +541,7 @@ export function MonthlyLeaderboardPanel({
             displayName: e.displayName,
             avatarUrl: e.avatarUrl,
             avatarFrame: e.avatarFrame,
-            scoreText: e.totalScore.toLocaleString(),
+            scoreText: e.totalScore.toLocaleString(i18n.language),
           }))}
           currentUserId={currentUserId}
         />
@@ -563,7 +563,7 @@ export function AchievementLeaderboardPanel({
   onRetry: () => void
   currentUserId?: string | null
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const rows: RowData[] = entries.map((e, index) => ({
     key: e.userId,
     userId: e.userId,
@@ -601,7 +601,7 @@ export function AchievementLeaderboardPanel({
             displayName: e.displayName,
             avatarUrl: e.avatarUrl,
             avatarFrame: e.avatarFrame,
-            scoreText: `${e.totalPoints.toLocaleString()} ${t('leaderboard.points')}`,
+            scoreText: `${e.totalPoints.toLocaleString(i18n.language)} ${t('leaderboard.points')}`,
           }))}
           currentUserId={currentUserId}
         />

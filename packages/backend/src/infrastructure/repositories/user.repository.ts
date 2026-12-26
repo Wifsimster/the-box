@@ -3,6 +3,7 @@ import { isCountryCode, type CountryCode, type User } from '@the-box/types'
 import { repoLogger } from '../logger/logger.js'
 import type {
   ReferralIdentity,
+  ReferralRewardItem,
   ReferralUserInfo,
 } from '../../domain/ports/repositories.js'
 
@@ -119,14 +120,19 @@ export const userRepository = {
       .increment('total_score', additionalScore)
   },
 
-  async updateStreak(userId: string, currentStreak: number, longestStreak: number): Promise<void> {
+  async updateStreak(
+    userId: string,
+    currentStreak: number,
+    longestStreak: number,
+    playedAt: Date = new Date()
+  ): Promise<void> {
     log.info({ userId, currentStreak, longestStreak }, 'updateStreak')
     await db('user')
       .where('id', userId)
       .update({
         current_streak: currentStreak,
         longest_streak: longestStreak,
-        last_played_at: new Date(),
+        last_played_at: playedAt,
       })
   },
 
@@ -274,20 +280,55 @@ export const userRepository = {
     return { id: row.id, email: row.email }
   },
 
-  async linkReferral(
-    refereeId: string,
-    referrerId: string,
-    claimedAt: Date
-  ): Promise<boolean> {
-    log.info({ refereeId, referrerId }, 'linkReferral')
-    const updated = await db('user')
-      .where('id', refereeId)
-      .whereNull('referred_by')
-      .update({
-        referred_by: referrerId,
-        referral_claimed_at: claimedAt,
-      })
-    return updated > 0
+  async claimReferral(args: {
+    refereeId: string
+    referrerId: string
+    refereeItems: ReferralRewardItem[]
+    referrerItems: ReferralRewardItem[]
+    rewardCap: number
+    rewardWindowDays: number
+  }): Promise<{ linked: boolean; referrerRewarded: boolean }> {
+    const { refereeId, referrerId } = args
+    log.info({ refereeId, referrerId }, 'claimReferral')
+    return db.transaction(async (trx) => {
+      await trx('user')
+        .whereIn('id', [refereeId, referrerId])
+        .orderBy('id')
+        .forUpdate()
+        .select('id')
+
+      const windowStart = new Date(Date.now() - args.rewardWindowDays * 24 * 60 * 60 * 1000)
+      const recent = await trx('user')
+        .where('referred_by', referrerId)
+        .andWhere('referral_claimed_at', '>', windowStart)
+        .count<{ count: string }[]>({ count: '*' })
+        .first()
+      const referrerRewarded = Number(recent?.count ?? 0) < args.rewardCap
+
+      const updated = await trx('user')
+        .where('id', refereeId)
+        .whereNull('referred_by')
+        .whereNull('referral_claimed_at')
+        .update({ referred_by: referrerId, referral_claimed_at: new Date() })
+      if (updated === 0) return { linked: false, referrerRewarded: false }
+
+      const grants = [
+        ...args.refereeItems.map((item) => ({ ...item, userId: refereeId })),
+        ...(referrerRewarded
+          ? args.referrerItems.map((item) => ({ ...item, userId: referrerId }))
+          : []),
+      ]
+      for (const grant of grants) {
+        await trx.raw(
+          `INSERT INTO user_inventory (user_id, item_type, item_key, quantity, updated_at)
+           VALUES (?, ?, ?, ?, NOW())
+           ON CONFLICT (user_id, item_type, item_key)
+           DO UPDATE SET quantity = user_inventory.quantity + EXCLUDED.quantity, updated_at = NOW()`,
+          [grant.userId, grant.itemType, grant.itemKey, grant.quantity],
+        )
+      }
+      return { linked: true, referrerRewarded }
+    })
   },
 
   async countReferralsMade(referrerId: string): Promise<number> {

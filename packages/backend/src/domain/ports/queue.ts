@@ -29,7 +29,6 @@ export interface BullJobLike {
   getState(): Promise<BullJobStateResult>
   remove(): Promise<void>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  moveToFailed(err: Error, token: string, fetchNext?: boolean): Promise<void | any[]>
 }
 
 export interface RepeatableJobLike {

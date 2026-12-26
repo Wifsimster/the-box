@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react'
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -11,6 +11,22 @@ import { useWorldScore } from '@/hooks/useWorldScore'
 import { createLeaderboardService } from '@/services'
 import { gameApi } from '@/lib/api'
 import { authClient, useSession } from '@/lib/auth-client'
+import { gameErrorCode, gameErrorKind } from '@/lib/gameErrors'
+import { utcDateString } from '@/lib/utcDate'
+
+const SCREENSHOT_RETRY_DELAYS_MS = [500, 1500]
+
+async function loadScreenshot(sessionId: string, position: number, isCurrent: () => boolean) {
+  for (const delayMs of SCREENSHOT_RETRY_DELAYS_MS) {
+    try {
+      return await gameApi.getScreenshot(sessionId, position)
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, delayMs))
+      if (!isCurrent()) return null
+    }
+  }
+  return gameApi.getScreenshot(sessionId, position)
+}
 
 export function useDailyGame() {
   const { t } = useTranslation()
@@ -26,7 +42,7 @@ export function useDailyGame() {
   const { isKeyboardOpen, keyboardHeight } = useKeyboardHeight()
   const timeRemaining = useNextDailyCountdown()
 
-  const [todayDateString] = useState(() => new Date().toISOString().split('T')[0]!)
+  const [todayDateString] = useState(() => utcDateString())
 
   const challengeDateParam = searchParams.get('date')
   const {
@@ -39,6 +55,8 @@ export function useDailyGame() {
     totalScreenshots,
     totalScore,
     currentScreenshotData,
+    roundStartedAt,
+    roundError,
     isLoading,
     guessResults,
     setGamePhase,
@@ -46,6 +64,7 @@ export function useDailyGame() {
     setSessionId,
     setScreenshotData,
     setLoading,
+    setRoundError,
     initializePositionStates,
     restoreSessionState,
   } = useGameStore()
@@ -100,8 +119,7 @@ export function useDailyGame() {
     if (targetDate && storeDate && targetDate !== storeDate) {
       useGameStore.getState().resetGameSession()
     } else if (!targetDate && storeDate) {
-      const today = new Date().toISOString().split('T')[0]
-      if (storeDate !== today && storePhase !== 'idle') {
+      if (storeDate !== utcDateString() && storePhase !== 'idle') {
         useGameStore.getState().resetGameSession()
       }
     }
@@ -114,7 +132,17 @@ export function useDailyGame() {
       try {
         setLoading(true)
         setError(null)
+        setAlreadyCompleted(false)
         const data = await gameApi.getTodayChallenge(challengeDateParam || undefined)
+
+        const persisted = useGameStore.getState()
+        const isStaleChallenge = persisted.challengeId !== null && persisted.challengeId !== data.challengeId
+        const isStaleSession =
+          persisted.sessionId !== null && persisted.sessionId !== (data.userSession?.sessionId ?? null)
+        if (isStaleChallenge || isStaleSession) {
+          persisted.resetGameSession()
+          setLoading(true)
+        }
 
         useGameStore.setState({ challengeDate: data.date })
 
@@ -129,6 +157,12 @@ export function useDailyGame() {
 
         if (data.userSession) {
           if (data.userSession.isCompleted) {
+            setSessionId(data.userSession.sessionId, data.userSession.tierSessionId)
+            useGameStore.setState({
+              totalScore: data.userSession.totalScore,
+              screenshotsFound: data.userSession.screenshotsFound,
+              isSessionCompleted: true,
+            })
             setGamePhase('daily_intro')
             setAlreadyCompleted(true)
             setError(t('game.alreadyCompleted'))
@@ -147,15 +181,14 @@ export function useDailyGame() {
             totalScore: data.userSession.totalScore,
           })
 
-          const restoredPosition = useGameStore.getState().currentPosition
-
-          const screenshotData = await gameApi.getScreenshot(
-            data.userSession.sessionId,
-            restoredPosition
-          )
-          setScreenshotData(screenshotData)
           setGamePhase('playing')
           setLoading(false)
+
+          const restored = useGameStore.getState()
+          if (!restored.hasOpenPositions()) {
+            await restored.endGameAction().catch(() => setRoundError('end'))
+            return
+          }
 
           prefetchAllScreenshots(data.userSession.sessionId, data.totalScreenshots).catch(() => {
           })
@@ -174,26 +207,36 @@ export function useDailyGame() {
     if (gamePhase === 'idle') {
       fetchChallenge()
     }
-  }, [_hasHydrated, gamePhase, challengeDateParam, setGamePhase, setChallengeId, setSessionId, setScreenshotData, setLoading, restoreSessionState, prefetchAllScreenshots, t])
+  }, [_hasHydrated, gamePhase, challengeDateParam, setGamePhase, setChallengeId, setSessionId, setLoading, setRoundError, restoreSessionState, prefetchAllScreenshots, t])
+
+  const latestRequest = useRef(0)
 
   const fetchScreenshot = useCallback((sid: string, position: number) => {
+    latestRequest.current += 1
+    const request = latestRequest.current
+    const isCurrent = () =>
+      latestRequest.current === request && useGameStore.getState().currentPosition === position
+
     setLoading(true)
-    return gameApi
-      .getScreenshot(sid, position)
+    return loadScreenshot(sid, position, isCurrent)
       .then(
         (data) => {
-          if (useGameStore.getState().currentPosition !== position) return
-          setScreenshotData(data)
+          if (data && isCurrent()) setScreenshotData(data)
         },
         (err) => {
           console.error('Failed to fetch screenshot:', err)
-          setError(t('game.errorLoadingScreenshot'))
+          if (!isCurrent()) return
+          if (gameErrorKind(err) === 'finished') {
+            useGameStore.getState().resyncSession()
+          } else {
+            setRoundError('screenshot')
+          }
         },
       )
       .finally(() => {
-        setLoading(false)
+        if (latestRequest.current === request) setLoading(false)
       })
-  }, [setScreenshotData, setLoading, t])
+  }, [setScreenshotData, setLoading, setRoundError])
 
   const prefetchAdjacentScreenshots = useCallback(async (sid: string, currentPos: number) => {
     if (!sid || gamePhase !== 'playing') return
@@ -264,6 +307,22 @@ export function useDailyGame() {
       setLoading(true)
       setError(null)
 
+      let challengeToStart = challengeId
+      if (!challengeDateParam && challengeDate !== utcDateString()) {
+        const latest = await gameApi.getTodayChallenge()
+        if (latest.userSession) {
+          setGamePhase('idle')
+          return
+        }
+        if (!latest.challengeId) {
+          setError(t('game.noChallengeAvailable', { date: latest.date }))
+          setLoading(false)
+          return
+        }
+        challengeToStart = latest.challengeId
+        setChallengeId(latest.challengeId, latest.date)
+      }
+
       useGameStore.setState({
         totalScore: 0,
         correctAnswers: 0,
@@ -285,25 +344,26 @@ export function useDailyGame() {
         await new Promise(resolve => setTimeout(resolve, 100))
       }
 
-      const startData = await gameApi.startChallenge(challengeId)
+      const startData = await gameApi.startChallenge(challengeToStart)
       setSessionId(startData.sessionId, startData.tierSessionId)
+      if (startData.resumed) {
+        setGamePhase('idle')
+        return
+      }
       useGameStore.setState({ totalScreenshots: startData.totalScreenshots })
 
       initializePositionStates(startData.totalScreenshots)
 
-      await fetchScreenshot(startData.sessionId, 1)
-
       setGamePhase('playing')
+      setLoading(false)
 
       prefetchAllScreenshots(startData.sessionId, startData.totalScreenshots).catch(() => {
       })
     } catch (err) {
       console.error('Failed to start game:', err)
-      const code = err && typeof err === 'object' && 'code' in err ? (err as { code?: string }).code : undefined
-      if (code === 'CHALLENGE_ALREADY_COMPLETED' || code === 'SESSION_ALREADY_COMPLETED') {
-        setAlreadyCompleted(true)
-        setError(t('game.alreadyCompleted'))
-      } else if (code === 'PREMIUM_REQUIRED_FOR_OLD_CATCHUP') {
+      if (gameErrorKind(err) === 'finished') {
+        setGamePhase('idle')
+      } else if (gameErrorCode(err) === 'PREMIUM_REQUIRED_FOR_OLD_CATCHUP') {
         toast.info(t('game.premiumRequiredForOldCatchup'))
         setError(t('game.premiumRequiredForOldCatchup'))
         navigate(localizedPath('/premium'))
@@ -312,15 +372,15 @@ export function useDailyGame() {
       }
       setLoading(false)
     }
-  }, [challengeId, session, isSessionPending, setSessionId, initializePositionStates, fetchScreenshot, setGamePhase, setLoading, prefetchAllScreenshots, t, navigate, localizedPath])
+  }, [challengeId, challengeDate, challengeDateParam, session, isSessionPending, setChallengeId, setSessionId, initializePositionStates, setGamePhase, setLoading, prefetchAllScreenshots, t, navigate, localizedPath])
 
   useEffect(() => {
-    if (gamePhase === 'playing' && sessionId) {
-      if (currentScreenshotData?.position !== currentPosition) {
-        fetchScreenshot(sessionId, currentPosition)
-      }
+    if (gamePhase !== 'playing' || !sessionId || roundError !== null) return
+    if (useGameStore.getState().positionStates[currentPosition]?.status === 'timed_out') return
+    if (currentScreenshotData?.position !== currentPosition || roundStartedAt === null) {
+      void fetchScreenshot(sessionId, currentPosition)
     }
-  }, [gamePhase, sessionId, currentPosition, currentScreenshotData?.position, fetchScreenshot])
+  }, [gamePhase, sessionId, currentPosition, currentScreenshotData?.position, roundStartedAt, roundError, fetchScreenshot])
 
   useEffect(() => {
     if (gamePhase === 'playing' && sessionId && currentScreenshotData?.imageUrl) {

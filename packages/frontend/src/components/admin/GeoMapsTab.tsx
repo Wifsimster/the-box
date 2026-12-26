@@ -426,7 +426,7 @@ function SidePanelBody({
 
             <div>
                 <div className="mb-1.5 flex items-baseline justify-between">
-                    <h4 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         {t('admin.geo.maps.sidePanel.pipelineTitle')}
                     </h4>
                 </div>
@@ -628,7 +628,7 @@ function ActiveMapHeroRow({
                 href={map.imageUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="block shrink-0 overflow-hidden rounded bg-black/40"
+                className="block shrink-0 overflow-hidden rounded bg-scrim/40"
                 aria-label={t('admin.geo.maps.sidePanel.previewAlt', { name: gameName })}
             >
                 <img
@@ -659,7 +659,7 @@ function ActiveMapHeroRow({
                                 'admin.geo.maps.multi.regionEditPlaceholder',
                                 'Region — e.g. Act II',
                             )}
-                            className="w-full rounded border border-border/60 bg-background px-1.5 py-0.5 text-[11px] pointer-coarse:py-2 pointer-coarse:text-base"
+                            className="w-full rounded border border-border/60 bg-background px-1.5 py-0.5 text-xs pointer-coarse:py-2 pointer-coarse:text-base"
                         />
                     ) : (
                         <button
@@ -674,7 +674,7 @@ function ActiveMapHeroRow({
                     )}
                     {map.isCaptureDefault && (
                         <span
-                            className="inline-flex items-center gap-0.5 rounded-full border border-neon-pink/40 bg-neon-pink/10 px-1.5 py-px text-[9px] uppercase tracking-wide text-neon-pink"
+                            className="inline-flex items-center gap-0.5 rounded-full border border-neon-pink/40 bg-neon-pink/10 px-1.5 py-px text-xs uppercase tracking-wide text-neon-pink"
                             title={t(
                                 'admin.geo.maps.multi.setCaptureDefault',
                                 'Set as capture default',
@@ -688,7 +688,7 @@ function ActiveMapHeroRow({
                         </span>
                     )}
                 </div>
-                <p className="truncate text-[10px] text-muted-foreground">
+                <p className="truncate text-xs text-muted-foreground">
                     {t(`admin.geo.maps.tiers.${map.source}`)}
                     {map.license && ` · ${map.license}`}
                 </p>
@@ -696,7 +696,7 @@ function ActiveMapHeroRow({
                     <button
                         type="button"
                         onClick={onViewCaptures}
-                        className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                         title={t('admin.geo.maps.actions.viewCapturesTooltip')}
                     >
                         <ListChecks className="size-2.5" aria-hidden />
@@ -825,13 +825,13 @@ function CatalogRowItem({
                         <span className="font-medium truncate">{row.name}</span>
                     )}
                     {row.releaseYear && (
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                             ({row.releaseYear})
                         </span>
                     )}
                     {noMapLikely && (
                         <span
-                            className="inline-flex items-center gap-0.5 rounded-full border border-warning/40 bg-warning/10 px-1.5 py-0 text-[10px] text-warning"
+                            className="inline-flex items-center gap-0.5 rounded-full border border-warning/40 bg-warning/10 px-1.5 py-0 text-xs text-warning"
                             title={t('admin.geo.games.noMapLikelyTooltip', {
                                 genres: (row.genres ?? []).join(', '),
                             })}
@@ -842,12 +842,12 @@ function CatalogRowItem({
                     )}
                 </div>
                 {row.developer && (
-                    <p className="text-[10px] text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                         {row.developer}
                     </p>
                 )}
                 {row.curated && row.mapCount !== undefined && (
-                    <p className="text-[11px] text-muted-foreground sm:hidden">
+                    <p className="text-xs text-muted-foreground sm:hidden">
                         {t('admin.geo.maps.row.mapCount', { count: row.mapCount })}
                     </p>
                 )}
@@ -862,7 +862,7 @@ function CatalogRowItem({
                     {inflight && (
                         <Badge
                             variant="outline"
-                            className="gap-1 text-[10px] px-1.5 py-0 border-neon-pink/40 text-neon-pink"
+                            className="gap-1 text-xs px-1.5 py-0 border-neon-pink/40 text-neon-pink"
                         >
                             <Loader2 className="size-2.5 animate-spin" />
                             {t('admin.geo.run.inFlight')}
@@ -884,14 +884,14 @@ function CatalogStatusBadge({
 }) {
     if (!row.curated) {
         return (
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+            <Badge variant="outline" className="text-xs px-1.5 py-0">
                 {t('admin.geo.catalog.status.candidate')}
             </Badge>
         )
     }
     if (row.hasMap) {
         return (
-            <Badge variant="success" className="gap-1 text-[10px] px-1.5 py-0">
+            <Badge variant="success" className="gap-1 text-xs px-1.5 py-0">
                 <CheckCircle2 className="size-3" aria-hidden />
                 {t('admin.geo.maps.row.hasMap')}
             </Badge>
@@ -899,14 +899,14 @@ function CatalogStatusBadge({
     }
     if (row.metadataStatus === 'unresolved') {
         return (
-            <Badge variant="destructive" className="gap-1 text-[10px] px-1.5 py-0">
+            <Badge variant="destructive" className="gap-1 text-xs px-1.5 py-0">
                 <XCircle className="size-3" aria-hidden />
                 {t('admin.geo.maps.row.failed')}
             </Badge>
         )
     }
     return (
-        <Badge variant="warning" className="gap-1 text-[10px] px-1.5 py-0">
+        <Badge variant="warning" className="gap-1 text-xs px-1.5 py-0">
             <AlertTriangle className="size-3" aria-hidden />
             {t('admin.geo.maps.row.noMap')}
         </Badge>
@@ -1004,9 +1004,9 @@ function TierRow({
                     }`}
                     aria-hidden
                 />
-                <span className="truncate text-[11px] font-medium">{tierLabel}</span>
+                <span className="truncate text-xs font-medium">{tierLabel}</span>
                 <span
-                    className={`ml-auto shrink-0 text-[10px] uppercase tracking-wide ${visual.labelColor}`}
+                    className={`ml-auto shrink-0 text-xs uppercase tracking-wide ${visual.labelColor}`}
                 >
                     {visual.label}
                 </span>
@@ -1018,7 +1018,7 @@ function TierRow({
                                 variant="ghost"
                                 disabled={retrying}
                                 onClick={onRetry}
-                                className="h-6 gap-1 px-2 text-[10px] pointer-coarse:h-9 pointer-coarse:text-xs text-destructive hover:text-destructive"
+                                className="h-6 gap-1 px-2 text-xs pointer-coarse:h-9 pointer-coarse:text-xs text-destructive hover:text-destructive"
                                 title={t('admin.geo.maps.tierStatus.retryNowTooltip')}
                             >
                                 {retrying ? (
@@ -1035,7 +1035,7 @@ function TierRow({
                                 variant="ghost"
                                 disabled={runningNow}
                                 onClick={onRunNow}
-                                className="h-6 gap-1 px-2 text-[10px] pointer-coarse:h-9 pointer-coarse:text-xs text-warning hover:text-warning"
+                                className="h-6 gap-1 px-2 text-xs pointer-coarse:h-9 pointer-coarse:text-xs text-warning hover:text-warning"
                                 title={t('admin.geo.maps.tierStatus.runNowTooltip')}
                             >
                                 {runningNow ? (
@@ -1050,7 +1050,7 @@ function TierRow({
                 )}
             </div>
             {running && (
-                <p className="px-2.5 pb-1.5 text-[11px] text-muted-foreground leading-snug">
+                <p className="px-2.5 pb-1.5 text-xs text-muted-foreground leading-snug">
                     {t('admin.geo.run.tierRunningHint')}
                 </p>
             )}
@@ -1065,12 +1065,12 @@ function TierRow({
             {!running && state.status === 'tombstoned' && (
                 <div className="px-2.5 pb-1.5">
                     <p
-                        className="text-[11px] text-muted-foreground leading-snug break-words"
+                        className="text-xs text-muted-foreground leading-snug break-words"
                         title={state.reason}
                     >
                         {state.reason}
                     </p>
-                    <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
                         <Clock className="size-2.5" aria-hidden />
                         {t('admin.geo.maps.tierStatus.retryAfter', {
                             time: new Date(state.retryAfter).toLocaleString(),
@@ -1079,7 +1079,7 @@ function TierRow({
                 </div>
             )}
             {!running && state.status === 'untried' && state.reason && (
-                <p className="px-2.5 pb-1.5 text-[11px] text-muted-foreground leading-snug">
+                <p className="px-2.5 pb-1.5 text-xs text-muted-foreground leading-snug">
                     {state.reason}
                 </p>
             )}
@@ -1101,7 +1101,7 @@ function MatchedTierDetails({
     const candidates = state.candidates ?? []
     return (
         <div className="px-2.5 pb-2">
-            <p className="text-[11px] text-muted-foreground leading-snug">
+            <p className="text-xs text-muted-foreground leading-snug">
                 {state.via}
                 {state.license && ` · ${state.license}`}
             </p>
@@ -1122,7 +1122,7 @@ function MatchedTierDetails({
                                     href={c.imageUrl}
                                     target="_blank"
                                     rel="noreferrer noopener"
-                                    className="block shrink-0 overflow-hidden rounded bg-black/40"
+                                    className="block shrink-0 overflow-hidden rounded bg-scrim/40"
                                     aria-label={t(
                                         'admin.geo.maps.tierStatus.candidatePreviewAria',
                                     )}
@@ -1135,7 +1135,7 @@ function MatchedTierDetails({
                                     />
                                 </a>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[10px] text-muted-foreground">
+                                    <p className="text-xs text-muted-foreground">
                                         {c.widthPx} × {c.heightPx} px
                                         {c.region && ` · ${c.region}`}
                                     </p>
@@ -1144,7 +1144,7 @@ function MatchedTierDetails({
                                             href={c.sourceUrl}
                                             target="_blank"
                                             rel="noreferrer noopener"
-                                            className="text-[10px] text-primary hover:underline"
+                                            className="text-xs text-primary hover:underline"
                                         >
                                             {t('admin.geo.maps.viewSource')}
                                         </a>
@@ -1152,7 +1152,7 @@ function MatchedTierDetails({
                                 </div>
                                 <div className="flex shrink-0 items-center">
                                     {c.isActive ? (
-                                        <span className="text-[10px] uppercase tracking-wide text-success px-1.5">
+                                        <span className="text-xs uppercase tracking-wide text-success px-1.5">
                                             {t('admin.geo.maps.tierStatus.active')}
                                         </span>
                                     ) : onActivate ? (
@@ -1161,7 +1161,7 @@ function MatchedTierDetails({
                                             variant="outline"
                                             disabled={activating}
                                             onClick={() => onActivate(c.id)}
-                                            className="h-6 gap-1 px-2 text-[10px] pointer-coarse:h-9 pointer-coarse:text-xs"
+                                            className="h-6 gap-1 px-2 text-xs pointer-coarse:h-9 pointer-coarse:text-xs"
                                             title={t(
                                                 'admin.geo.maps.tierStatus.useThisMapTooltip',
                                             )}
@@ -1277,7 +1277,7 @@ function CatalogTableCard({
                         </div>
                     </div>
                     {runError && (
-                        <p className="text-[11px] text-destructive" role="alert">
+                        <p className="text-xs text-destructive" role="alert">
                             {runError}
                         </p>
                     )}
@@ -1384,7 +1384,7 @@ function CatalogTableCard({
                         <div className="overflow-hidden border-t border-border/40">
                             <table className="w-full text-xs">
                                 <thead>
-                                    <tr className="border-b border-border/40 bg-muted/20 text-[10px] uppercase tracking-wide text-muted-foreground">
+                                    <tr className="border-b border-border/40 bg-muted/20 text-xs uppercase tracking-wide text-muted-foreground">
                                         <th
                                             scope="col"
                                             className="w-8 px-3 py-2 text-left font-medium"

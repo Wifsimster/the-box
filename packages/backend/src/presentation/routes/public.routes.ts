@@ -17,7 +17,6 @@ import {
   sandboxToday,
 } from '../../domain/services/sandbox.service.js'
 import { env } from '../../config/env.js'
-import { logger } from '../../infrastructure/logger/logger.js'
 import {
   publicApiCors,
   publicApiRateLimit,
@@ -49,8 +48,6 @@ const router = Router()
 router.use(publicApiCors)
 router.use(optionalApiKey())
 router.use(publicApiRateLimit)
-
-const log = logger.child({ router: 'public-v1' })
 
 const SCORING_CONFIG = { initialScore: 1000, decayRate: 2 } as const
 const TOTAL_SCREENSHOTS = 10
@@ -359,7 +356,7 @@ router.get(
       res.status(400).json({ success: false, error: { code: 'INVALID_SLUG' } })
       return
     }
-    await setupSseChannel(req, res, { slug, log })
+    await setupSseChannel(req, res, { slug })
   },
 )
 

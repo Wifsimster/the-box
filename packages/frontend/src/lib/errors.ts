@@ -18,8 +18,8 @@ class NetworkError extends ApiError {
 }
 
 class ValidationError extends ApiError {
-  constructor(message: string, originalError?: unknown) {
-    super(message, 400, 'VALIDATION_ERROR', originalError)
+  constructor(message: string, originalError?: unknown, code = 'VALIDATION_ERROR') {
+    super(message, 400, code, originalError)
     this.name = 'ValidationError'
   }
 }
@@ -57,7 +57,7 @@ export async function parseApiError(response: Response): Promise<ApiError> {
     case 404:
       return new NotFoundError(message)
     case 400:
-      return new ValidationError(message)
+      return new ValidationError(message, undefined, code)
     default:
       return new ApiError(message, response.status, code)
   }

@@ -66,7 +66,7 @@ export function HomeModesShowcase() {
       <div className="flex items-center gap-3 mb-4 sm:mb-6">
         <GradientIcon
           size="sm"
-          icon={<Gamepad2 className="size-4 text-white" />}
+          icon={<Gamepad2 className="size-4 text-primary-foreground" />}
           className="shrink-0"
         />
         <div className="min-w-0">
@@ -102,7 +102,7 @@ export function HomeModesShowcase() {
               />
               <div className="relative flex items-center gap-3 mb-3">
                 <GradientIcon
-                  icon={<Icon className="size-6 text-white" aria-hidden="true" />}
+                  icon={<Icon className="size-6 text-primary-foreground" aria-hidden="true" />}
                   className="shrink-0"
                 />
                 <div className="flex flex-wrap items-center gap-2 min-w-0">

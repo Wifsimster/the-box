@@ -114,8 +114,8 @@ Run it after every failed iteration too, so a broken attempt does not leave proc
 
 ## Gotchas
 
-- **The 45 s timer per screenshot keeps running while you are idle on `/en/play`.** Leave the page between steps, or a position times out and the input stays disabled (`play` waits up to 15 s for the input, then fails with a hint).
-- **A correct guess opens a result card** ("Next Round (4s)"). `play finish` clicks it. If you drive by hand, press `Enter` or click `Next Round` before the countdown ends: letting it reach 0 currently crashes the page (product bug [#394](https://github.com/Wifsimster/the-box/issues/394)). `$C goto /en/play` recovers.
+- **The 45 s timer per screenshot keeps running while you are idle on `/en/play`, and the server counts it too, even with the tab closed.** Play a position in one go, or it times out and the input stays disabled (`play` waits up to 15 s for the input, then fails with a hint).
+- **A correct guess opens a result card** ("Next Round (4s)") that moves on by itself when the countdown ends. `play finish` clicks it. If you drive by hand, press `Enter` or click `Next Round` to skip the wait.
 - **The leaderboard only lists completed, non-catch-up sessions.** Run `play finish` before `leaderboard`.
 - **The "Daily Reward" modal no longer opens on its own** (it waits behind the header gift badge). `login`, `play` and `leaderboard` still claim or close any open dialog. A claim is a real side effect on the fake user's inventory.
 - **The UTC day matters.** The seed creates the challenge for the current UTC date. If the date rolls over mid-run, `doctor` fails `todayChallenge`: relaunch.

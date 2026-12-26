@@ -76,7 +76,6 @@ Traitements par lots :
 | Événement | Charge utile |
 |-----------|--------------|
 | `batch_import_progress` | `{ importStateId, progress, status, message?, current, gamesImported, gamesSkipped, screenshotsDownloaded, currentBatch, totalGamesAvailable, totalBatches }` |
-| `recalculate_scores_progress` | `{ recalculateStateId, progress, status, message?, sessionsProcessed, sessionsUpdated, sessionsSkipped, totalScoreChanges, currentBatch, totalBatches, dryRun }` |
 
 Pipeline de récupération des cartes Geo :
 
@@ -129,7 +128,7 @@ Le worker de clôture de saison (`geogamers-season-payout`) émet `geogamers:sea
 
 ## `/geogamers-party`
 
-Un utilisateur sans session joue comme invité (`guest_<socketId>`, nom « Invité »). Tous les événements client portent le `code` de la partie, sauf `party:create`.
+Un utilisateur sans session joue comme invité (nom « Invité »). Son identifiant est stable : il est dérivé du secret aléatoire que le navigateur garde et envoie dans `auth.guestSecret` à la connexion, ce qui lui permet de retrouver sa place après une coupure. À chaque reconnexion, le client renvoie `party:join`. Tous les événements client portent le `code` de la partie, sauf `party:create`.
 
 ### Du client vers le serveur
 
@@ -150,7 +149,7 @@ Un utilisateur sans session joue comme invité (`guest_<socketId>`, nom « Invit
 |-----------|--------------|
 | `party:identity` | `{ playerId }`, à la connexion |
 | `party:created` | `{ code }` |
-| `party:state` | `GeoGamersPartyView`, envoyé à chaque joueur après chaque changement |
+| `party:state` | `GeoGamersPartyView`, envoyé à chaque joueur après chaque changement. `round.remainingMs` donne le temps restant ; le serveur clôt la manche à l'échéance |
 | `party:guess_result` | `{ correct }` |
 | `party:error` | `{ code, message }` (`NOT_FOUND`, `LOBBY_FULL`, `NOT_HOST`, `NOT_ENOUGH_CONTENT`, …) |
 

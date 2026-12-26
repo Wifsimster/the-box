@@ -16,7 +16,7 @@ export function GeoFetchProgressHeader() {
     { key: 'fetching_candidates', label: t('admin.geoFetch.stages.fetching_candidates', 'Recherche images'), color: 'text-neon-purple' },
     { key: 'awaiting_curation', label: t('admin.geoFetch.stages.awaiting_curation', 'À valider'), color: 'text-warning' },
     { key: 'ready', label: t('admin.geoFetch.stages.ready', 'Prêt'), color: 'text-success' },
-    { key: 'blocked', label: t('admin.geoFetch.stages.blocked', 'Bloqué'), color: 'text-error' },
+    { key: 'blocked', label: t('admin.geoFetch.stages.blocked', 'Bloqué'), color: 'text-destructive' },
   ]
 
   return (
@@ -38,7 +38,7 @@ export function GeoFetchProgressHeader() {
         aria-valuenow={pct}
       >
         <div
-          className="h-full bg-linear-to-r from-neon-purple to-neon-pink transition-all duration-300 motion-reduce:transition-none"
+          className="h-full bg-linear-to-r from-neon-purple to-neon-pink transition-all duration-(--duration-normal) motion-reduce:transition-none"
           style={{ width: `${pct}%` }}
         />
       </div>

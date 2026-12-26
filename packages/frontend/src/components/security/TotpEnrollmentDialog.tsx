@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { QRCodeSVG } from 'qrcode.react'
 import { Loader2, Copy, Download, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,11 +18,6 @@ import { toast } from '@/lib/toast'
 
 export type TotpEnrollment = { totpURI: string; backupCodes: string[] }
 export type TotpStep = 'idle' | 'password' | 'verify' | 'backup'
-
-function buildQrUrl(totpUri: string): string {
-  const encoded = encodeURIComponent(totpUri)
-  return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encoded}`
-}
 
 function extractSecret(totpUri: string): string | null {
   try {
@@ -123,12 +119,12 @@ export function TotpEnrollmentDialog({
               <ResponsiveDialogDescription>{t('security.totp.scanQr')}</ResponsiveDialogDescription>
             </ResponsiveDialogHeader>
             <div className="flex flex-col items-center gap-3">
-              <img
-                src={buildQrUrl(data.totpURI)}
-                alt={t('security.totp.qrAlt')}
-                width={220}
-                height={220}
-                className="size-44 rounded-lg bg-white p-2 sm:size-[220px]"
+              <QRCodeSVG
+                value={data.totpURI}
+                title={t('security.totp.qrAlt')}
+                size={220}
+                marginSize={2}
+                className="size-44 rounded-lg sm:size-[220px]"
               />
               <Button variant="outline" className="w-full" asChild>
                 <a href={data.totpURI}>

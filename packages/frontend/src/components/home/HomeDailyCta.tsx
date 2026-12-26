@@ -155,13 +155,13 @@ export function HomeDailyCta({
               height={720}
               className="size-full scale-110 object-cover blur-xl"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent" />
-            <span className="absolute left-3 top-3 rounded bg-black/60 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-white">
+            <div className="absolute inset-0 bg-linear-to-t from-scrim/75 via-scrim/10 to-transparent" />
+            <span className="absolute left-3 top-3 rounded bg-scrim/60 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-on-scrim">
               {t('home.previewBadge')}
             </span>
             <div className="absolute inset-x-3 bottom-3">
-              <p className="text-base font-semibold text-white">{t('home.previewHeading')}</p>
-              <p className="mt-1 text-sm text-white/85">{t('home.previewSubtitle')}</p>
+              <p className="text-base font-semibold text-on-scrim">{t('home.previewHeading')}</p>
+              <p className="mt-1 text-sm text-on-scrim/85">{t('home.previewSubtitle')}</p>
             </div>
           </div>
         </button>

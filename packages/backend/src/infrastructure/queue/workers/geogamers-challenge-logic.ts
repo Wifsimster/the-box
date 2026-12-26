@@ -28,6 +28,9 @@ export async function createGeoGamersChallenge(options?: {
 
   const existing = await geoGamersChallengeRepository.findByDate(challengeDate)
   if (existing) {
+    if (challengeDate === getTodayDateUTC(options?.referenceMs)) {
+      await geoGamersChallengeRepository.setCurrent(existing.id)
+    }
     log.info({ challengeId: existing.id, challengeDate }, 'challenge already exists, skipping')
     return {
       created: false,
@@ -64,7 +67,9 @@ export async function createGeoGamersChallenge(options?: {
     challengeDate,
     geoScreenshotMetaId: pick.metaId,
   })
-  await geoGamersChallengeRepository.setCurrent(challenge.id)
+  if (challengeDate === getTodayDateUTC(options?.referenceMs)) {
+    await geoGamersChallengeRepository.setCurrent(challenge.id)
+  }
 
   log.info(
     { challengeId: challenge.id, challengeDate, metaId: pick.metaId, eligibleGames: distinctGames },

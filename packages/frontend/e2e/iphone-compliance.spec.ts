@@ -126,7 +126,11 @@ test.describe('iPhone compliance', () => {
   })
 
   test('consent banner sits above the bottom nav instead of covering it', async ({ browser }) => {
-    const context = await browser.newContext({ ...iPhone13, storageState: undefined })
+    const context = await browser.newContext({
+      ...iPhone13,
+      storageState: undefined,
+      reducedMotion: 'reduce',
+    })
     const page = await context.newPage()
     try {
       await page.goto('/en')

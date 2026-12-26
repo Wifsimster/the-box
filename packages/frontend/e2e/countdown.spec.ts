@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { loginAsUser, waitForGameLoad, startDailyGame, skipScreenshot } from './helpers/game-helpers'
+import { visitAsNewGuest, waitForGameLoad, startDailyGame, skipScreenshot } from './helpers/game-helpers'
 
 async function readTimerSeconds(page: Page): Promise<number> {
   const label = await page.getByRole('timer').getAttribute('aria-label')
@@ -10,7 +10,7 @@ async function readTimerSeconds(page: Page): Promise<number> {
 async function startPlayingWithFrozenClock(page: Page) {
   await page.clock.install()
   await page.clock.resume()
-  await loginAsUser(page)
+  await visitAsNewGuest(page)
   await page.goto('/en/play')
   await waitForGameLoad(page)
   await startDailyGame(page)
@@ -18,7 +18,7 @@ async function startPlayingWithFrozenClock(page: Page) {
   await expect(page.getByRole('timer')).toBeVisible({ timeout: 10000 })
 
   const pageNow = await page.evaluate(() => Date.now())
-  await page.clock.pauseAt(new Date(pageNow + 500))
+  await page.clock.pauseAt(new Date(pageNow + 2_000))
 }
 
 test.describe('Daily Game - Countdown Timer', () => {
@@ -57,7 +57,7 @@ test.describe('Daily Game - Countdown Timer', () => {
     await page.clock.fastForward((remaining + 1) * 1000)
 
     await expect(
-      page.getByRole('tab').filter({ hasText: /^1$/ }).first()
+      page.getByRole('button', { name: /^Screenshot 1\b/ }).first()
     ).toHaveAttribute('aria-label', /timed out/i)
 
     await expect(page.getByRole('timer')).toBeVisible({ timeout: 10000 })
@@ -81,7 +81,7 @@ test.describe('Daily Game - Countdown Timer', () => {
     await skipScreenshot(page)
     await expect.poll(async () => readTimerSeconds(page), { timeout: 10000 }).toBeGreaterThan(40)
 
-    await page.getByRole('tab').filter({ hasText: /^1$/ }).first().click()
+    await page.getByRole('button', { name: /^Screenshot 1\b/ }).first().click()
     await page.waitForTimeout(300)
 
     const p1After = await readTimerSeconds(page)
@@ -95,7 +95,7 @@ test.describe('Daily Game - Countdown Timer', () => {
 
     await page.clock.fastForward((ticking + 1) * 1000)
     await expect(
-      page.getByRole('tab').filter({ hasText: /^1$/ }).first()
+      page.getByRole('button', { name: /^Screenshot 1\b/ }).first()
     ).toHaveAttribute('aria-label', /timed out/i)
   })
 })

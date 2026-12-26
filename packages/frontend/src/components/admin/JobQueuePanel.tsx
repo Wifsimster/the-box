@@ -16,8 +16,8 @@ const statusIcons: Record<JobStatus, React.ReactNode> = {
     waiting: <Clock className="size-3 text-warning" />,
     active: <Play className="size-3 text-neon-blue" />,
     completed: <CheckCircle2 className="size-3 text-success" />,
-    failed: <XCircle className="size-3 text-error" />,
-    delayed: <Pause className="size-3 text-score-low" />,
+    failed: <XCircle className="size-3 text-destructive" />,
+    delayed: <Pause className="size-3 text-warning" />,
 }
 
 const statusBadgeVariants: Record<JobStatus, 'success' | 'destructive' | 'info' | 'warning'> = {
@@ -77,7 +77,6 @@ function getJobTranslationKey(jobName: string): string {
         'create-monthly-tournament': 'admin.jobs.createMonthlyTournament',
         'end-monthly-tournament': 'admin.jobs.endMonthlyTournament',
         'send-tournament-reminders': 'admin.jobs.sendTournamentReminders',
-        'recalculate-scores': 'admin.jobs.recalculateScores',
     }
     return keyMap[jobName] || jobName
 }
@@ -186,7 +185,7 @@ export function JobQueuePanel({ onMinimizedChange }: JobQueuePanelProps = {}) {
             <m.div
                 role="complementary"
                 aria-label={t('admin.jobs.queueTitle', 'Job Queue')}
-                className="fixed right-0 top-[var(--header-h)] h-[calc(100dvh-var(--header-h))] max-w-[100vw] border-l bg-card shadow-lg flex flex-col z-50 pointer-events-auto"
+                className="fixed right-0 top-[var(--header-h)] h-[calc(100dvh-var(--header-h))] max-w-[100vw] border-l bg-card shadow-overlay flex flex-col z-50 pointer-events-auto"
                 initial={false}
                 animate={{
                     width: isMinimized ? '0px' : expandedWidth
@@ -200,7 +199,7 @@ export function JobQueuePanel({ onMinimizedChange }: JobQueuePanelProps = {}) {
                 aria-expanded={!isMinimized}
                 aria-label={isMinimized ? t('admin.jobs.expand', 'Expand') : t('admin.jobs.minimize', 'Minimize')}
                 title={isMinimized ? t('admin.jobs.expand', 'Expand') : t('admin.jobs.minimize', 'Minimize')}
-                className={`absolute -left-11 bottom-[calc(var(--bottom-nav-space)+1rem)] size-11 md:bottom-auto md:top-4 md:-left-8 md:size-8 rounded-l-md rounded-r-none border border-r-0 bg-card hover:bg-muted z-10 shadow-md ${!isMinimized && isMobile ? 'hidden' : ''}`}
+                className={`absolute -left-11 bottom-[calc(var(--bottom-nav-space)+1rem)] size-11 md:bottom-auto md:top-4 md:-left-8 md:size-8 rounded-l-md rounded-r-none border border-r-0 bg-card hover:bg-muted z-10 shadow-overlay ${!isMinimized && isMobile ? 'hidden' : ''}`}
             >
                 {isMinimized ? (
                     <ChevronLeft className="size-4" />
@@ -208,7 +207,7 @@ export function JobQueuePanel({ onMinimizedChange }: JobQueuePanelProps = {}) {
                     <ChevronRight className="size-4" />
                 )}
                 {activeCount > 0 && isMinimized && (
-                    <span className="absolute -top-1.5 -left-1.5 flex min-w-5 h-5 items-center justify-center rounded-full bg-neon-blue px-1 text-[11px] font-semibold text-background tabular-nums" aria-hidden="true">
+                    <span className="absolute -top-1.5 -left-1.5 flex min-w-5 h-5 items-center justify-center rounded-full bg-neon-blue px-1 text-xs font-semibold text-background tabular-nums" aria-hidden="true">
                         {activeCount}
                     </span>
                 )}
@@ -332,7 +331,7 @@ export function JobQueuePanel({ onMinimizedChange }: JobQueuePanelProps = {}) {
                                             )}
 
                                             {job.status === 'failed' && job.error && (
-                                                <div className="text-xs text-error break-words line-clamp-3">
+                                                <div className="text-xs text-destructive break-words line-clamp-3">
                                                     {job.error}
                                                 </div>
                                             )}

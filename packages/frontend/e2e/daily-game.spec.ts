@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test'
 import {
-  loginAsUser,
+  visitAsNewGuest,
   waitForGameLoad,
   startDailyGame,
 } from './helpers/game-helpers'
 
 test.describe('Daily Game - Start Flow', () => {
   test.beforeEach(async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
   })
 
   test('should display the closed box or the game when navigating to /play', async ({ page }) => {
@@ -47,7 +47,7 @@ test.describe('Daily Game - Start Flow', () => {
     const gameInput = page.locator('input[type="text"], input[placeholder*="name" i]').first()
     const hasInput = await gameInput.isVisible().catch(() => false)
 
-    const startButton = page.getByRole('button', { name: /start|commencer|play/i })
+    const startButton = page.getByTestId('today-open-box')
     const hasStart = await startButton.isVisible().catch(() => false)
 
     expect(hasInput || hasStart).toBeTruthy()
@@ -56,15 +56,15 @@ test.describe('Daily Game - Start Flow', () => {
 
 test.describe('Daily Game - Gameplay', () => {
   test.beforeEach(async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/play')
     await waitForGameLoad(page)
     await startDailyGame(page)
   })
 
   test('should display progress dots for 10 positions', async ({ page }) => {
-    const dot1 = page.getByRole('tab').filter({ hasText: /^1$/ }).first()
-    const dot10 = page.getByRole('tab').filter({ hasText: /^10$/ }).first()
+    const dot1 = page.getByRole('button', { name: /^Screenshot 1\b/ })
+    const dot10 = page.getByRole('button', { name: /^Screenshot 10\b/ })
 
     await expect(dot1).toBeVisible({ timeout: 10000 })
     await expect(dot10).toBeVisible({ timeout: 10000 })
@@ -197,7 +197,7 @@ test.describe('Daily Game - Gameplay', () => {
 
 test.describe('Daily Game - End Game Flow', () => {
   test.skip('should show end game button after visiting all positions', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/play')
     await waitForGameLoad(page)
     await startDailyGame(page)
@@ -220,7 +220,7 @@ test.describe('Daily Game - End Game Flow', () => {
 
 test.describe('Daily Game - Results Page', () => {
   test('should display results page after completing game', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
 
     await page.goto('/en/results')
     await page.waitForTimeout(2000)
@@ -230,7 +230,7 @@ test.describe('Daily Game - Results Page', () => {
   })
 
   test('should display final score on results page', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/results')
     await page.waitForTimeout(2000)
 
@@ -239,7 +239,7 @@ test.describe('Daily Game - Results Page', () => {
   })
 
   test('should display all 10 guess results', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/results')
     await page.waitForTimeout(2000)
 
@@ -248,7 +248,7 @@ test.describe('Daily Game - Results Page', () => {
   })
 
   test('should show buttons to navigate to leaderboard or home', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/results')
     await page.waitForTimeout(2000)
 
@@ -257,7 +257,7 @@ test.describe('Daily Game - Results Page', () => {
   })
 
   test('should navigate to leaderboard when clicking leaderboard button', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/results')
     await page.waitForTimeout(2000)
 
@@ -277,7 +277,7 @@ test.describe('Daily Game - Results Page', () => {
   })
 
   test('should navigate to home when clicking home button', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/results')
     await page.waitForTimeout(2000)
 
@@ -307,7 +307,7 @@ test.describe('Daily Game - Error Handling', () => {
   })
 
   test('should handle invalid date parameter gracefully', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
 
     await page.goto('/en/play?date=2099-12-31')
     await page.waitForTimeout(3000)
@@ -325,7 +325,7 @@ test.describe('Daily Game - Mobile Responsiveness', () => {
   })
 
   test('should display game correctly on mobile viewport', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/play')
     await waitForGameLoad(page)
     await startDailyGame(page)
@@ -343,7 +343,7 @@ test.describe('Daily Game - Mobile Responsiveness', () => {
   })
 
   test('should be able to interact with game on mobile', async ({ page }) => {
-    await loginAsUser(page)
+    await visitAsNewGuest(page)
     await page.goto('/en/play')
     await waitForGameLoad(page)
     await startDailyGame(page)

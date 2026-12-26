@@ -50,7 +50,7 @@ export default function GeoFetchPanel() {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <MapIcon className="size-5 text-neon-purple" aria-hidden="true" />
-        <h3 className="text-lg font-semibold">{t('admin.geoFetch.title', 'Cartes des jeux')}</h3>
+        <h2 className="text-lg font-semibold">{t('admin.geoFetch.title', 'Cartes des jeux')}</h2>
       </div>
 
       <GeoFetchProgressHeader />

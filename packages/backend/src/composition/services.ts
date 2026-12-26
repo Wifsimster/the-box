@@ -48,6 +48,7 @@ import {
   geoMapRepository,
   geoPinRepository,
   geoScreenshotRepository,
+  geoConsensusRepository,
   geoGamersChallengeRepository,
   geoGamersRunRepository,
   geoGamersJokerRepository,
@@ -143,7 +144,6 @@ export const achievementService = createAchievementService({
 export const referralService = createReferralService({
   logger: serviceLogger,
   userRepository,
-  inventoryRepository,
 })
 
 async function onAfterGuessSubmitted(userId: string): Promise<void> {
@@ -253,10 +253,9 @@ export const geoContributorService = createGeoContributorService({
 
 export const geoRewardService = createGeoRewardService({
   logger: serviceLogger,
-  inventoryRepository,
+  geoConsensusRepository,
   geoPinRepository,
   geoContributorRepository,
-  geoScreenshotRepository,
 })
 
 export const geoGameService = createGeoGameService({
@@ -284,7 +283,8 @@ export const geoGamersService = createGeoGamersService({
   gameRepo: gameRepository,
   fuzzyMatch: fuzzyMatchService,
   scoring: geoGamersScoringService,
-  screenshotUrlFor: (runToken) => `/api/geogamers/image/${runToken}`,
+  screenshotUrlFor: (runToken, version) => `/api/geogamers/image/${runToken}?v=${version}`,
+  findGuessCandidates: (guess) => gameRepository.findGuessMatchCandidates(guess),
 })
 
 export const geoGamersSeasonService = createGeoGamersSeasonService({

@@ -64,6 +64,9 @@ export interface AchievementStats {
 export interface AchievementService {
   checkAchievementsAfterGame(data: GameCompletionData): Promise<NewlyEarnedAchievement[]>
   evaluateAccountAgeMilestones(userId: string): Promise<NewlyEarnedAchievement[]>
+  awardDailyRankAchievements(
+    challengeId: number
+  ): Promise<Array<{ userId: string; achievements: NewlyEarnedAchievement[] }>>
   getAllAchievementsWithProgress(userId: string): Promise<AchievementWithProgressRow[]>
   getUserAchievements(userId: string): Promise<UserAchievementWithDetails[]>
   getUserStats(userId: string): Promise<AchievementStats>
@@ -354,28 +357,6 @@ export function createAchievementService(deps: AchievementServiceDeps): Achievem
         achievement.key,
         totalCompleted,
         criteria.count
-      )
-      return true
-    }
-
-    return false
-  }
-
-  async function checkLeaderboardRank(
-    achievement: AchievementRow,
-    data: GameCompletionData,
-    criteria: Criteria
-  ): Promise<boolean> {
-    const rankings = await achievementRepository.findChallengeUserRanking(data.challengeId)
-    const userRank = rankings.findIndex(r => r.userId === data.userId) + 1
-
-    if (userRank > 0 && userRank <= criteria.max_rank) {
-      await achievementRepository.awardAchievement(
-        data.userId,
-        achievement.key,
-        userRank,
-        criteria.max_rank,
-        { challengeId: data.challengeId, rank: userRank }
       )
       return true
     }
@@ -724,8 +705,6 @@ export function createAchievementService(deps: AchievementServiceDeps): Achievem
           : null,
     },
     leaderboard_rank: {
-      evaluate: (achievement, data, criteria) =>
-        checkLeaderboardRank(achievement, data, criteria),
       progress: async (_achievement, criteria, _totals, userId) => {
         if (!criteria.max_rank) return null
         const bestRank = await achievementRepository.getUserBestChallengeRank(userId)
@@ -916,6 +895,47 @@ export function createAchievementService(deps: AchievementServiceDeps): Achievem
         )
       }
       return newlyEarned
+    },
+
+    async awardDailyRankAchievements(challengeId: number) {
+      const rankAchievements = (await achievementRepository.findAll()).filter(
+        achievement =>
+          achievement.criteria?.type === 'leaderboard_rank' && Number(achievement.criteria.max_rank) > 0
+      )
+      if (rankAchievements.length === 0) return []
+
+      const maxRank = Math.max(...rankAchievements.map(a => Number(a.criteria!.max_rank)))
+      const ranking = await achievementRepository.findChallengeUserRanking(challengeId, maxRank)
+
+      const awarded: Array<{ userId: string; achievements: NewlyEarnedAchievement[] }> = []
+      for (const { userId, rank } of ranking) {
+        const userProgress = await achievementRepository.getUserProgress(userId)
+        const achievements: NewlyEarnedAchievement[] = []
+        for (const achievement of rankAchievements) {
+          const achievementMaxRank = Number(achievement.criteria!.max_rank)
+          if (rank > achievementMaxRank || userProgress[achievement.key]) continue
+          await achievementRepository.awardAchievement(
+            userId,
+            achievement.key,
+            rank,
+            achievementMaxRank,
+            { challengeId, rank }
+          )
+          achievements.push({
+            key: achievement.key,
+            name: achievement.name,
+            description: achievement.description || '',
+            category: achievement.category,
+            iconUrl: achievement.icon_url,
+            points: achievement.points,
+            tier: achievement.tier,
+          })
+        }
+        if (achievements.length > 0) awarded.push({ userId, achievements })
+      }
+
+      log.info({ challengeId, players: awarded.length }, 'Daily rank achievements awarded')
+      return awarded
     },
 
     async getAllAchievementsWithProgress(

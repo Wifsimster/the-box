@@ -32,8 +32,7 @@ export async function grantGeoGamersSeasonPayout(
   const itemKey = seasonFrameItemKey(period.label)
   log.info({ month: period.label, sourceRef, itemKey }, 'geogamers season payout starting')
 
-  const standings = await geoGamersSeasonService.standings(period.label, SEASON_PAYOUT_TOP_N)
-  const eligible = standings.filter((s) => !s.provisional)
+  const eligible = await geoGamersSeasonService.payoutStandings(period.label, SEASON_PAYOUT_TOP_N)
 
   let granted = 0
   let failures = 0

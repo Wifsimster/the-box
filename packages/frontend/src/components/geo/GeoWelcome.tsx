@@ -43,7 +43,7 @@ export function GeoWelcome({
 
                 {pinsToday != null && pinsToday > 0 && (
                     <p
-                        className="inline-flex items-center gap-1.5 rounded-full bg-neon-pink/10 px-3 py-1 text-xs text-white/90"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-neon-pink/10 px-3 py-1 text-xs text-foreground"
                         aria-live="polite"
                     >
                         <Sparkles className="size-3 text-neon-pink" aria-hidden />
@@ -112,7 +112,7 @@ function WelcomeAction({
                 'group flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                 variant === 'primary' &&
-                    'gradient-gaming border-transparent text-white hover:opacity-90',
+                    'gradient-gaming border-transparent text-primary-foreground hover:opacity-90',
                 variant === 'run' &&
                     'border-neon-cyan/40 bg-card hover:border-neon-cyan/70',
                 variant === 'default' &&
@@ -122,7 +122,7 @@ function WelcomeAction({
             <span
                 className={cn(
                     'flex size-10 shrink-0 items-center justify-center rounded-full',
-                    variant === 'primary' && 'bg-white/15 text-white',
+                    variant === 'primary' && 'bg-primary-foreground/15 text-primary-foreground',
                     variant === 'run' && 'bg-neon-cyan/10 text-neon-cyan',
                     variant === 'default' && 'bg-neon-pink/10 text-neon-pink',
                 )}
@@ -136,7 +136,7 @@ function WelcomeAction({
                 <span
                     className={cn(
                         'mt-0.5 block text-xs leading-snug',
-                        variant === 'primary' ? 'text-white/80' : 'text-muted-foreground',
+                        variant === 'primary' ? 'text-primary-foreground' : 'text-muted-foreground',
                     )}
                 >
                     {sub}
@@ -145,7 +145,7 @@ function WelcomeAction({
             <ChevronRight
                 className={cn(
                     'size-4 shrink-0 transition-transform group-hover:translate-x-0.5',
-                    variant === 'primary' ? 'text-white/80' : 'text-muted-foreground',
+                    variant === 'primary' ? 'text-primary-foreground' : 'text-muted-foreground',
                 )}
                 aria-hidden
             />

@@ -12,7 +12,7 @@ const log = repoLogger.child({ repository: 'geo-challenge' })
 
 export interface GeoChallengeRow {
   id: number
-  challenge_date: Date
+  challenge_date: string
   geo_screenshot_meta_id: number
   tier: number
   is_current: boolean
@@ -33,13 +33,19 @@ export interface GeoGuessRow {
   created_at: Date
 }
 
+const CHALLENGE_COLUMNS = [
+  'geo_challenge.id',
+  db.raw('geo_challenge.challenge_date::text as challenge_date'),
+  'geo_challenge.geo_screenshot_meta_id',
+  'geo_challenge.tier',
+  'geo_challenge.is_current',
+  'geo_challenge.created_at',
+]
+
 function mapChallenge(row: GeoChallengeRow): GeoChallenge {
   return {
     id: row.id,
-    challengeDate:
-      row.challenge_date instanceof Date
-        ? row.challenge_date.toISOString().slice(0, 10)
-        : String(row.challenge_date),
+    challengeDate: row.challenge_date,
     geoScreenshotMetaId: row.geo_screenshot_meta_id,
     tier: row.tier,
   }
@@ -49,6 +55,7 @@ export const geoChallengeRepository = {
   async findByDate(date: string, tier = 1): Promise<GeoChallenge | null> {
     const row = await db('geo_challenge')
       .where({ challenge_date: date, tier })
+      .select(CHALLENGE_COLUMNS)
       .first<GeoChallengeRow>()
     return row ? mapChallenge(row) : null
   },
@@ -56,6 +63,7 @@ export const geoChallengeRepository = {
   async findCurrent(tier = 1): Promise<GeoChallenge | null> {
     const row = await db('geo_challenge')
       .where({ is_current: true, tier })
+      .select(CHALLENGE_COLUMNS)
       .first<GeoChallengeRow>()
     return row ? mapChallenge(row) : null
   },
@@ -64,7 +72,7 @@ export const geoChallengeRepository = {
     const rows = await db('geo_challenge')
       .where('challenge_date', '>=', db.raw(`CURRENT_DATE - INTERVAL '${days} days'`))
       .orderBy('challenge_date', 'desc')
-      .select<GeoChallengeRow[]>('*')
+      .select<GeoChallengeRow[]>(CHALLENGE_COLUMNS)
     return rows.map(mapChallenge)
   },
 
@@ -77,7 +85,7 @@ export const geoChallengeRepository = {
       .orderBy('challenge_date', 'desc')
 
     if (!userId) {
-      const rows = await query.select<GeoChallengeRow[]>('*')
+      const rows = await query.select<GeoChallengeRow[]>(CHALLENGE_COLUMNS)
       return rows.map((r) => ({ ...mapChallenge(r), hasGuessed: false }))
     }
 
@@ -90,7 +98,7 @@ export const geoChallengeRepository = {
         )
       })
       .select<Array<GeoChallengeRow & { guess_id: number | null }>>(
-        'geo_challenge.*',
+        ...CHALLENGE_COLUMNS,
         db.raw('geo_guess.id AS guess_id'),
       )
 
@@ -109,7 +117,7 @@ export const geoChallengeRepository = {
         geo_screenshot_meta_id: data.geoScreenshotMetaId,
         tier: data.tier ?? 1,
       })
-      .returning<GeoChallengeRow[]>('*')
+      .returning<GeoChallengeRow[]>(CHALLENGE_COLUMNS)
     return mapChallenge(row!)
   },
 

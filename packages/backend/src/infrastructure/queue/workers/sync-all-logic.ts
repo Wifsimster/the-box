@@ -10,6 +10,7 @@ import { importStateRepository } from '../../repositories/import-state.repositor
 import { importQueue } from '../queues.js'
 import type { ImportState, JobData } from '@the-box/types'
 import { mergeGameAliases } from '../../../domain/services/game-aliases.service.js'
+import { RAWG_PAGE_SIZE, resumePosition } from './rawg-paging.js'
 
 const log = queueLogger.child({ module: 'sync-all' })
 
@@ -254,6 +255,9 @@ export async function startSyncAll(config: SyncAllConfig): Promise<{ syncState: 
     throw new Error('A sync-all job is already in progress or paused')
   }
 
+  const client = new RAWGSyncClient(apiKey)
+  const totalGamesAvailable = await client.fetchTotalCount(config.minMetacritic ?? 70)
+
   const syncState = await importStateRepository.create({
     importType: 'sync-all',
     batchSize: config.batchSize ?? 100,
@@ -261,8 +265,6 @@ export async function startSyncAll(config: SyncAllConfig): Promise<{ syncState: 
     screenshotsPerGame: config.screenshotsPerGame ?? 5,
   })
 
-  const client = new RAWGSyncClient(apiKey)
-  const totalGamesAvailable = await client.fetchTotalCount(syncState.minMetacritic)
   const totalBatches = Math.ceil(totalGamesAvailable / syncState.batchSize)
 
   await importStateRepository.update(syncState.id, {
@@ -301,6 +303,26 @@ export async function startSyncAll(config: SyncAllConfig): Promise<{ syncState: 
   return { syncState: updatedState!, job }
 }
 
+const STALE_SYNC_MS = 24 * 60 * 60 * 1000
+
+export async function startScheduledSyncAll(config: SyncAllConfig): Promise<{ started: boolean; message: string }> {
+  if (!env.RAWG_API_KEY) {
+    return { started: false, message: 'Scheduled sync skipped: RAWG_API_KEY is not configured' }
+  }
+  const active = await importStateRepository.findActiveByType('sync-all')
+  if (active) {
+    const stale =
+      active.status !== 'paused' && Date.now() - Date.parse(active.updatedAt) > STALE_SYNC_MS
+    if (!stale) {
+      return { started: false, message: `Scheduled sync skipped: sync ${active.id} is ${active.status}` }
+    }
+    await importStateRepository.setStatus(active.id, 'failed')
+    log.warn({ syncStateId: active.id }, 'closed a stale sync before starting the scheduled one')
+  }
+  const { syncState } = await startSyncAll(config)
+  return { started: true, message: `Scheduled sync ${syncState.id} started` }
+}
+
 export async function processSyncAllBatch(
   syncStateId: number,
   updateExistingMetadata: boolean = true,
@@ -316,7 +338,7 @@ export async function processSyncAllBatch(
     throw new Error(`Sync state ${syncStateId} not found`)
   }
 
-  if (state.status === 'paused') {
+  if (state.status !== 'in_progress') {
     log.info('──────────────────────────────────────────────────────────────────────────')
     log.info(`SYNC PAUSED - Skipping batch processing`)
     log.info('──────────────────────────────────────────────────────────────────────────')
@@ -330,7 +352,9 @@ export async function processSyncAllBatch(
   let gamesSkipped = 0
   let screenshotsDownloaded = 0
   let failedCount = 0
-  let page = state.currentPage
+  const resume = resumePosition(state.gamesProcessed)
+  let page = resume.page
+  let pageOffset = resume.offset
   let hasMorePages = true
 
   const batchNumber = state.currentBatch + 1
@@ -354,7 +378,7 @@ export async function processSyncAllBatch(
 
   while (gamesInBatch < state.batchSize && hasMorePages) {
     const currentState = await importStateRepository.findById(syncStateId)
-    if (currentState?.status === 'paused') {
+    if (currentState?.status !== 'in_progress') {
       log.info('PAUSE SIGNAL RECEIVED - Saving progress and stopping batch')
       await saveProgress(syncStateId, state, page, gamesInBatch, gamesImported, gamesUpdated, gamesSkipped, screenshotsDownloaded, failedCount)
       const finalState = await importStateRepository.findById(syncStateId)
@@ -369,14 +393,18 @@ export async function processSyncAllBatch(
       state
     )
 
-    const response = await client.fetchGames(page, 40, state.minMetacritic)
+    const response = await client.fetchGames(page, RAWG_PAGE_SIZE, state.minMetacritic)
     log.info(`  Page ${page}: ${response.results.length} games fetched`)
 
-    for (const rawGame of response.results) {
-      if (gamesInBatch >= state.batchSize) break
+    let pageFinished = true
+    for (const rawGame of response.results.slice(pageOffset)) {
+      if (gamesInBatch >= state.batchSize) {
+        pageFinished = false
+        break
+      }
 
       const midState = await importStateRepository.findById(syncStateId)
-      if (midState?.status === 'paused') {
+      if (midState?.status !== 'in_progress') {
         log.info('PAUSE SIGNAL RECEIVED during game processing')
         await saveProgress(syncStateId, state, page, gamesInBatch, gamesImported, gamesUpdated, gamesSkipped, screenshotsDownloaded, failedCount)
         const finalState = await importStateRepository.findById(syncStateId)
@@ -493,6 +521,9 @@ export async function processSyncAllBatch(
       }
     }
 
+    if (!pageFinished) break
+    pageOffset = 0
+
     if (!response.next) {
       hasMorePages = false
       log.info('  Reached end of RAWG results (no more pages)')
@@ -508,7 +539,7 @@ export async function processSyncAllBatch(
     currentPage: page,
     gamesProcessed: state.gamesProcessed + gamesInBatch,
     gamesImported: state.gamesImported + gamesImported,
-    gamesSkipped: state.gamesSkipped + gamesSkipped,
+    gamesSkipped: state.gamesSkipped + gamesSkipped + gamesUpdated,
     screenshotsDownloaded: state.screenshotsDownloaded + screenshotsDownloaded,
     failedCount: state.failedCount + failedCount,
     currentBatch: newCurrentBatch,
@@ -532,7 +563,7 @@ export async function processSyncAllBatch(
     screenshots: screenshotsDownloaded,
   }, `Summary: +${gamesImported} new, ${gamesUpdated} updated, ${gamesSkipped} skipped, ${failedCount} failed`)
 
-  if (isComplete) {
+  if (isComplete && updatedState!.status === 'in_progress') {
     await importStateRepository.setStatus(syncStateId, 'completed')
     log.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
     log.info('SYNC ALL GAMES COMPLETED')

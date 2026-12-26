@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CalendarDays, Clock, Crosshair, Flame, Gift, ListChecks, Sparkles, Trophy } from 'lucide-react'
+import { BoxMark } from '@/components/layout/BoxMark'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -70,9 +71,9 @@ export function TodayDone({ isGuest, streak }: TodayDoneProps) {
 
   return (
     <div className="container mx-auto flex max-w-xl flex-col gap-4 px-4 py-6 sm:py-10">
-      <Card variant="neon" className="bg-card/80 text-center">
+      <Card variant="neon" className="group bg-card/80 text-center">
         <CardContent className="space-y-4 pt-(--card-padding)">
-          <img src="/logo.svg" alt="" aria-hidden="true" className="mx-auto size-12" />
+          <BoxMark className="mx-auto size-14" />
           <div className="space-y-1">
             <h1 className="text-2xl font-bold text-foreground">{t('today.doneTitle')}</h1>
             {today ? (

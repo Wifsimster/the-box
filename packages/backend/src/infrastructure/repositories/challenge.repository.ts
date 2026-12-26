@@ -112,6 +112,53 @@ export const challengeRepository = {
     await db('tier_screenshots').insert(data)
   },
 
+  async ensureDailyChallenge(data: {
+    challengeDate: string
+    tierName: string
+    timeLimitSeconds: number
+    screenshotIds: number[]
+  }): Promise<{ challengeId: number }> {
+    return db.transaction(async (trx) => {
+      await trx('daily_challenges')
+        .insert({ challenge_date: data.challengeDate })
+        .onConflict('challenge_date')
+        .ignore()
+      const challenge = await trx('daily_challenges')
+        .where('challenge_date', data.challengeDate)
+        .forUpdate()
+        .first<{ id: number }>('id')
+      if (!challenge) throw new Error(`Daily challenge missing for ${data.challengeDate}`)
+
+      let tier = await trx('tiers')
+        .where({ daily_challenge_id: challenge.id, tier_number: 1 })
+        .first<{ id: number }>('id')
+      if (!tier) {
+        const [created] = await trx('tiers')
+          .insert({
+            daily_challenge_id: challenge.id,
+            tier_number: 1,
+            name: data.tierName,
+            time_limit_seconds: data.timeLimitSeconds,
+          })
+          .returning<Array<{ id: number }>>('id')
+        tier = created!
+      }
+
+      const tierId = tier.id
+      const existing = await trx('tier_screenshots').where('tier_id', tierId).first('position')
+      if (!existing) {
+        await trx('tier_screenshots').insert(
+          data.screenshotIds.map((screenshotId, index) => ({
+            tier_id: tierId,
+            screenshot_id: screenshotId,
+            position: index + 1,
+          }))
+        )
+      }
+      return { challengeId: challenge.id }
+    })
+  },
+
   async deleteTierScreenshots(tierId: number): Promise<number> {
     return await db('tier_screenshots')
       .where('tier_id', tierId)

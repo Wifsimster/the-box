@@ -171,7 +171,7 @@ export default function PublicProfilePage() {
               <AvatarFrame itemKey={profile.avatarFrame}>
                 <Avatar className="size-20 sm:size-24 shrink-0 border-2 border-primary/40">
                   <AvatarImage src={profile.avatarUrl} alt="" />
-                  <AvatarFallback className="text-2xl font-bold bg-linear-to-br from-primary/20 to-primary/5 text-primary">
+                  <AvatarFallback className="text-2xl font-bold bg-primary/15 text-primary">
                     {profile.displayName.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>

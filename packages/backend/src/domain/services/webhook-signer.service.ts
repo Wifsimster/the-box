@@ -1,9 +1,5 @@
 import crypto from 'node:crypto'
-import dns from 'node:dns/promises'
 import net from 'node:net'
-
-type LookupAddress = { address: string; family: number }
-
 
 export interface SignedHeaders {
   signature: string
@@ -51,7 +47,7 @@ export function validateWebhookUrl(urlString: string, ownApiUrl: string): Webhoo
     return { ok: false, code: 'NOT_HTTPS' }
   }
 
-  const hostname = url.hostname.toLowerCase()
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, '')
 
   if (BLOCKED_HOSTNAMES.has(hostname)) {
     return { ok: false, code: 'BLOCKED_HOST' }
@@ -74,40 +70,6 @@ export function validateWebhookUrl(urlString: string, ownApiUrl: string): Webhoo
   return { ok: true }
 }
 
-export async function resolveWebhookUrlSafely(urlString: string): Promise<{
-  ok: boolean
-  code?: 'INVALID_URL' | 'DNS_FAILURE' | 'PRIVATE_IP' | 'METADATA_IP'
-  addresses?: string[]
-}> {
-  let url: URL
-  try {
-    url = new URL(urlString)
-  } catch {
-    return { ok: false, code: 'INVALID_URL' }
-  }
-
-  if (net.isIP(url.hostname)) {
-    return { ok: true, addresses: [url.hostname] }
-  }
-
-  let resolved: LookupAddress[]
-  try {
-    resolved = await dns.lookup(url.hostname, { all: true })
-  } catch {
-    return { ok: false, code: 'DNS_FAILURE' }
-  }
-  if (resolved.length === 0) {
-    return { ok: false, code: 'DNS_FAILURE' }
-  }
-
-  const addresses = resolved.map((r) => r.address)
-  for (const addr of addresses) {
-    if (METADATA_IPS.has(addr)) return { ok: false, code: 'METADATA_IP', addresses }
-    if (isPrivateOrReservedIp(addr)) return { ok: false, code: 'PRIVATE_IP', addresses }
-  }
-  return { ok: true, addresses }
-}
-
 export function isPrivateOrReservedIp(addr: string): boolean {
   if (net.isIPv4(addr)) {
     const [a, b] = addr.split('.').map((n) => Number(n))
@@ -128,6 +90,12 @@ export function isPrivateOrReservedIp(addr: string): boolean {
     if (/^fe[89ab][0-9a-f]:/.test(lower)) return true
     const mapped = /^::ffff:([0-9.]+)$/.exec(lower)
     if (mapped && mapped[1]) return isPrivateOrReservedIp(mapped[1])
+    const hexMapped = /^(?:::ffff:|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(lower)
+    if (hexMapped) {
+      const high = Number.parseInt(hexMapped[1]!, 16)
+      const low = Number.parseInt(hexMapped[2]!, 16)
+      return isPrivateOrReservedIp([high >> 8, high & 255, low >> 8, low & 255].join('.'))
+    }
     return false
   }
   return true

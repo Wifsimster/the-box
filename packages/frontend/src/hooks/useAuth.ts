@@ -7,6 +7,13 @@ import { useDailyLoginStore } from '@/stores/dailyLoginStore'
 import { useAchievementStore } from '@/stores/achievementStore'
 import { safeRedirect, withRedirect } from '@/components/security/authRedirect'
 
+const API_CACHES = ['api', 'api-public']
+
+async function purgeApiCaches(): Promise<void> {
+  if (!('caches' in window)) return
+  await Promise.allSettled(API_CACHES.map((name) => caches.delete(name)))
+}
+
 export function useAuth() {
   const navigate = useNavigate()
   const { lang } = useParams<{ lang: string }>()
@@ -31,6 +38,7 @@ export function useAuth() {
       useGameStore.getState().resetGame()
       useDailyLoginStore.getState().reset()
       useAchievementStore.getState().reset()
+      await purgeApiCaches()
       navigate(`/${currentLang}`)
     }
   }, [navigate, currentLang])

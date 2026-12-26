@@ -29,6 +29,7 @@ export default function PrivacyPage() {
       title={t('legal.privacyTitle')}
       intro={t('legal.privacyIntro')}
       lastUpdatedLabel={t('legal.privacyLastUpdated')}
+      lastUpdated="2026-10-15"
       idPrefix="privacy"
       sections={sections}
     />

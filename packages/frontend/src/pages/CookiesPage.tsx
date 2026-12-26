@@ -20,6 +20,7 @@ export default function CookiesPage() {
       title={t('legal.cookiesTitle')}
       intro={t('legal.cookiesIntro')}
       lastUpdatedLabel={t('legal.cookiesLastUpdated')}
+      lastUpdated="2026-06-10"
       idPrefix="cookies"
       sections={sections}
     />

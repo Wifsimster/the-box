@@ -59,7 +59,6 @@ function getJobTranslationKey(jobName: string): string {
     'create-monthly-tournament': 'admin.jobs.createMonthlyTournament',
     'end-monthly-tournament': 'admin.jobs.endMonthlyTournament',
     'send-tournament-reminders': 'admin.jobs.sendTournamentReminders',
-    'recalculate-scores': 'admin.jobs.recalculateScores',
     'clear-daily-data': 'admin.jobs.clearDailyData',
     'refresh-game-aliases': 'admin.jobs.refreshGameAliases',
     'streak-risk-email': 'admin.jobs.streakRiskEmail',
@@ -80,7 +79,6 @@ function getJobRunningTranslationKey(jobName: string): string {
     'create-monthly-tournament': 'admin.jobs.createMonthlyTournamentRunning',
     'end-monthly-tournament': 'admin.jobs.endMonthlyTournamentRunning',
     'send-tournament-reminders': 'admin.jobs.sendTournamentRemindersRunning',
-    'recalculate-scores': 'admin.jobs.recalculateScoresRunning',
     'clear-daily-data': 'admin.jobs.clearDailyDataRunning',
     'refresh-game-aliases': 'admin.jobs.refreshGameAliasesRunning',
     'streak-risk-email': 'admin.jobs.streakRiskEmailRunning',
@@ -140,10 +138,6 @@ function getJobMetadata(jobName: string, t: (key: string) => string) {
       description: t('admin.jobs.descriptions.sendTournamentReminders'),
       icon: <Mail className="size-4" />,
       category: 'Notification',
-    }, 'recalculate-scores': {
-      description: t('admin.jobs.descriptions.recalculateScores'),
-      icon: <RefreshCw className="size-4" />,
-      category: 'Maintenance',
     },
     'clear-daily-data': {
       description: t('admin.jobs.descriptions.clearDailyData'),
@@ -216,7 +210,7 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.3, layout: { duration: 0.2 } }}
-        className="rounded-lg bg-muted/50 border border-transparent hover:border-primary/20 transition-all duration-200"
+        className="rounded-lg bg-muted/50 border border-transparent hover:border-primary/20 transition-all duration-(--duration-fast)"
       >
         <div className="flex items-center gap-2 p-1.5 sm:p-2">
           <CollapsibleTrigger asChild>
@@ -226,7 +220,7 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
             >
               <ChevronDown
                 aria-hidden="true"
-                className={`size-4 shrink-0 text-muted-foreground transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+                className={`size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) ${isExpanded ? 'rotate-180' : ''}`}
               />
               <span className={`shrink-0 ${isRunning ? 'text-neon-blue' : 'text-success'}`} aria-hidden="true">
                 {isRunning ? <Loader2 className="size-4 animate-spin" /> : metadata.icon}
@@ -240,7 +234,7 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
                   {schedule && (
                     <>
                       {' · '}
-                      <span className={job.isManual ? 'text-score-low' : 'text-neon-purple'}>{schedule}</span>
+                      <span className={job.isManual ? 'text-warning' : 'text-primary'}>{schedule}</span>
                     </>
                   )}
                 </span>
@@ -310,7 +304,7 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
                     <span className="text-xs text-muted-foreground">
                       {t('admin.jobs.nextRun')}
                     </span>
-                    <span className="text-xs font-medium text-neon-purple">
+                    <span className="text-xs font-medium text-primary">
                       {formatRelativeTime(job.nextRun, i18n.language)}
                     </span>
                   </div>
@@ -318,13 +312,13 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
               )}
 
               {job.isManual && !job.isActive && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-score-low/10">
-                  <Play className="size-3.5 text-score-low shrink-0" />
+                <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-warning/10">
+                  <Play className="size-3.5 text-warning shrink-0" />
                   <div className="flex flex-col">
                     <span className="text-xs text-muted-foreground">
                       {t('admin.jobs.schedule')}
                     </span>
-                    <span className="text-xs font-medium text-score-low">
+                    <span className="text-xs font-medium text-warning">
                       {t('admin.jobs.manual')}
                     </span>
                   </div>

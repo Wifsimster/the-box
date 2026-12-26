@@ -6,7 +6,7 @@ import {
   geoScreenshotRepository,
   geoIngestFailureRepository,
 } from '../../../infrastructure/repositories/index.js'
-import { geoQueue, type GeoJobData } from '../../../infrastructure/queue/queues.js'
+import { geoQueue, manualGeoJobOptions, type GeoJobData } from '../../../infrastructure/queue/queues.js'
 import {
   enqueueSingleTierImport,
   type RunnableTier,
@@ -101,22 +101,17 @@ router.post('/geo/reimport', async (req, res, next) => {
 
     const resolveJob = await geoQueue.add(
       'resolve-metadata',
-      { kind: 'resolve-metadata', batchSize: 1, gameId },
-      { jobId: `manual-resolve-${gameId}` },
-    )
-    const tickJob = await geoQueue.add(
-      'ingest-tick',
-      { kind: 'ingest-tick', batchSize: 1, gameId },
-      { jobId: `manual-tick-${gameId}` },
+      { kind: 'resolve-metadata', batchSize: 1, gameId, thenIngest: true },
+      manualGeoJobOptions(`manual-resolve-${gameId}`),
     )
     await recordAdminGeoAudit(req, {
       action: 'geo.reimport',
       target: { kind: 'game', id: gameId },
-      after: { resolveJobId: resolveJob.id, tickJobId: tickJob.id },
+      after: { resolveJobId: resolveJob.id },
     })
     res.json({
       success: true,
-      data: { resolveJobId: resolveJob.id, tickJobId: tickJob.id },
+      data: { resolveJobId: resolveJob.id },
     })
   } catch (err) {
     next(err)
@@ -156,7 +151,7 @@ router.delete('/geo/tombstone/:gameId/:source', async (req, res, next) => {
     await geoQueue.add(
       'ingest-tick',
       { kind: 'ingest-tick', batchSize: 1, gameId },
-      { jobId: `manual-tick-${gameId}` },
+      manualGeoJobOptions(`manual-tick-${gameId}`),
     )
     res.json({ success: true, data: { gameId, source } })
   } catch (err) {
@@ -169,14 +164,11 @@ router.post('/geo/run', async (_req, res, next) => {
     const resolveJob = await geoQueue.add('resolve-metadata', {
       kind: 'resolve-metadata',
       batchSize: 500,
-    })
-    const tickJob = await geoQueue.add('ingest-tick', {
-      kind: 'ingest-tick',
-      batchSize: 500,
+      thenIngest: true,
     })
     res.json({
       success: true,
-      data: { resolveJobId: resolveJob.id, tickJobId: tickJob.id },
+      data: { resolveJobId: resolveJob.id },
     })
   } catch (err) {
     next(err)
@@ -192,17 +184,12 @@ router.post('/geo/run/:gameId', async (req, res, next) => {
     }
     const resolveJob = await geoQueue.add(
       'resolve-metadata',
-      { kind: 'resolve-metadata', batchSize: 1, gameId },
-      { jobId: `manual-resolve-${gameId}` },
-    )
-    const tickJob = await geoQueue.add(
-      'ingest-tick',
-      { kind: 'ingest-tick', batchSize: 1, gameId },
-      { jobId: `manual-tick-${gameId}` },
+      { kind: 'resolve-metadata', batchSize: 1, gameId, thenIngest: true },
+      manualGeoJobOptions(`manual-resolve-${gameId}`),
     )
     res.json({
       success: true,
-      data: { gameId, resolveJobId: resolveJob.id, tickJobId: tickJob.id },
+      data: { gameId, resolveJobId: resolveJob.id },
     })
   } catch (err) {
     next(err)

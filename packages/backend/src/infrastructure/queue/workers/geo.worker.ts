@@ -1,7 +1,7 @@
 import { Worker, Job as BullJob } from 'bullmq'
 import { redisConnectionOptions } from '../connection.js'
 import { queueLogger } from '../../logger/logger.js'
-import type { GeoJobData } from '../queues.js'
+import { geoQueue, manualGeoJobOptions, type GeoJobData } from '../queues.js'
 import { evaluateConsensusForCandidate } from './geo-consensus-logic.js'
 import { importFandomMap } from './geo-fandom-import-logic.js'
 import { importFextralifeMap } from './geo-fextralife-import-logic.js'
@@ -124,7 +124,15 @@ export const geoWorker = new Worker<GeoJobData>(
     }
 
     if (data.kind === 'resolve-metadata') {
-      return await resolveGeoMetadataBatch(data.batchSize, data.gameId)
+      const result = await resolveGeoMetadataBatch(data.batchSize, data.gameId)
+      if (data.thenIngest) {
+        await geoQueue.add(
+          'ingest-tick',
+          { kind: 'ingest-tick', batchSize: data.batchSize, gameId: data.gameId },
+          data.gameId === undefined ? {} : manualGeoJobOptions(`manual-tick-${data.gameId}`),
+        )
+      }
+      return result
     }
 
     if (data.kind === 'ingest-tick') {

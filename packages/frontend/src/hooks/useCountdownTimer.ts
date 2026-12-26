@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGameStore } from '@/stores/gameStore'
 import { toast } from '@/lib/toast'
@@ -12,6 +12,7 @@ import {
 } from '@/lib/countdown'
 
 const TICK_MS = 250
+const COMMIT_MS = 5000
 
 export interface CountdownState {
   seconds: number
@@ -65,28 +66,33 @@ export function useCountdownTimer(): CountdownState {
 export function useRoundTimer(): CountdownState {
   const state = useCountdownTimer()
   const { t } = useTranslation()
-  const currentPosition = useGameStore((s) => s.currentPosition)
-
-  const firedForPosition = useRef<number | null>(null)
+  const isSubmittingGuess = useGameStore((s) => s.isSubmittingGuess)
 
   useEffect(() => {
-    if (!state.isExpired) return
-    if (firedForPosition.current === currentPosition) return
+    if (!state.isExpired || isSubmittingGuess) return
 
     const store = useGameStore.getState()
-    const { currentPosition: pos, positionStates } = store
-    if (positionStates[pos]?.status !== 'in_progress') return
+    if (store.positionStates[store.currentPosition]?.status !== 'in_progress') return
 
-    firedForPosition.current = pos
     toast.error(t('game.timeUp'))
+    void store.expireCurrentPosition()
+  }, [state.isExpired, isSubmittingGuess, t])
 
-    const next = store.timeOutCurrentPosition()
-    if (next === null) {
-      void store.endGameAction().catch((err) => {
-        console.error('Failed to end game after timeout:', err)
-      })
+  useEffect(() => {
+    const commit = () => useGameStore.getState().commitActiveTime()
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') commit()
     }
-  }, [state.isExpired, currentPosition, t])
+    const id = setInterval(commit, COMMIT_MS)
+    window.addEventListener('pagehide', commit)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      clearInterval(id)
+      window.removeEventListener('pagehide', commit)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      commit()
+    }
+  }, [])
 
   return state
 }

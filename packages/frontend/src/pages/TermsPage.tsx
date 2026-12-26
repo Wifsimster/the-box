@@ -51,6 +51,7 @@ export default function TermsPage() {
       title={t('legal.termsTitle')}
       intro={t('legal.termsIntro')}
       lastUpdatedLabel={t('legal.termsLastUpdated')}
+      lastUpdated="2026-09-13"
       idPrefix="terms"
       sections={sections}
     />

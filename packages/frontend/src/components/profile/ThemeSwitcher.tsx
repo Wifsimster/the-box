@@ -25,7 +25,7 @@ export function ThemeSwitcher({ selected, isPremium, onChange }: ThemeSwitcherPr
   async function handleSelect(key: ThemeKey, premiumOnly: boolean) {
     if (key === selected) return
     if (premiumOnly && !isPremium) {
-      navigate(localizedPath('/pricing'))
+      navigate(localizedPath('/premium'))
       return
     }
 
@@ -68,7 +68,7 @@ export function ThemeSwitcher({ selected, isPremium, onChange }: ThemeSwitcherPr
                 disabled={isSaving}
                 aria-pressed={isSelected}
                 className={cn(
-                  'relative rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'relative rounded-lg border p-3 text-left transition-[color,background-color,border-color,transform] duration-(--duration-fast) motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isSelected
                     ? 'border-primary bg-primary/10'
                     : 'border-border/60 bg-card/40 hover:border-primary/40',
@@ -89,7 +89,7 @@ export function ThemeSwitcher({ selected, isPremium, onChange }: ThemeSwitcherPr
                   {locked ? (
                     <Lock className="size-4 shrink-0 text-muted-foreground" role="img" aria-label={t('themes.locked')} />
                   ) : isSelected ? (
-                    <Check className="size-4 shrink-0 text-success" role="img" aria-label={t('themes.selected')} />
+                    <Check className="size-4 shrink-0 animate-pop-in text-success" role="img" aria-label={t('themes.selected')} />
                   ) : null}
                 </div>
                 {theme.premium && (
@@ -107,7 +107,7 @@ export function ThemeSwitcher({ selected, isPremium, onChange }: ThemeSwitcherPr
         {!isPremium && (
           <Button
             variant="outline"
-            onClick={() => navigate(localizedPath('/pricing'))}
+            onClick={() => navigate(localizedPath('/premium'))}
             className="w-full sm:w-auto"
           >
             {t('themes.upgradeCta')}

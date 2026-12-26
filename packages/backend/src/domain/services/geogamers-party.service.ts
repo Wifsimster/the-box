@@ -42,6 +42,7 @@ export interface PartyRoundContent {
   geoScreenshotMetaId: number
   gameId: number
   gameName: string
+  gameAliases?: string[]
   geoMapId: number
   canonical: GeoPoint
 }
@@ -65,6 +66,7 @@ function roundFromContent(index: number, content: PartyRoundContent): GeoGamersP
     geoScreenshotMetaId: content.geoScreenshotMetaId,
     gameId: content.gameId,
     gameName: content.gameName,
+    gameAliases: content.gameAliases ?? [],
     geoMapId: content.geoMapId,
     canonical: content.canonical,
     results: {},
@@ -115,13 +117,18 @@ export function joinParty(
   }
   if (party.status !== 'lobby') throw new PartyError('game already started', 'NOT_LOBBY')
   if (party.players.length >= PARTY_MAX_PLAYERS) throw new PartyError('lobby full', 'LOBBY_FULL')
+  const hostMissing = !party.players.some((p) => p.id === party.hostId)
   const newPlayer: GeoGamersPartyPlayer = {
     id: player.id,
     name: player.name,
-    isHost: false,
+    isHost: hostMissing,
     connected: true,
   }
-  return { ...party, players: [...party.players, newPlayer] }
+  return {
+    ...party,
+    hostId: hostMissing ? player.id : party.hostId,
+    players: [...party.players, newPlayer],
+  }
 }
 
 export function leaveParty(party: GeoGamersParty, playerId: string): GeoGamersParty {
@@ -146,7 +153,11 @@ export function leaveParty(party: GeoGamersParty, playerId: string): GeoGamersPa
   return { ...party, players, hostId }
 }
 
-export function startParty(party: GeoGamersParty, contents: PartyRoundContent[]): GeoGamersParty {
+export function startParty(
+  party: GeoGamersParty,
+  contents: PartyRoundContent[],
+  nowMs: number,
+): GeoGamersParty {
   if (party.status !== 'lobby') throw new PartyError('already started', 'NOT_LOBBY')
   if (party.players.length < PARTY_MIN_PLAYERS) throw new PartyError('no players', 'NO_PLAYERS')
   if (contents.length === 0) throw new PartyError('no round content', 'NO_CONTENT')
@@ -157,8 +168,7 @@ export function startParty(party: GeoGamersParty, contents: PartyRoundContent[])
     const round = roundFromContent(i, c)
     return round
   })
-  const first = seedResults(rounds[0]!, party.players)
-  rounds[0] = first
+  rounds[0] = openRound(rounds[0]!, party, nowMs)
   return { ...party, status: 'in_round', currentRound: 0, rounds }
 }
 
@@ -168,6 +178,27 @@ function seedResults(round: GeoGamersPartyRound, players: GeoGamersPartyPlayer[]
     if (!results[p.id]) results[p.id] = emptyResult(p.id)
   }
   return { ...round, results }
+}
+
+function openRound(
+  round: GeoGamersPartyRound,
+  party: GeoGamersParty,
+  nowMs: number,
+): GeoGamersPartyRound {
+  return {
+    ...seedResults(round, party.players),
+    deadlineMs: nowMs + party.config.timerSeconds * 1000,
+  }
+}
+
+export function roundDeadline(party: GeoGamersParty): number | null {
+  if (party.status !== 'in_round') return null
+  return party.rounds[party.currentRound]?.deadlineMs ?? null
+}
+
+export function expireRound(party: GeoGamersParty, nowMs: number): GeoGamersParty {
+  const deadline = roundDeadline(party)
+  return deadline !== null && nowMs >= deadline ? revealRound(party) : party
 }
 
 function currentRound(party: GeoGamersParty): GeoGamersPartyRound {
@@ -272,14 +303,14 @@ export function revealRound(party: GeoGamersParty): GeoGamersParty {
   return { ...next, rounds: closed, status: 'reveal' }
 }
 
-export function advanceRound(party: GeoGamersParty): GeoGamersParty {
+export function advanceRound(party: GeoGamersParty, nowMs: number): GeoGamersParty {
   if (party.status !== 'reveal') throw new PartyError('not on the reveal screen', 'NOT_REVEAL')
   const nextIndex = party.currentRound + 1
   if (nextIndex >= party.rounds.length) {
     return { ...party, status: 'finished' }
   }
-  const seeded = seedResults(party.rounds[nextIndex]!, party.players)
-  const rounds = party.rounds.map((r) => (r.index === nextIndex ? seeded : r))
+  const opened = openRound(party.rounds[nextIndex]!, party, nowMs)
+  const rounds = party.rounds.map((r) => (r.index === nextIndex ? opened : r))
   return { ...party, status: 'in_round', currentRound: nextIndex, rounds }
 }
 

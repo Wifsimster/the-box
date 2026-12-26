@@ -53,7 +53,11 @@ stateDiagram-v2
 - **Échec définitif (`timed_out`).** À 0 seconde, la capture est **définitivement manquée** : elle est verrouillée (statut `timed_out`, non rejouable) et révélée comme non trouvée à la fin du défi. Contrairement à une capture *sautée*, on ne peut pas y revenir.
 - **Budget de temps actif (anti-triche).** Le compte à rebours mesure le temps réellement passé **sur la capture**, pas le temps écoulé depuis sa première vue. Quitter une capture (saut, navigation, clic sur une pastille) met le décompte **en pause** ; y revenir le **reprend** là où il s'était arrêté. Il est donc impossible de réinitialiser le chronomètre en passant à la capture suivante puis en revenant.
 - **Persistance.** Le temps déjà consommé par position (`PositionState.timeSpentMs`) est persisté, donc un rafraîchissement de page ne remet pas le budget à zéro.
-- **Côté serveur.** L'application du chronomètre est côté client (v1) ; le serveur reste autoritatif sur le temps de réponse utilisé pour le multiplicateur de vitesse (`Math.max(temps serveur, temps client)`), si bien que le temps cumulé envoyé par le client empêche aussi de réinitialiser le multiplicateur.
+- **Côté serveur.** Le serveur cumule lui aussi le temps passé par position (`tier_sessions.round_time_spent`). Le segment en cours démarre au chargement de la capture (hors préchargement `prefetch`) et se ferme au chargement d'une autre capture. Le temps de réponse retenu est `Math.max(temps serveur cumulé, temps client)` : l'aller-retour entre captures ne restaure donc pas le multiplicateur de vitesse.
+- **Expiration côté serveur.** Au-delà du budget plus 30 secondes de marge (réseau lent), `POST /api/game/guess` répond `409 ROUND_TIME_EXPIRED` et rien n'est enregistré. Les parties commencées avant la migration `20261226_unique_tier_session_and_round_budget` ne sont pas concernées (`round_budget_enforced = false`).
+- **Onglet fermé.** Le serveur ne voit pas la fermeture de l'onglet : le segment de la capture ouverte continue de courir. `ScreenshotResponse.timeSpentMs` donne le temps déjà consommé, à comparer au temps local (le plus grand des deux fait foi).
+- **Limite connue.** Le préchargement ne démarre pas le chronomètre : une image préchargée peut être regardée avant que le serveur ne compte.
+- **Partie sans aucune réponse.** `POST /api/game/end` accepte une partie sans réponse quand son âge permet que toutes les captures aient expiré (90 % de 10 × la limite, soit 405 s). Avant, il répond `400 SESSION_HAS_NO_PROGRESS`.
 
 ## Système de scoring
 
@@ -105,7 +109,7 @@ Ce qui compte dans la série :
 >
 > **Plafond.** Le plafond de 200 points s'applique toujours au score de vitesse. Le bonus de série s'ajoute **après** le plafond, la pénalité de lettres et le plancher `second_chance`, sans être réduit par eux (étape 6 du pipeline). Un bonus sous le plafond ne récompenserait personne parmi les joueurs rapides, déjà à 200. Nouveau maximum : **300 points par capture** (la 10ᵉ d'une partie parfaite) et **2 175 points par défi**.
 >
-> **Pas d'effet rétroactif.** `game_sessions.streak_bonus_enabled` vaut `false` pour toutes les parties existantes au moment de la migration `20261010_add_streak_bonus` (y compris celles en cours) et `true` pour les nouvelles. Aucun score publié n'est recalculé. Le job admin de recalcul des scores réajoute `guesses.streak_bonus` tel quel (0 sur les anciennes lignes).
+> **Pas d'effet rétroactif.** `game_sessions.streak_bonus_enabled` vaut `false` pour toutes les parties existantes au moment de la migration `20261010_add_streak_bonus` (y compris celles en cours) et `true` pour les nouvelles. Aucun score publié n'est recalculé.
 >
 > **Partie parfaite.** Une partie parfaite totalise désormais de 2 000 à 2 175 points selon ses séries. Le succès `perfect_score`, le compteur `perfect_score_count` et la statistique « parties parfaites » du profil se basent donc sur le score de vitesse : `total_score - streak_bonus_total = 2000` (`game_sessions.streak_bonus_total` cumule les bonus de la partie).
 
@@ -201,6 +205,14 @@ Le worker BullMQ `leaderboard-payout-monthly` s'exécute le 1er de chaque mois �
 | Cadence | Une SKU distincte par mois ; un cadre obtenu en mai 2026 reste un témoignage historique |
 | **UI à bannir** | **Aucun countdown** sur la page leaderboard (« plus que 3 jours pour entrer dans le top 100 ! »). Per la réunion (veto Nour) : la rareté est *historique* (datée), pas *manufacturée* (FOMO). Le badge se découvre comme une reconnaissance silencieuse, pas comme une carotte de pression temporelle. |
 
+### Clôture quotidienne
+
+Le job `create-daily-challenge` (00:00 UTC) crée le défi du jour dans une seule transaction, puis clôt les journées passées. Le relancer est sûr :
+
+- seules les parties commencées **avant** 00:00 UTC du jour sont terminées, jamais celles du jour ;
+- une partie avec au moins une réponse est finalisée comme un abandon : score cumulé, succès et série, créditée au jour où la partie a commencé. Une partie sans réponse est simplement fermée ;
+- les succès de rang (`leaderboard_rank`) sont attribués à ce moment, sur le classement définitif du jour (hors rattrapages, invités et scores nuls). Les 7 derniers jours sont revérifiés à chaque passage.
+
 ## Boucle de jeu
 
 ```mermaid
@@ -253,9 +265,12 @@ POST /api/game/start/:challengeId
   "sessionId": "uuid",
   "tierSessionId": "uuid",
   "totalScreenshots": 10,
-  "sessionStartedAt": "2025-01-10T14:30:00.000Z"
+  "sessionStartedAt": "2025-01-10T14:30:00.000Z",
+  "resumed": false
 }
 ```
+
+`resumed` vaut `true` quand une partie existait déjà : elle reprend avec la même `tierSessionId`. Un défi futur répond `404 CHALLENGE_NOT_FOUND`.
 
 ### Récupérer une capture
 
@@ -269,7 +284,8 @@ GET /api/game/screenshot?sessionId=xxx&position=1
   "position": 1,
   "imageUrl": "/api/game/image/1",
   "bonusMultiplier": 1.0,
-  "timeLimitSeconds": 45
+  "timeLimitSeconds": 45,
+  "timeSpentMs": 0
 }
 ```
 

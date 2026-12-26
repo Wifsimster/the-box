@@ -2,11 +2,13 @@ import { queueLogger } from '../../logger/logger.js'
 import { challengeRepository } from '../../repositories/challenge.repository.js'
 import { sessionRepository } from '../../repositories/session.repository.js'
 import { db } from '../../database/connection.js'
+import { achievementService, gameService } from '../../../composition/services.js'
+import { emitAchievementUnlocked } from '../../socket/socket.js'
 
 const log = queueLogger.child({ module: 'daily-challenge' })
 
 const TOTAL_SCREENSHOTS = 10
-const UNFOUND_PENALTY = 0
+const RANK_AWARD_LOOKBACK_DAYS = 7
 
 export type ProgressCallback = (current: number, total: number, message: string) => void
 
@@ -87,61 +89,65 @@ async function selectRandomScreenshots(count: number): Promise<number[]> {
   return orderByDifficultyAscending(selected.slice(0, count))
 }
 
-async function endAllInProgressGames(): Promise<{ ended: number; failed: number }> {
-  log.info('Starting to end all in-progress games')
+async function endPreviousGames(challengeDate: string): Promise<{ ended: number; failed: number }> {
+  const today = getTodayDateUTC()
+  const cutoff = new Date(`${challengeDate < today ? challengeDate : today}T00:00:00.000Z`)
 
   let ended = 0
   let failed = 0
+  const sessions = await sessionRepository.findInProgressSessionsStartedBefore(cutoff)
+  log.info({ count: sessions.length, cutoff }, 'Ending games started before the cutoff')
 
-  try {
-    const inProgressSessions = await sessionRepository.findAllInProgressSessions()
-    log.info({ count: inProgressSessions.length }, 'Found in-progress game sessions')
-
-    for (const session of inProgressSessions) {
-      try {
-        const correctPositions = await sessionRepository.getCorrectPositions(session.id)
-        const screenshotsFound = correctPositions.length
-        const unfoundCount = TOTAL_SCREENSHOTS - screenshotsFound
-
-        const penaltyApplied = unfoundCount * UNFOUND_PENALTY
-
-        const finalScore = session.total_score - penaltyApplied
-
-        await sessionRepository.updateGameSession(session.id, {
-          totalScore: finalScore,
-          currentPosition: session.current_position,
-          isCompleted: true,
-        })
-
-        log.info(
-          {
-            sessionId: session.id,
-            userId: session.user_id,
-            finalScore,
-            screenshotsFound,
-            unfoundCount,
-            penaltyApplied,
-            completionReason: 'midnight_auto_end',
-          },
-          'game ended automatically at midnight'
-        )
-
-        ended++
-      } catch (error) {
-        failed++
-        log.error(
-          { sessionId: session.id, userId: session.user_id, error: String(error) },
-          'failed to end game session'
-        )
+  for (const session of sessions) {
+    try {
+      const result = await gameService.autoEndSession(session.id, session.user_id)
+      if (!result.ended) continue
+      ended++
+      if (result.newlyEarnedAchievements.length > 0) {
+        emitAchievementUnlocked(session.user_id, result.newlyEarnedAchievements)
       }
+    } catch (error) {
+      failed++
+      log.error(
+        { sessionId: session.id, userId: session.user_id, error: String(error) },
+        'failed to end game session'
+      )
     }
-
-    log.info({ ended, failed, total: inProgressSessions.length }, 'Finished ending in-progress games')
-  } catch (error) {
-    log.error({ error: String(error) }, 'failed to fetch in-progress sessions')
   }
 
+  log.info({ ended, failed, total: sessions.length }, 'Finished ending previous games')
   return { ended, failed }
+}
+
+async function awardClosedDayRanks(): Promise<void> {
+  const today = getTodayDateUTC()
+  const recent = await challengeRepository.findRecentChallenges(RANK_AWARD_LOOKBACK_DAYS)
+  for (const challenge of recent) {
+    if (challenge.challenge_date >= today) continue
+    try {
+      const awarded = await achievementService.awardDailyRankAchievements(challenge.id)
+      for (const { userId, achievements } of awarded) {
+        emitAchievementUnlocked(userId, achievements)
+      }
+    } catch (error) {
+      log.error(
+        { challengeId: challenge.id, error: String(error) },
+        'failed to award daily rank achievements'
+      )
+    }
+  }
+}
+
+async function closePreviousDays(challengeDate: string): Promise<{ ended: number; failed: number }> {
+  const result = await endPreviousGames(challengeDate)
+  await awardClosedDayRanks()
+  return result
+}
+
+async function hasPlayableContent(challengeId: number): Promise<boolean> {
+  const [tier] = await challengeRepository.findTiersByChallenge(challengeId)
+  if (!tier) return false
+  return (await challengeRepository.findTierScreenshots(tier.id)).length > 0
 }
 
 export async function createDailyChallenge(
@@ -154,14 +160,14 @@ export async function createDailyChallenge(
   onProgress?.(0, 5, `Checking for existing challenge on ${challengeDate}...`)
 
   const existingChallenge = await challengeRepository.findByDate(challengeDate)
-  if (existingChallenge) {
+  if (existingChallenge && (await hasPlayableContent(existingChallenge.id))) {
     log.info(
       { challengeId: existingChallenge.id, challengeDate },
       'Challenge already exists for date, skipping creation'
     )
 
-    onProgress?.(4, 5, 'Ending all in-progress games...')
-    const endGamesResult = await endAllInProgressGames()
+    onProgress?.(4, 5, 'Ending games from previous days...')
+    const endGamesResult = await closePreviousDays(challengeDate)
     log.info(
       { ended: endGamesResult.ended, failed: endGamesResult.failed },
       'Finished ending in-progress games'
@@ -178,28 +184,22 @@ export async function createDailyChallenge(
 
   onProgress?.(1, 5, 'Selecting random screenshots...')
 
-  const screenshotIds = await selectRandomScreenshots(10)
+  const screenshotIds = await selectRandomScreenshots(TOTAL_SCREENSHOTS)
   log.info({ count: screenshotIds.length }, 'Selected screenshots for challenge')
 
-  onProgress?.(2, 5, 'Creating daily challenge entry...')
+  onProgress?.(2, 5, 'Creating daily challenge...')
 
-  const challenge = await challengeRepository.create(challengeDate)
-  log.info({ challengeId: challenge.id }, 'Created daily challenge')
-
-  onProgress?.(3, 5, 'Creating tier and assigning screenshots...')
-
-  const tier = await challengeRepository.createTier({
-    dailyChallengeId: challenge.id,
-    tierNumber: 1,
-    name: 'Daily Challenge',
+  const { challengeId } = await challengeRepository.ensureDailyChallenge({
+    challengeDate,
+    tierName: 'Daily Challenge',
     timeLimitSeconds: 45,
+    screenshotIds,
   })
+  log.info({ challengeId }, 'Created daily challenge')
 
-  await challengeRepository.createTierScreenshots(tier.id, screenshotIds)
+  onProgress?.(4, 5, 'Ending games from previous days...')
 
-  onProgress?.(4, 5, 'Ending all in-progress games...')
-
-  const endGamesResult = await endAllInProgressGames()
+  const endGamesResult = await closePreviousDays(challengeDate)
   log.info(
     { ended: endGamesResult.ended, failed: endGamesResult.failed },
     'Finished ending in-progress games'
@@ -209,7 +209,7 @@ export async function createDailyChallenge(
 
   const result: DailyChallengeResult = {
     created: true,
-    challengeId: challenge.id,
+    challengeId,
     challengeDate,
     screenshotsAssigned: screenshotIds.length,
     message: `Created daily challenge for ${challengeDate} with ${screenshotIds.length} screenshots. Ended ${endGamesResult.ended} in-progress games.`,

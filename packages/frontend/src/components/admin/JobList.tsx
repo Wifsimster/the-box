@@ -44,7 +44,6 @@ export function JobList() {
     triggerCleanupAnonymousUsersJob,
     triggerClearDailyDataJob,
     triggerRefreshGameAliasesJob,
-    startRecalculateScores,
   } = useAdminStore()
 
   const [recurringJobLoading, setRecurringJobLoading] = useState<string | null>(null)
@@ -78,8 +77,6 @@ export function JobList() {
         await triggerSyncAllJob()
       } else if (jobName === 'cleanup-anonymous-users') {
         await triggerCleanupAnonymousUsersJob()
-      } else if (jobName === 'recalculate-scores') {
-        await startRecalculateScores({ batchSize: 100, dryRun: false })
       } else if (jobName === 'clear-daily-data') {
         await triggerClearDailyDataJob()
       } else if (jobName === 'refresh-game-aliases') {
@@ -152,7 +149,7 @@ export function JobList() {
         >
           <Card className="bg-card/50 backdrop-blur-sm border-neon-purple/30">
             <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg">
                 <RefreshCw className="size-4 text-neon-purple shrink-0" aria-hidden="true" />
                 {t('admin.jobs.jobList')}
               </CardTitle>

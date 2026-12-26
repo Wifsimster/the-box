@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 import { m, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,7 +16,6 @@ import { toast } from '@/lib/toast'
 
 export function EndGameButton() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const [showConfirm, setShowConfirm] = useState(false)
   const [isEnding, setIsEnding] = useState(false)
   const [funSentence, setFunSentence] = useState('')
@@ -26,6 +24,7 @@ export function EndGameButton() {
   const hasVisitedAllPositions = useGameStore((s) => s.hasVisitedAllPositions)
   const endGameAction = useGameStore((s) => s.endGameAction)
   const isSessionCompleted = useGameStore((s) => s.isSessionCompleted)
+  const isSubmittingGuess = useGameStore((s) => s.isSubmittingGuess)
 
   const openConfirm = () => {
     const sentences = t('game.endGame.confirmDescriptions', { returnObjects: true }) as string[]
@@ -40,10 +39,8 @@ export function EndGameButton() {
     try {
       await endGameAction()
       setShowConfirm(false)
-      navigate('/leaderboard')
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to end game'
-      toast.error(t('game.endGame.error', { defaultValue: errorMessage }))
+    } catch {
+      toast.error(t('game.endGame.error'))
     } finally {
       setIsEnding(false)
     }
@@ -53,8 +50,7 @@ export function EndGameButton() {
     <>
       <AnimatePresence>
         {canShowButton && (
-          <m.button
-            onClick={openConfirm}
+          <m.div
             initial={{ opacity: 0, scaleY: 0 }}
             animate={{ opacity: 1, scaleY: 1 }}
             exit={{ opacity: 0, scaleY: 0 }}
@@ -64,28 +60,25 @@ export function EndGameButton() {
               stiffness: 500,
               damping: 35,
             }}
-            type="button"
-            className="w-full flex items-center justify-center gap-1.5
-              h-(--control-h) px-3
-              bg-linear-to-r from-primary to-neon-purple
-              text-white text-sm font-semibold
-              rounded-b-xl border border-t-0 border-border
-              shadow-lg
-              hover:brightness-110
-              active:scale-[0.98]
-              transition-all duration-150
-              touch-manipulation"
           >
-            <CheckCircle2 className="size-4" aria-hidden="true" />
-            <span>{t('game.endGame.button')}</span>
-          </m.button>
+            <Button
+              type="button"
+              variant="gaming"
+              onClick={openConfirm}
+              disabled={isSubmittingGuess}
+              className="w-full gap-1.5 rounded-t-none rounded-b-xl px-3 font-semibold hover:scale-100"
+            >
+              <CheckCircle2 className="size-4" aria-hidden="true" />
+              {t('game.endGame.button')}
+            </Button>
+          </m.div>
         )}
       </AnimatePresence>
 
       <ResponsiveDialog open={showConfirm} onOpenChange={setShowConfirm}>
         <ResponsiveDialogContent className="sm:max-w-md">
           <ResponsiveDialogHeader className="text-center sm:text-center">
-            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-linear-to-br from-primary/20 to-neon-purple/20 ring-2 ring-primary/30">
+            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-linear-to-br from-neon-purple/20 to-neon-pink/20 ring-2 ring-primary/30">
               <Trophy className="size-8 text-primary" aria-hidden="true" />
             </div>
             <ResponsiveDialogTitle className="text-xl">{t('game.endGame.confirmTitle')}</ResponsiveDialogTitle>

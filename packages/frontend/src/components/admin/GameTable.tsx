@@ -14,7 +14,7 @@ import { Pencil, Trash2, ArrowUpDown, ArrowUp, Image } from 'lucide-react'
 import { tableRow } from '@/lib/animations'
 
 function metacriticClass(score: number): string {
-  return score >= 75 ? 'text-success' : score >= 50 ? 'text-warning' : 'text-error'
+  return score >= 75 ? 'text-score-high' : score >= 50 ? 'text-score-mid' : 'text-score-low'
 }
 
 interface GameTableProps {
@@ -161,7 +161,7 @@ export function GameTable({
                   variant="ghost"
                   size="icon"
                   onClick={() => onDelete(game)}
-                  className="text-destructive hover:text-destructive hover:bg-error/20"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/20"
                   title={t('admin.games.deleteGame')}
                   aria-label={`${t('admin.games.deleteGame')} : ${game.name}`}
                 >
@@ -257,7 +257,7 @@ export function GameTable({
                           variant="ghost"
                           size="icon"
                           onClick={() => onDelete(game)}
-                          className="text-destructive hover:text-destructive hover:bg-error/20"
+                          className="text-destructive hover:text-destructive hover:bg-destructive/20"
                           title={t('admin.games.deleteGame')}
                   aria-label={`${t('admin.games.deleteGame')} : ${game.name}`}
                         >

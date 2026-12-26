@@ -166,7 +166,7 @@ function ScreenshotsViewer({ gameId, gameName }: { gameId: number; gameName: str
                 </>
               )}
 
-              <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/80 to-transparent p-3 sm:p-4">
+              <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-scrim/80 to-transparent p-3 sm:p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
                   {currentScreenshot && (
                     <Badge variant={getDifficultyLabel(currentScreenshot.difficulty).variant}>
@@ -174,7 +174,7 @@ function ScreenshotsViewer({ gameId, gameName }: { gameId: number; gameName: str
                     </Badge>
                   )}
                   {currentScreenshot?.locationHint && (
-                    <span className="text-xs text-white/70">
+                    <span className="text-xs text-on-scrim/70">
                       {currentScreenshot.locationHint}
                     </span>
                   )}

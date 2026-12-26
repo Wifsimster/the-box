@@ -44,12 +44,12 @@ export function GameErrorState({
             aria-hidden="true"
             className="absolute -inset-px rounded-2xl bg-linear-to-br from-neon-purple/20 via-transparent to-neon-pink/20 blur-2xl"
           />
-          <Card variant="neon" className="relative bg-card/80 backdrop-blur-xl p-(--card-padding) sm:p-8 shadow-2xl">
+          <Card variant="neon" className="relative bg-card/80 backdrop-blur-xl p-(--card-padding) sm:p-8 shadow-overlay">
             <div className="flex flex-col items-center text-center">
               <div className="relative mb-4">
                 <div className="absolute inset-0 rounded-full bg-neon-purple/30 blur-xl" aria-hidden="true" />
                 <div className="relative flex items-center justify-center size-16 sm:size-20 rounded-full bg-linear-to-br from-neon-purple to-neon-pink">
-                  <CheckCircle2 className="size-8 sm:size-10 text-white" aria-hidden="true" />
+                  <CheckCircle2 className="size-8 sm:size-10 text-primary-foreground" aria-hidden="true" />
                 </div>
               </div>
 

@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import type { NextFunction, Request, Response } from 'express'
 import { userRepository } from '../../infrastructure/repositories/user.repository.js'
 import { z } from 'zod'
 import { authMiddleware } from '../middleware/auth.middleware.js'
@@ -22,6 +23,19 @@ const router = Router()
 router.use(authMiddleware)
 
 const log = logger.child({ router: 'streamer-keys' })
+
+function rejectGuests(req: Request, res: Response, next: NextFunction): void {
+  if (req.isGuest) {
+    res.status(403).json({
+      success: false,
+      error: { code: 'ACCOUNT_REQUIRED', message: 'Create an account to use the streamer kit' },
+    })
+    return
+  }
+  next()
+}
+
+const MAX_KEYS_PER_MODE = 10
 
 const SLUG_RE = /^[a-z0-9_-]{3,32}$/
 
@@ -53,7 +67,7 @@ const settingsSchema = z.object({
     .optional(),
 })
 
-router.put('/settings', validateBody(settingsSchema), async (req, res, next) => {
+router.put('/settings', rejectGuests, validateBody(settingsSchema), async (req, res, next) => {
   try {
     const userId = req.userId!
     const body = req.body as z.infer<typeof settingsSchema>
@@ -99,14 +113,14 @@ const createKeySchema = z.object({
   mode: z.enum(['live', 'test']).default('live'),
 })
 
-router.post('/', validateBody(createKeySchema), async (req, res, next) => {
+router.post('/', rejectGuests, validateBody(createKeySchema), async (req, res, next) => {
   try {
     const userId = req.userId!
     const body = req.body as z.infer<typeof createKeySchema>
 
     const existing = await apiKeyRepository.findByUser(userId)
-    const liveCount = existing.filter((k) => k.is_active && k.mode === 'live').length
-    if (body.mode === 'live' && liveCount >= 10) {
+    const activeCount = existing.filter((k) => k.is_active && k.mode === body.mode).length
+    if (activeCount >= MAX_KEYS_PER_MODE) {
       res.status(400).json({
         success: false,
         error: { code: 'TOO_MANY_KEYS', message: 'Revoke an existing key before creating a new one' },
@@ -180,7 +194,7 @@ const createWebhookSchema = z.object({
     .default([]),
 })
 
-router.post('/webhooks', validateBody(createWebhookSchema), async (req, res, next) => {
+router.post('/webhooks', rejectGuests, validateBody(createWebhookSchema), async (req, res, next) => {
   try {
     const userId = req.userId!
     const body = req.body as z.infer<typeof createWebhookSchema>

@@ -1,6 +1,8 @@
 import type { MatchPrecision } from './fuzzy-match.service.js'
 
 export const TIMER_DIVERGENCE_WARN_MS = 2000
+export const DEFAULT_ROUND_LIMIT_SECONDS = 45
+export const ROUND_BUDGET_GRACE_MS = 30_000
 
 export interface MatchEvaluation {
   matched: boolean
@@ -36,6 +38,7 @@ export interface RoundTimerInput {
   submittedPosition: number
   clientElapsedMs: number
   now: number
+  priorSpentMs?: number
 }
 
 export type RoundTimerResult =
@@ -57,7 +60,7 @@ export function resolveRoundTimer(input: RoundTimerInput): RoundTimerResult {
   const startedAtMs = new Date(roundStartedAt).getTime()
   if (!Number.isFinite(startedAtMs)) return { valid: false }
 
-  const serverElapsedMs = Math.max(0, now - startedAtMs)
+  const serverElapsedMs = Math.max(0, input.priorSpentMs ?? 0) + Math.max(0, now - startedAtMs)
   const effectiveTimeTakenMs = Math.max(serverElapsedMs, clientElapsedMs)
 
   return {
@@ -66,4 +69,20 @@ export function resolveRoundTimer(input: RoundTimerInput): RoundTimerResult {
     effectiveTimeTakenMs,
     diverged: Math.abs(serverElapsedMs - clientElapsedMs) > TIMER_DIVERGENCE_WARN_MS,
   }
+}
+
+export function isRoundBudgetSpent(elapsedMs: number, timeLimitSeconds: number | null): boolean {
+  const limitMs = (timeLimitSeconds ?? DEFAULT_ROUND_LIMIT_SECONDS) * 1000
+  return elapsedMs > limitMs + ROUND_BUDGET_GRACE_MS
+}
+
+export function allRoundsCouldHaveExpired(input: {
+  sessionStartedAt: Date | string
+  timeLimitSeconds: number | null
+  totalRounds: number
+  now: number
+}): boolean {
+  const limitMs = (input.timeLimitSeconds ?? DEFAULT_ROUND_LIMIT_SECONDS) * 1000
+  const elapsedMs = input.now - new Date(input.sessionStartedAt).getTime()
+  return elapsedMs >= limitMs * input.totalRounds * 0.9
 }

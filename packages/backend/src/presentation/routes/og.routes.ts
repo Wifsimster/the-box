@@ -3,15 +3,47 @@ import type { Request, Response } from 'express'
 import path from 'path'
 import { readFile } from 'fs/promises'
 import { fileURLToPath } from 'url'
-import { Resvg } from '@resvg/resvg-js'
+import { renderAsync } from '@resvg/resvg-js'
 import { SITE_TAGLINE } from '@the-box/types'
 import { challengeRepository } from '../../infrastructure/repositories/index.js'
 import { logger } from '../../infrastructure/logger/logger.js'
+import { createRateLimiter } from '../middleware/rate-limit.middleware.js'
 
 const router = Router()
 
 const WIDTH = 1200
 const HEIGHT = 630
+
+const PNG_CACHE_MAX = 100
+const PNG_CACHE_TTL_MS = 10 * 60_000
+
+const pngCache = new Map<string, { png: Promise<Buffer>; expiresAt: number }>()
+
+export function cachedPng(key: string, render: () => Promise<Buffer>, now = Date.now()): Promise<Buffer> {
+  const hit = pngCache.get(key)
+  if (hit && hit.expiresAt > now) {
+    pngCache.delete(key)
+    pngCache.set(key, hit)
+    return hit.png
+  }
+  const png = render()
+  pngCache.delete(key)
+  pngCache.set(key, { png, expiresAt: now + PNG_CACHE_TTL_MS })
+  png.catch(() => pngCache.delete(key))
+  const oldest = pngCache.keys().next().value
+  if (pngCache.size > PNG_CACHE_MAX && oldest !== undefined) pngCache.delete(oldest)
+  return png
+}
+
+async function renderPng(svg: string): Promise<Buffer> {
+  const rendered = await renderAsync(svg, {
+    fitTo: { mode: 'width', value: WIDTH },
+    font: { loadSystemFonts: true, defaultFontFamily: 'DejaVu Sans' },
+  })
+  return rendered.asPng()
+}
+
+router.use(createRateLimiter({ windowMs: 60_000, max: 60 }))
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const uploadsPath = path.resolve(__dirname, '..', '..', '..', '..', '..', 'uploads')
@@ -261,23 +293,20 @@ router.get('/daily.svg', async (req: Request, res: Response) => {
 router.get('/daily.png', async (req: Request, res: Response) => {
   const date = sanitizeDate(req.query.date)
   const lang = parseLang(req.query.lang)
-  const image = await loadDailyScreenshotDataUri(date)
-  const svg = buildDailySvg(date, lang, image)
+  let svg: string | null = null
 
   try {
-    const png = new Resvg(svg, {
-      fitTo: { mode: 'width', value: WIDTH },
-      font: {
-        loadSystemFonts: true,
-        defaultFontFamily: 'DejaVu Sans',
-      },
-    }).render().asPng()
+    const png = await cachedPng(`daily|${date}|${lang}`, async () => {
+      svg = buildDailySvg(date, lang, await loadDailyScreenshotDataUri(date))
+      return renderPng(svg)
+    })
 
     res.setHeader('Content-Type', 'image/png')
     res.setHeader('Cache-Control', 'public, max-age=86400, immutable')
     res.send(png)
   } catch (error) {
     logger.error({ error: String(error), date, lang }, 'og png render failed')
+    svg ??= buildDailySvg(date, lang, null)
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8')
     res.setHeader('Cache-Control', 'public, max-age=300')
     res.send(svg)
@@ -299,7 +328,7 @@ router.get('/geo-run.svg', (req: Request, res: Response) => {
   res.send(svg)
 })
 
-router.get('/geo-run.png', (req: Request, res: Response) => {
+router.get('/geo-run.png', async (req: Request, res: Response) => {
   const scores = parseGeoRunScores(req.query.scores)
   if (!scores) {
     res.status(400).json({
@@ -311,13 +340,7 @@ router.get('/geo-run.png', (req: Request, res: Response) => {
   const lang = parseLang(req.query.lang)
   const svg = buildGeoRunSvg(scores, lang)
   try {
-    const png = new Resvg(svg, {
-      fitTo: { mode: 'width', value: WIDTH },
-      font: {
-        loadSystemFonts: true,
-        defaultFontFamily: 'DejaVu Sans',
-      },
-    }).render().asPng()
+    const png = await cachedPng(`geo-run|${scores.join(',')}|${lang}`, () => renderPng(svg))
     res.setHeader('Content-Type', 'image/png')
     res.setHeader('Cache-Control', 'public, max-age=86400, immutable')
     res.send(png)

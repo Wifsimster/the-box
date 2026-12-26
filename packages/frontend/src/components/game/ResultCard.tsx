@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useGameStore } from '@/stores/gameStore'
+import { toast } from '@/lib/toast'
 import { CheckCircle, XCircle, ChevronRight, Target } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ResultGameInfo } from './ResultGameInfo'
@@ -28,10 +29,10 @@ export function ResultCard() {
     currentPosition,
     totalScreenshots,
     setGamePhase,
-    findNextUnfinished,
+    findNextOpen,
+    endGameAction,
     navigateToPosition,
     positionStates,
-    challengeId,
     isSessionCompleted,
     showCompletionChoice,
     pendingCompletionChoice,
@@ -43,9 +44,10 @@ export function ResultCard() {
 
   const nextButtonRef = useRef<HTMLButtonElement>(null)
 
-  const nextPosition = lastResult ? findNextUnfinished(currentPosition) : null
+  const nextPosition = lastResult ? findNextOpen(currentPosition) : null
+  const [isEnding, setIsEnding] = useState(false)
 
-  const handleNext = useCallback(() => {
+  const handleNext = useCallback(async () => {
     if (pendingCompletionChoice) {
       setPendingCompletionChoice(false)
       setGamePhase('playing')
@@ -54,38 +56,30 @@ export function ResultCard() {
     }
     if (nextPosition) {
       navigateToPosition(nextPosition)
-      const nextState = positionStates[nextPosition]
-      if (!nextState || nextState.status === 'not_visited') {
-        useGameStore.setState((state) => ({
-          positionStates: {
-            ...state.positionStates,
-            [nextPosition]: {
-              position: nextPosition,
-              status: 'in_progress',
-              isCorrect: false,
-            },
-          },
-        }))
-      }
       setGamePhase('playing')
-    } else {
-      const isDailyGame = challengeId !== null
-      const hasMissingGames = Object.values(positionStates).some(
-        (state) => state.status !== 'correct'
-      )
-
-      if (isDailyGame && hasMissingGames) {
-        setGamePhase('playing')
-      } else {
-        setGamePhase('challenge_complete')
-      }
+      return
+    }
+    if (isSessionCompleted) {
+      setGamePhase('challenge_complete')
+      return
+    }
+    if (isEnding) return
+    setIsEnding(true)
+    try {
+      await endGameAction()
+    } catch {
+      toast.error(t('game.endGame.error'))
+    } finally {
+      setIsEnding(false)
     }
   }, [
     nextPosition,
     navigateToPosition,
-    positionStates,
     setGamePhase,
-    challengeId,
+    isSessionCompleted,
+    isEnding,
+    endGameAction,
+    t,
     pendingCompletionChoice,
     setPendingCompletionChoice,
     setShowCompletionChoice,
@@ -95,7 +89,7 @@ export function ResultCard() {
     if (showCompletionChoice) return
     const shouldAutoNavigate = nextPosition !== null || !isSessionCompleted
     if (shouldAutoNavigate) {
-      handleNext()
+      void handleNext()
     }
   })
 
@@ -108,22 +102,21 @@ export function ResultCard() {
 
     if (!shouldAutoClose) return
 
+    let remaining = AUTO_CLOSE_SECONDS
     const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer)
-          onAutoAdvance()
-          return 0
-        }
-        return prev - 1
-      })
+      remaining -= 1
+      setCountdown(Math.max(remaining, 0))
+      if (remaining <= 0) {
+        clearInterval(timer)
+        onAutoAdvance()
+      }
     }, 1000)
 
     return () => clearInterval(timer)
   }, [lastResult, nextPosition, isSessionCompleted, showCompletionChoice])
 
   const onEnterKey = useEffectEvent(() => {
-    handleNext()
+    void handleNext()
   })
 
   useEffect(() => {
@@ -161,7 +154,7 @@ export function ResultCard() {
     if (pendingCompletionChoice) {
       return t('game.continue', 'Continue')
     }
-    if (isSessionCompleted) {
+    if (isSessionCompleted || nextPosition === null) {
       return t('game.viewResults')
     }
     if (hasSkippedPositions && nextPosition && nextPosition < currentPosition) {
@@ -189,7 +182,6 @@ export function ResultCard() {
 
       <m.div
         role="dialog"
-        aria-modal="true"
         aria-label={t('game.resultDialogLabel', 'Round result')}
         initial={{ scale: 0.9, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -213,7 +205,7 @@ export function ResultCard() {
         </div>
         <Card
           variant={isCorrect ? 'success' : 'error'}
-          className="relative border-2 p-(--card-padding) pt-6 shadow-2xl"
+          className="relative border-2 p-(--card-padding) pt-6 shadow-overlay"
         >
         <m.div
           initial={{ opacity: 0, y: -10 }}
@@ -221,7 +213,7 @@ export function ResultCard() {
           transition={{ delay: 0.1 }}
           className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 bg-muted rounded-full text-xs font-medium text-muted-foreground border border-border tabular-nums"
         >
-          {t('game.round')} {currentPosition} / {totalScreenshots}
+          {t('game.round')} {lastResult.position} / {totalScreenshots}
         </m.div>
 
         <m.div
@@ -234,7 +226,7 @@ export function ResultCard() {
             className={cn(
               "inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold",
               !isCorrect
-                ? "bg-error/20 text-error"
+                ? "bg-error/20 text-foreground"
                 : matchPrecision === 'partial'
                   ? "bg-score-mid/20 text-score-mid"
                   : "bg-success/20 text-success"
@@ -254,7 +246,7 @@ export function ResultCard() {
               )
             ) : (
               <>
-                <XCircle className="size-5" aria-hidden="true" />
+                <XCircle className="size-5 text-error" aria-hidden="true" />
                 {t('game.incorrect')}
               </>
             )}
@@ -288,7 +280,9 @@ export function ResultCard() {
             ref={nextButtonRef}
             variant="gaming"
             size="lg"
-            onClick={handleNext}
+            onClick={() => void handleNext()}
+            disabled={isEnding}
+            aria-busy={isEnding}
             className="w-full gap-2 font-bold"
           >
             {(nextPosition !== null || !isSessionCompleted) ? (

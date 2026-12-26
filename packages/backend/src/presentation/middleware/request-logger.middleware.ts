@@ -9,9 +9,11 @@ const SENSITIVE_QUERY_KEYS = new Set([
   'reset',
   'access_token',
   'refresh_token',
+  'key',
 ])
 
-function sanitizeUrl(rawUrl: string): string {
+export function sanitizeUrl(requestUrl: string): string {
+  const rawUrl = requestUrl.replace(/\/reset-password\/[^/?]+/, '/reset-password/[redacted]')
   const queryStart = rawUrl.indexOf('?')
   if (queryStart === -1) return rawUrl
   const pathOnly = rawUrl.slice(0, queryStart)

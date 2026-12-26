@@ -188,7 +188,7 @@ export function GameList() {
   return (
     <Card className="bg-card/50 backdrop-blur-sm">
       <CardHeader className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 space-y-0">
-        <CardTitle className="flex items-center gap-2 min-w-0 text-base sm:text-lg">
+        <CardTitle as="h2" className="flex items-center gap-2 min-w-0 text-base sm:text-lg">
           <span className="truncate">{t('admin.games.title')}</span>
           {gamesPagination.total > 0 && (
             <span className="text-sm font-normal text-muted-foreground shrink-0">

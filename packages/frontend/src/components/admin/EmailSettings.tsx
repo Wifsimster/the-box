@@ -100,7 +100,7 @@ export function EmailSettings() {
         <div className="flex items-center gap-3">
           <Mail className="size-5 sm:size-6 text-neon-purple shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <CardTitle className="text-base sm:text-lg">{t('admin.email.title')}</CardTitle>
+            <CardTitle as="h2" className="text-base sm:text-lg">{t('admin.email.title')}</CardTitle>
             <CardDescription className="text-xs sm:text-sm">{t('admin.email.description')}</CardDescription>
           </div>
         </div>
@@ -118,8 +118,8 @@ export function EmailSettings() {
                 </>
               ) : (
                 <>
-                  <XCircle className="size-5 text-error shrink-0" aria-hidden="true" />
-                  <span className="text-sm text-error truncate">{t('admin.email.notConfigured')}</span>
+                  <XCircle className="size-5 text-destructive shrink-0" aria-hidden="true" />
+                  <span className="text-sm text-destructive truncate">{t('admin.email.notConfigured')}</span>
                 </>
               )}
             </div>

@@ -49,7 +49,7 @@ export function TopPlayersList({ title, hint, icon, rows, lang, variant }: TopPl
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+        <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg">
           {icon}
           {title}
         </CardTitle>
@@ -105,7 +105,7 @@ export function RecentlyActiveTable({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base sm:text-lg">
+        <CardTitle as="h2" className="text-base sm:text-lg">
           {t('admin.analytics.recentlyActiveTitle')}
         </CardTitle>
         <CardDescription className="text-xs sm:text-sm">

@@ -14,6 +14,7 @@ import { SessionDetails } from '@/components/game/SessionDetails'
 import { mergeSessionResults, resolveResultsSummary } from '@/lib/sessionResults'
 import { useEffect, useState, useMemo } from 'react'
 import { gameApi } from '@/lib/api/game'
+import { gameErrorCode } from '@/lib/gameErrors'
 import type { GuessResult, GameSessionDetailsResponse } from '@/types'
 
 export default function ResultsPage() {
@@ -48,13 +49,18 @@ export default function ResultsPage() {
 
   const [sessionDetails, setSessionDetails] = useState<GameSessionDetailsResponse | null>(null)
   const [detailsFailed, setDetailsFailed] = useState(false)
+  const [isUnfinished, setIsUnfinished] = useState(false)
 
   useEffect(() => {
     if (!sessionId) return
     let cancelled = false
     gameApi.getGameSessionDetails(sessionId)
       .then(data => { if (!cancelled) setSessionDetails(data) })
-      .catch(() => { if (!cancelled) setDetailsFailed(true) })
+      .catch((err) => {
+        if (cancelled) return
+        if (gameErrorCode(err) === 'SESSION_NOT_COMPLETED') setIsUnfinished(true)
+        else setDetailsFailed(true)
+      })
     return () => { cancelled = true }
   }, [sessionId])
 
@@ -99,7 +105,7 @@ export default function ResultsPage() {
     }
   }, [clearNotifications])
 
-  if (!sessionId && results.length === 0) {
+  if (isUnfinished || (!sessionId && results.length === 0)) {
     return (
       <div className="container mx-auto flex min-h-[var(--page-h)] max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
         <div className="m-auto flex flex-col items-center gap-4 text-center">
@@ -110,7 +116,7 @@ export default function ResultsPage() {
           <Button variant="gaming" size="lg" asChild className="w-full sm:w-auto">
             <Link to={localizedPath('/play')}>
               <Play className="size-4" aria-hidden="true" />
-              {t('home.playToday')}
+              {t(isUnfinished ? 'game.continue' : 'home.playToday')}
             </Link>
           </Button>
         </div>

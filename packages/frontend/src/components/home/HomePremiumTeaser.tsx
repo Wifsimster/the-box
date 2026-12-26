@@ -39,7 +39,7 @@ export function HomePremiumTeaser({
 
         <div className="relative flex items-start gap-4 sm:gap-5 p-(--card-padding)">
           <GradientIcon
-            icon={<Sparkles className="size-5 sm:size-7 text-white" aria-hidden="true" />}
+            icon={<Sparkles className="size-5 sm:size-7 text-primary-foreground" aria-hidden="true" />}
             className="shrink-0 size-10 sm:size-14"
           />
           <div className="flex-1 min-w-0">

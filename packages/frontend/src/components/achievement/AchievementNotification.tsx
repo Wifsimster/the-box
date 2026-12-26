@@ -6,6 +6,7 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Trophy, X } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 interface AchievementToastBodyProps {
     achievement: NewlyEarnedAchievement
@@ -13,14 +14,14 @@ interface AchievementToastBodyProps {
 }
 
 const tierColors = {
-    1: 'from-warning/20 to-warning/5 border-warning/50',
-    2: 'from-primary/20 to-primary/5 border-primary/50',
-    3: 'from-neon-cyan/20 to-neon-cyan/5 border-neon-cyan/50',
+    1: 'bg-warning/10 border-warning/50',
+    2: 'bg-primary/10 border-primary/50',
+    3: 'bg-neon-cyan/10 border-neon-cyan/50',
 }
 
 export function AchievementToastBody({ achievement, toastId }: AchievementToastBodyProps) {
     const { t } = useTranslation()
-    const tierGradient = tierColors[achievement.tier as keyof typeof tierColors] || tierColors[1]
+    const [tierTint, tierBorder] = (tierColors[achievement.tier as keyof typeof tierColors] ?? tierColors[1]).split(' ')
     const localizedName = t(`achievements.items.${achievement.key}.name`, {
         defaultValue: achievement.name,
     })
@@ -29,8 +30,8 @@ export function AchievementToastBody({ achievement, toastId }: AchievementToastB
     })
 
     return (
-        <Card className={`relative w-full max-w-sm overflow-hidden border-2 bg-card bg-linear-to-br ${tierGradient} shadow-2xl`}>
-            <div className="flex items-center gap-3 py-3 pl-3 pr-1">
+        <Card className={cn('relative w-full max-w-sm overflow-hidden border-2 bg-card shadow-overlay', tierBorder)}>
+            <div className={cn('flex items-center gap-3 py-3 pl-3 pr-1', tierTint)}>
                 <m.div
                     className="text-3xl leading-none shrink-0"
                     initial={{ scale: 0.6, rotate: -10 }}

@@ -71,7 +71,7 @@ export function AvatarFramePicker({ userId, avatarUrl, userInitials }: AvatarFra
                   <AvatarFrame itemKey={itemKey}>
                     <Avatar className="size-16">
                       <AvatarImage src={avatarUrl ?? undefined} alt="" />
-                      <AvatarFallback className="bg-linear-to-br from-primary/20 to-primary/5 text-lg font-bold text-primary">
+                      <AvatarFallback className="bg-primary/15 text-lg font-bold text-primary">
                         {userInitials}
                       </AvatarFallback>
                     </Avatar>

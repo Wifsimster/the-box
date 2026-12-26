@@ -1,7 +1,8 @@
+import type { JobsOptions } from 'bullmq'
 import { db } from '../../database/connection.js'
 import { env } from '../../../config/env.js'
 import { queueLogger } from '../../logger/logger.js'
-import { geoQueue, type GeoJobData } from '../queues.js'
+import { geoQueue, manualGeoJobOptions, type GeoJobData } from '../queues.js'
 import { geoMapRepository } from '../../repositories/index.js'
 import { findRegistryEntryBySlug } from './geo-registry-import-logic.js'
 import { CAPTURE_TARGET_CANDIDATES } from '../../../domain/services/geo-metadata.service.js'
@@ -9,6 +10,16 @@ import { CAPTURE_TARGET_CANDIDATES } from '../../../domain/services/geo-metadata
 const log = queueLogger.child({ worker: 'geo-ingest-tick' })
 
 const DEFAULT_BATCH = 25
+const AUTO_FAILURE_COOLDOWN_SECONDS = 6 * 60 * 60
+
+type JobOptionsFor = (key: string) => JobsOptions
+
+const autoJobOptions: JobOptionsFor = (key) => ({
+  jobId: `auto-${key}`,
+  removeOnFail: { age: AUTO_FAILURE_COOLDOWN_SECONDS },
+})
+
+const requestedJobOptions: JobOptionsFor = (key) => manualGeoJobOptions(`manual-${key}`)
 
 interface TickRow {
   id: number
@@ -39,6 +50,7 @@ export async function runGeoIngestTick(
   batchSize = DEFAULT_BATCH,
   gameId?: number,
 ): Promise<IngestTickResult> {
+  const jobOptions = gameId === undefined ? autoJobOptions : requestedJobOptions
   const params: Array<number | null> =
     gameId === undefined ? [null, batchSize] : [gameId, null]
   const rows = await db
@@ -96,7 +108,7 @@ export async function runGeoIngestTick(
   const rawgEnabled = Boolean(env.RAWG_API_KEY)
 
   for (const row of rows) {
-    const enqueued = await enqueueAllEligibleMapImports(row)
+    const enqueued = await enqueueAllEligibleMapImports(row, jobOptions)
     registryEnqueued += enqueued.registry
     fandomEnqueued += enqueued.fandom
     strategyWikiEnqueued += enqueued.strategywiki
@@ -118,7 +130,7 @@ export async function runGeoIngestTick(
               geoMapId: map.id,
               steamAppId: row.steam_app_id,
             },
-            { jobId: `auto-steam-${row.id}-${map.id}` },
+            jobOptions(`steam-${row.id}-${map.id}`),
           )
           steamEnqueued++
         }
@@ -136,7 +148,7 @@ export async function runGeoIngestTick(
               geoMapId: map.id,
               rawgId: row.rawg_id,
             },
-            { jobId: `auto-rawg-${row.id}-${map.id}` },
+            jobOptions(`rawg-${row.id}-${map.id}`),
           )
           rawgEnqueued++
         }
@@ -180,7 +192,10 @@ interface TierEnqueueTally {
   wikidata: number
 }
 
-async function enqueueAllEligibleMapImports(row: TickRow): Promise<TierEnqueueTally> {
+async function enqueueAllEligibleMapImports(
+  row: TickRow,
+  jobOptions: JobOptionsFor,
+): Promise<TierEnqueueTally> {
   const tally: TierEnqueueTally = {
     registry: 0,
     fandom: 0,
@@ -196,7 +211,7 @@ async function enqueueAllEligibleMapImports(row: TickRow): Promise<TierEnqueueTa
       await geoQueue.add(
         'import-registry-map',
         { kind: 'import-registry-map', gameId: row.id, entry },
-        { jobId: `auto-registry-${row.id}` },
+        jobOptions(`registry-${row.id}`),
       )
       tally.registry++
     }
@@ -215,7 +230,7 @@ async function enqueueAllEligibleMapImports(row: TickRow): Promise<TierEnqueueTa
         wikiSubdomain: row.wiki_subdomain,
         pageTitle: row.wiki_page_title,
       },
-      { jobId: `auto-fandom-${row.id}` },
+      jobOptions(`fandom-${row.id}`),
     )
     tally.fandom++
   }
@@ -229,7 +244,7 @@ async function enqueueAllEligibleMapImports(row: TickRow): Promise<TierEnqueueTa
         gameName: row.name,
         slug: row.slug,
       },
-      { jobId: `auto-strategywiki-${row.id}` },
+      jobOptions(`strategywiki-${row.id}`),
     )
     tally.strategywiki++
   }
@@ -243,7 +258,7 @@ async function enqueueAllEligibleMapImports(row: TickRow): Promise<TierEnqueueTa
         gameName: row.name,
         slug: row.slug,
       },
-      { jobId: `auto-fextralife-${row.id}` },
+      jobOptions(`fextralife-${row.id}`),
     )
     tally.fextralife++
   }
@@ -256,7 +271,7 @@ async function enqueueAllEligibleMapImports(row: TickRow): Promise<TierEnqueueTa
         gameId: row.id,
         wandUrl: `https://wand.com/maps/${encodeURIComponent(row.slug)}`,
       },
-      { jobId: `auto-wand-${row.id}` },
+      jobOptions(`wand-${row.id}`),
     )
     tally.wand++
   }
@@ -265,7 +280,7 @@ async function enqueueAllEligibleMapImports(row: TickRow): Promise<TierEnqueueTa
     await geoQueue.add(
       'import-wikidata-map',
       { kind: 'import-wikidata-map', gameId: row.id, wikidataQid: row.wikidata_qid },
-      { jobId: `auto-wikidata-${row.id}` },
+      jobOptions(`wikidata-${row.id}`),
     )
     tally.wikidata++
   }
@@ -425,6 +440,6 @@ export async function enqueueSingleTierImport(
   const plan = await TIER_JOB_BUILDERS[source](game)
   if ('reason' in plan) return { enqueued: false, reason: plan.reason }
 
-  await geoQueue.add(plan.name, plan.data, { jobId })
+  await geoQueue.add(plan.name, plan.data, manualGeoJobOptions(jobId))
   return { enqueued: true, jobId }
 }

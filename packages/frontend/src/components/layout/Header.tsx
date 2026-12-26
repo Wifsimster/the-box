@@ -80,7 +80,7 @@ function NavItemLink({
             [
               'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-foreground/25',
               'after:origin-center after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100',
-              'after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:after:transition-none',
+              'after:transition-transform after:duration-(--duration-fast) after:ease-out motion-reduce:after:transition-none',
             ],
           variant === 'drawer' && isActive && 'bg-primary/10',
         )
@@ -153,7 +153,7 @@ function NavActiveIndicator() {
       className={cn(
         'pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-primary',
         animate &&
-          'transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none',
+          'transition-[transform,width,opacity] duration-(--duration-normal) ease-out motion-reduce:transition-none',
       )}
       style={{
         width: bar?.width ?? 0,
@@ -322,12 +322,16 @@ export function Header() {
   const closeRewardModal = useDailyLoginStore((state) => state.closeModal)
   const billingEntitlement = useBillingStore((state) => state.entitlement)
   const fetchBillingEntitlement = useBillingStore((state) => state.fetchEntitlement)
+  const resetBilling = useBillingStore((state) => state.reset)
   const isPremium = Boolean(billingEntitlement?.isPremium)
   const showPremiumUpsell = !isPremium
 
+  const userId = session?.user?.id
+
   useEffect(() => {
-    void fetchBillingEntitlement()
-  }, [fetchBillingEntitlement, session?.user?.id])
+    if (userId) void fetchBillingEntitlement()
+    else resetBilling()
+  }, [fetchBillingEntitlement, resetBilling, userId])
 
   const handleMobileMenuChange = (open: boolean) => {
     if (open && isRewardModalOpen) {
@@ -359,10 +363,10 @@ export function Header() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full border-b transition-colors duration-200',
+        'sticky top-0 z-50 w-full border-b transition-colors duration-(--duration-fast)',
         'pt-[env(safe-area-inset-top)]',
         isScrolled
-          ? 'border-border/40 bg-background shadow-md shadow-black/20'
+          ? 'border-border/40 bg-background shadow-cta'
           : 'border-border/20 bg-background',
       )}
     >
@@ -474,7 +478,7 @@ export function Header() {
                 <Button variant="ghost" size="sm" asChild>
                   <Link to={localizedPath('/login')}>{t('common.login')}</Link>
                 </Button>
-                <Button variant="gaming" size="sm" asChild>
+                <Button variant="outline" size="sm" asChild>
                   <Link to={localizedPath('/register')}>{t('common.register')}</Link>
                 </Button>
               </>
@@ -494,7 +498,7 @@ export function Header() {
                     <AvatarFrame itemKey={avatarFrame}>
                       <Avatar className={cn('size-7', !avatarFrame && 'ring-1 ring-neon-purple/50')}>
                         <AvatarImage src={avatarUrl ?? undefined} alt="" className="object-cover" />
-                        <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink text-xs font-bold text-white">
+                        <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink text-xs font-bold text-primary-foreground">
                           {displayName?.[0]?.toUpperCase() ?? <User className="size-4" aria-hidden="true" />}
                         </AvatarFallback>
                       </Avatar>

@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Share2, Star, X, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+    ResponsiveDialog,
+    ResponsiveDialogContent,
+    ResponsiveDialogTitle,
+} from '@/components/ui/responsive-dialog'
 import { useCountUp } from '@/hooks/useCountUp'
 import { GEO_ROUND_MAX, geoScoreTier } from '@/lib/geo-score-tiers'
 import { RUN_LENGTH } from '@/stores/geoFreePlayStore'
@@ -39,18 +44,6 @@ export function RunRecap({
     const animatedTotal = useCountUp(total, 700)
     const [copied, setCopied] = useState(false)
 
-    const primaryRef = useRef<HTMLButtonElement>(null)
-    useEffect(() => {
-        primaryRef.current?.focus()
-    }, [])
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose()
-        }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-    }, [onClose])
-
     const share = async () => {
         const lang = language.toLowerCase().startsWith('fr') ? 'fr' : 'en'
         const shareUrl = `${window.location.origin}/share/geo-run?scores=${scores.join(',')}&lang=${lang}`
@@ -74,21 +67,14 @@ export function RunRecap({
     }
 
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/80 p-4 pb-[max(env(safe-area-inset-bottom),1rem)] backdrop-blur-sm sm:items-center"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="geo-run-recap-title"
-        >
-            <div
-                className="w-full max-w-sm rounded-2xl border border-neon-cyan/40 bg-card p-5 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-300 sm:p-6"
-            >
+        <ResponsiveDialog open onOpenChange={(open) => !open && onClose()}>
+            <ResponsiveDialogContent className="block text-center sm:max-w-sm">
                 <div className="mx-auto mb-3 w-fit rounded-full bg-neon-cyan/10 p-3">
                     <Zap className="size-6 text-neon-cyan" aria-hidden />
                 </div>
-                <h2 id="geo-run-recap-title" className="text-lg font-semibold">
+                <ResponsiveDialogTitle>
                     {t('geo.play.run.recapTitle', 'Run complete!')}
-                </h2>
+                </ResponsiveDialogTitle>
 
                 <p className="sr-only">
                     {t('geo.play.run.recapAria', {
@@ -157,7 +143,6 @@ export function RunRecap({
 
                 <div className="mt-6 flex flex-col gap-2">
                     <Button
-                        ref={primaryRef}
                         type="button"
                         onClick={onNewRun}
                         variant="gaming"
@@ -195,7 +180,7 @@ export function RunRecap({
                         {t('geo.play.run.close', 'Back to free play')}
                     </Button>
                 </div>
-            </div>
-        </div>
+            </ResponsiveDialogContent>
+        </ResponsiveDialog>
     )
 }

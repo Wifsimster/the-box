@@ -21,7 +21,7 @@ export function ChallengeCompleteScreen({
   isResetting: boolean
   onResetSession: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { localizedPath } = useLocalizedPath()
   const totalHintPenalties = guessResults.reduce(
     (sum, result) => sum + (result.hintPenalty || 0) + (result.letterPenalty || 0),
@@ -61,7 +61,7 @@ export function ChallengeCompleteScreen({
             <Globe className="size-5 shrink-0" aria-hidden="true" />
             <span className="text-sm sm:text-lg">
               {t('game.worldTotal')}:{' '}
-              <span className="font-bold text-foreground">{worldScore.toLocaleString()}</span> pts
+              <span className="font-bold text-foreground">{worldScore.toLocaleString(i18n.language)}</span> pts
             </span>
           </m.div>
         )}

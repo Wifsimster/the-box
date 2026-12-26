@@ -42,12 +42,14 @@ colors:
     score-low: "#f97316"
     medal-gold: "#fbbf24"
     medal-silver: "#94a3b8"
-    medal-bronze: "#b45309"
+    medal-bronze: "#d97a3a"
     border-interactive: "oklch(0.7 0.25 300 / 0.5)"
+    scrim: "oklch(0.09 0.03 283.713)"
+    on-scrim: "oklch(0.984 0.003 247.858)"
     table-row-hover: "oklch(0.25 0.04 280 / 0.3)"
 typography:
-  sans: "'Inter', system-ui, -apple-system, sans-serif"
-  mono: "'JetBrains Mono', monospace"
+  sans: "'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif"
+  mono: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace"
   scale: tailwind-default
 rounded:
   base: 0.625rem
@@ -94,8 +96,7 @@ marque (`--brand-*`) n'est jamais re-peint.
 
 ## Colors
 
-Source : `packages/frontend/src/index.css` (`:root`, l. 5–127 ; `@theme inline`,
-l. 163–242). Tailwind v4, aucun `tailwind.config`.
+Source : `packages/frontend/src/index.css` (`:root` et `@theme inline`). Tailwind v4, aucun `tailwind.config`.
 
 ### Rôles shadcn (sombre, défaut)
 
@@ -110,7 +111,7 @@ l. 163–242). Tailwind v4, aucun `tailwind.config`.
 | `--muted-foreground` | `oklch(0.78 0.035 283.713)` | Texte secondaire (relevé de 0.704 pour l'AA) |
 | `--destructive` | `oklch(0.704 0.191 22.216)` | Erreurs shadcn |
 | `--destructive-foreground` | `oklch(0.208 0.042 283.713)` | Texte sur destructive (6,19:1) |
-| `--border` | `oklch(1 0 0 / 10%)` | Bordure par défaut (`*` l. 244) |
+| `--border` | `oklch(1 0 0 / 10%)` | Bordure par défaut (`*`) |
 | `--input` | `oklch(1 0 0 / 15%)` | Bordure de champ |
 | `--ring` | `oklch(0.78 0.18 320)` | Focus |
 | `--chart-1…5` | `oklch(0.702 0.183 293.541)`, `oklch(0.696 0.17 162.48)`, `oklch(0.769 0.188 70.08)`, `oklch(0.627 0.265 303.9)`, `oklch(0.645 0.246 16.439)` | Graphiques uniquement |
@@ -123,11 +124,11 @@ l. 163–242). Tailwind v4, aucun `tailwind.config`.
 | Néons | `--neon-purple` `#a855f7`, `--neon-pink` `#f472b6`, `--neon-blue` `#3b82f6`, `--neon-cyan` `#06b6d4` | Accents de jeu, avec parcimonie. Dégradés autorisés : `from-neon-purple to-neon-pink`, la même à `/20`, `from-neon-blue to-neon-cyan` (`docs/ui-tokens.md`). |
 | Statut | `--success` `#22c55e`, `--warning` `#eab308`, `--error` `#ef4444` | `error` pour les surfaces de jeu (mauvaise réponse), `destructive` pour les états shadcn. |
 | Score | `--score-high` = `--success`, `--score-mid` = `--warning`, `--score-low` `#f97316` | Échelle de qualité. |
-| Médailles | `--medal-gold` `#fbbf24`, `--medal-silver` `#94a3b8`, `--medal-bronze` `#b45309` | Podium uniquement. |
+| Médailles | `--medal-gold` `#fbbf24`, `--medal-silver` `#94a3b8`, `--medal-bronze` `#d97a3a` | Podium uniquement. |
 | Interaction | `--border-interactive` `oklch(0.7 0.25 300 / 0.5)`, `--table-row-hover` `oklch(0.25 0.04 280 / 0.3)` | Survol de carte, survol de ligne admin. |
-| Aperçus de thème | `--theme-swatch-*-from/to` (l. 115–126) | Sélecteur de thème uniquement, jamais redéfinis. |
+| Aperçus de thème | `--theme-swatch-*-from/to` | Sélecteur de thème uniquement, jamais redéfinis. |
 
-### Thèmes Premium (`index.css` l. 482–549)
+### Thèmes Premium (`index.css`)
 
 | `data-theme` | `--primary` | `--ring` | `--neon-purple` / `--neon-pink` |
 | --- | --- | --- | --- |
@@ -148,8 +149,8 @@ l. 163–242). Tailwind v4, aucun `tailwind.config`.
 
 | Token | Valeur | Source |
 | --- | --- | --- |
-| `--font-sans` | `'Inter', system-ui, -apple-system, sans-serif` | `index.css` l. 210 |
-| `--font-mono` | `'JetBrains Mono', monospace` | `index.css` l. 211 |
+| `--font-sans` | `'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif` | `index.css`, `main.tsx` (Fontsource) |
+| `--font-mono` | `'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace` | `index.css`, `main.tsx` (Fontsource) |
 
 Échelle de tailles et de graisses : celle de Tailwind par défaut, aucun
 `--text-*` personnalisé. Conventions observées : boutons `text-sm font-medium`
@@ -176,14 +177,14 @@ plus clair que `background`) et par les **halos**.
 
 | Token | Valeur | Usage |
 | --- | --- | --- |
-| `--glow-sm` | `0 0 10px oklch(0.7 0.25 300 / 0.3)` | Survol léger, items de liste |
-| `--glow-md` | `0 0 20px oklch(0.7 0.25 300 / 0.4)` | Survol de carte interactive, CTA |
-| `--glow-lg` | `0 0 30px oklch(0.7 0.25 300 / 0.5)` | Révélation de palier, moments héros |
+| `--glow-sm` | `0 0 10px` + `--neon-purple` 30 % | Survol léger, items de liste |
+| `--glow-md` | `0 0 20px` + `--neon-purple` 40 % | Survol de carte interactive, CTA |
+| `--glow-lg` | `0 0 30px` + `--neon-purple` 50 % | Révélation de palier, moments héros |
 | `--glow-success` | `0 0 20px oklch(0.75 0.2 145 / 0.5)` | Bonne réponse |
 | `--glow-warning` | `0 0 20px oklch(0.8 0.15 85 / 0.5)` | Avertissement |
 | `--glow-error` | `0 0 20px oklch(0.7 0.22 25 / 0.5)` | Mauvaise réponse |
-| `--glow-pink-sm` | `0 0 12px oklch(0.72 0.2 350 / 0.4)` | Tuile de carte sélectionnée |
-| `--glow-pink-lg` | `0 0 40px -12px oklch(0.72 0.2 350 / 0.45)` | Carte tarifaire mise en avant |
+| `--glow-pink-sm` | `0 0 12px` + `--neon-pink` 40 % | Tuile de carte sélectionnée |
+| `--glow-pink-lg` | `0 0 40px -12px` + `--neon-pink` 45 % | Carte tarifaire mise en avant |
 | `--shadow-lift` | `0 10px 30px oklch(0 0 0 / 0.3)` | Presets Framer Motion (`src/lib/animations.ts`) |
 | `--shadow-raised` | valeurs de `shadow-sm` Tailwind | Card, Button (`shadow-raised`) |
 | `--shadow-cta` | valeurs de `shadow-lg` Tailwind | Button `gaming` au repos (`shadow-cta`) |
@@ -220,7 +221,7 @@ suit `--ring` (donc le thème Premium actif).
 
 Boutons : `hover:scale-[1.02] active:scale-[0.98]` (`gaming` : 1.03).
 `prefers-reduced-motion: reduce` ramène toutes les durées à `0.01ms`
-(`index.css` l. 449–471).
+(`index.css`).
 
 ## Components
 
@@ -267,6 +268,4 @@ pour la hauteur des contrôles. Unités `dvh`, insets `env(safe-area-inset-*)`,
 
 ## Known Gaps
 
-Écarts constatés dans le code, non corrigés ici.
-
-1. **Polices jamais chargées** : ni `@font-face`, ni Fontsource, ni Google Fonts pour Inter et JetBrains Mono. Le rendu tombe sur `system-ui` / la mono système sauf si la police est installée localement.
+Aucun écart connu.

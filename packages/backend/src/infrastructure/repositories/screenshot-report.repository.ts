@@ -31,6 +31,8 @@ export interface SubmitReportOutcome {
 
 export const REPORT_DEACTIVATION_THRESHOLD = 3
 
+export const MIN_ACTIVE_GAMES = 30
+
 export const screenshotReportRepository = {
   async submit(args: SubmitReportArgs): Promise<SubmitReportOutcome> {
     if (
@@ -60,8 +62,10 @@ export const screenshotReportRepository = {
         : { column: 'geo_screenshot_candidate_id', value: args.geoScreenshotCandidateId! }
 
       const countRow = await trx('screenshot_reports')
-        .where(target.column, target.value)
-        .count<{ count: string }[]>('id as count')
+        .join('user', 'user.id', 'screenshot_reports.user_id')
+        .where(`screenshot_reports.${target.column}`, target.value)
+        .whereRaw('COALESCE("user"."isAnonymous", false) = false')
+        .count<{ count: string }[]>('screenshot_reports.id as count')
         .first()
       const reportCount = Number(countRow?.count ?? 0)
 
@@ -262,13 +266,24 @@ interface ReasonBreakdownRow {
   count: number
 }
 
+async function canDeactivateScreenshot(trx: Knex.Transaction, screenshotId: number): Promise<boolean> {
+  const row = await trx('screenshots')
+    .where('is_active', true)
+    .whereNot('id', screenshotId)
+    .countDistinct<{ count: string }[]>('game_id as count')
+    .first()
+  const allowed = Number(row?.count ?? 0) >= MIN_ACTIVE_GAMES
+  if (!allowed) log.warn({ screenshotId }, 'deactivation skipped: active pool too small')
+  return allowed
+}
+
 async function deactivateTarget(
   trx: Knex.Transaction,
   args: SubmitReportArgs,
 ): Promise<boolean> {
   let flipped = false
 
-  if (args.screenshotId != null) {
+  if (args.screenshotId != null && (await canDeactivateScreenshot(trx, args.screenshotId))) {
     const updated = await trx('screenshots')
       .where({ id: args.screenshotId, is_active: true })
       .update({ is_active: false })
@@ -287,7 +302,10 @@ async function deactivateTarget(
           .update({ is_active: false })
         flipped = true
       }
-      if (candidate.screenshot_id != null) {
+      if (
+        candidate.screenshot_id != null &&
+        (await canDeactivateScreenshot(trx, candidate.screenshot_id))
+      ) {
         const updated = await trx('screenshots')
           .where({ id: candidate.screenshot_id, is_active: true })
           .update({ is_active: false })

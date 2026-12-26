@@ -57,42 +57,6 @@ export const geoContributorRepository = {
     return row ? mapStats(row) : null
   },
 
-  async bumpCounters(args: {
-    userId: string
-    submittedDelta: number
-    acceptedDelta: number
-    rejectedDelta: number
-  }): Promise<void> {
-    log.debug(args, 'bumpCounters')
-
-    await db.raw(
-      `
-      INSERT INTO geo_contributor_stats
-        (user_id, total_submitted, total_accepted, total_rejected, accuracy, updated_at)
-      VALUES (?, ?, ?, ?, CASE WHEN ? = 0 THEN 0 ELSE ?::float / ? END, NOW())
-      ON CONFLICT (user_id) DO UPDATE SET
-        total_submitted = geo_contributor_stats.total_submitted + EXCLUDED.total_submitted,
-        total_accepted  = geo_contributor_stats.total_accepted  + EXCLUDED.total_accepted,
-        total_rejected  = geo_contributor_stats.total_rejected  + EXCLUDED.total_rejected,
-        accuracy = CASE
-          WHEN (geo_contributor_stats.total_submitted + EXCLUDED.total_submitted) = 0 THEN 0
-          ELSE (geo_contributor_stats.total_accepted + EXCLUDED.total_accepted)::float
-               / (geo_contributor_stats.total_submitted + EXCLUDED.total_submitted)
-        END,
-        updated_at = NOW()
-      `,
-      [
-        args.userId,
-        args.submittedDelta,
-        args.acceptedDelta,
-        args.rejectedDelta,
-        args.submittedDelta,
-        args.acceptedDelta,
-        args.submittedDelta,
-      ],
-    )
-  },
-
   async setTier(userId: string, tier: GeoContributorTier): Promise<void> {
     log.info({ userId, tier }, 'setTier')
     await db('geo_contributor_stats')

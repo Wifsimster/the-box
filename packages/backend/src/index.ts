@@ -11,7 +11,8 @@ import { logger } from './infrastructure/logger/logger.js'
 import { registerScheduledJobs } from './bootstrap/scheduled-jobs.js'
 import healthRoutes from './presentation/routes/health.routes.js'
 import shareRoutes from './presentation/routes/share.routes.js'
-import { requestLogger } from './presentation/middleware/request-logger.middleware.js'
+import { requestLogger, sanitizeUrl } from './presentation/middleware/request-logger.middleware.js'
+import { createSecurityHeaders } from './presentation/middleware/security-headers.middleware.js'
 import { adminMiddleware } from './presentation/middleware/auth.middleware.js'
 import { createRateLimiter } from './presentation/middleware/rate-limit.middleware.js'
 import { Pool } from 'pg'
@@ -81,6 +82,9 @@ logger.info(
 const app = express()
 
 app.set('trust proxy', 1)
+app.disable('x-powered-by')
+
+app.use(createSecurityHeaders({ production: env.NODE_ENV === 'production' }))
 
 app.use(cors({
   origin: env.CORS_ORIGIN,
@@ -89,8 +93,8 @@ app.use(cors({
 
 app.use('/api/billing/webhook', billingWebhookRoutes)
 
-app.use(express.json({ limit: '256kb' }))
-app.use(express.urlencoded({ extended: true, limit: '256kb' }))
+app.use(express.json({ limit: '256kb', inflate: false }))
+app.use(express.urlencoded({ extended: true, limit: '256kb', inflate: false }))
 
 const dbPool = new Pool({
   connectionString: env.DATABASE_URL,
@@ -142,14 +146,32 @@ app.delete('/api/auth/admin/delete-user', adminMiddleware, async (req, res) => {
   }
 })
 
-app.use('/api/auth/forgot-password', createRateLimiter({ windowMs: 15 * 60_000, max: 5 }))
+const PASSWORD_RESET_MESSAGE =
+  'If this email exists in our system, check your email for the reset link'
+
+app.use('/api/auth/request-password-reset', createRateLimiter({ windowMs: 15 * 60_000, max: 5 }))
+app.use(
+  '/api/auth/request-password-reset',
+  createRateLimiter({
+    windowMs: 60 * 60_000,
+    max: 5,
+    key: (req) => {
+      const email = (req.body as { email?: unknown } | undefined)?.email
+      return typeof email === 'string' ? `email:${email.trim().toLowerCase()}` : `ip:${req.ip}`
+    },
+    logKey: false,
+    onLimit: (res) => {
+      res.json({ status: true, message: PASSWORD_RESET_MESSAGE })
+    },
+  }),
+)
 app.use('/api/auth/send-verification-email', createRateLimiter({ windowMs: 15 * 60_000, max: 5 }))
 app.use('/api/auth/sign-up', createRateLimiter({ windowMs: 15 * 60_000, max: 10 }))
 
 app.use('/api/auth', (req, res, next) => {
   try {
     toNodeHandler(auth)(req, res).catch((error: Error) => {
-      logger.error({ error: error.message, stack: error.stack, url: req.url }, 'better-auth error')
+      logger.error({ error: error.message, stack: error.stack, url: sanitizeUrl(req.originalUrl) }, 'better-auth error')
       res.status(500).json({
         success: false,
         error: {
@@ -159,7 +181,7 @@ app.use('/api/auth', (req, res, next) => {
       })
     })
   } catch (error) {
-    logger.error({ error: String(error), url: req.url }, 'better-auth sync error')
+    logger.error({ error: String(error), url: sanitizeUrl(req.originalUrl) }, 'better-auth sync error')
     next(error)
   }
 })
@@ -223,13 +245,25 @@ app.use((_req, res) => {
   res.sendFile(path.join(frontendPath, 'index.html'))
 })
 
-app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+app.use((err: Error & { status?: number }, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) {
+    next(err)
+    return
+  }
+  if (err.status && err.status >= 400 && err.status < 500) {
+    logger.warn({ error: err.message, status: err.status, method: req.method, url: sanitizeUrl(req.url) }, 'bad request')
+    res.status(err.status).json({
+      success: false,
+      error: { code: 'BAD_REQUEST', message: 'Invalid request' },
+    })
+    return
+  }
   logger.error(
     {
       error: err.message,
       stack: env.NODE_ENV === 'development' ? err.stack : undefined,
       method: req.method,
-      url: req.url,
+      url: sanitizeUrl(req.url),
     },
     'unhandled error'
   )
@@ -241,6 +275,10 @@ app.use((err: Error, req: express.Request, res: express.Response, _next: express
     },
   })
 })
+
+const HTTP_DRAIN_MS = 3_000
+const WORKER_DRAIN_MS = 6_000
+const CLOSE_MS = 1_000
 
 async function start(): Promise<void> {
   logger.info({ env: env.NODE_ENV }, 'starting server')
@@ -283,7 +321,7 @@ async function start(): Promise<void> {
     shuttingDown = true
     logger.info({ signal }, 'received shutdown signal, draining connections')
 
-    const closeWithTimeout = <T,>(label: string, op: () => Promise<T>, ms = 8000) =>
+    const closeWithTimeout = <T,>(label: string, op: () => Promise<T>, ms: number) =>
       Promise.race([
         op().catch((err) => logger.warn({ err: String(err), label }, 'shutdown step failed')),
         new Promise<void>((resolve) =>
@@ -294,41 +332,35 @@ async function start(): Promise<void> {
         ),
       ])
 
-    await closeWithTimeout(
-      'httpServer',
-      () => new Promise<void>((resolve) => httpServer.close(() => resolve()))
-    )
-    if (io) {
-      await closeWithTimeout('socket.io', () => new Promise<void>((resolve) => io.close(() => resolve())))
+    const drainHttp = async () => {
+      const closed = new Promise<void>((resolve) => httpServer.close(() => resolve()))
+      if (io) void io.close()
+      httpServer.closeIdleConnections()
+      const force = setTimeout(() => httpServer.closeAllConnections(), HTTP_DRAIN_MS)
+      await closed
+      clearTimeout(force)
     }
 
     await Promise.all([
-      closeWithTimeout('importWorker.pause', () => importWorker.pause()),
-      closeWithTimeout('geoWorker.pause', () => geoWorker.pause()),
-      closeWithTimeout('pushWorker.pause', () => pushWorker.pause()),
-      closeWithTimeout('webhookWorker.pause', () => webhookWorker.pause()),
-      closeWithTimeout('describeGuessWorker.pause', () => describeGuessWorker.pause()),
-    ])
-
-    await Promise.all([
-      closeWithTimeout('importWorker', () => importWorker.close(), 15_000),
-      closeWithTimeout('geoWorker', () => geoWorker.close(), 15_000),
-      closeWithTimeout('pushWorker', () => pushWorker.close(), 15_000),
-      closeWithTimeout('webhookWorker', () => webhookWorker.close(), 15_000),
-      closeWithTimeout('describeGuessWorker', () => describeGuessWorker.close(), 15_000),
+      closeWithTimeout('httpServer', drainHttp, WORKER_DRAIN_MS),
+      closeWithTimeout('importWorker', () => importWorker.close(), WORKER_DRAIN_MS),
+      closeWithTimeout('geoWorker', () => geoWorker.close(), WORKER_DRAIN_MS),
+      closeWithTimeout('pushWorker', () => pushWorker.close(), WORKER_DRAIN_MS),
+      closeWithTimeout('webhookWorker', () => webhookWorker.close(), WORKER_DRAIN_MS),
+      closeWithTimeout('describeGuessWorker', () => describeGuessWorker.close(), WORKER_DRAIN_MS),
     ])
     await Promise.all([
-      closeWithTimeout('importQueue', () => importQueue.close()),
-      closeWithTimeout('geoQueue', () => geoQueue.close()),
-      closeWithTimeout('pushQueue', () => pushQueue.close()),
-      closeWithTimeout('webhookQueue', () => webhookQueue.close()),
-      closeWithTimeout('describeGuessQueue', () => describeGuessQueue.close()),
-      closeWithTimeout('importQueueEvents', () => importQueueEvents.close()),
-      closeWithTimeout('geoQueueEvents', () => geoQueueEvents.close()),
-      closeWithTimeout('pushQueueEvents', () => pushQueueEvents.close()),
-      closeWithTimeout('webhookQueueEvents', () => webhookQueueEvents.close()),
+      closeWithTimeout('importQueue', () => importQueue.close(), CLOSE_MS),
+      closeWithTimeout('geoQueue', () => geoQueue.close(), CLOSE_MS),
+      closeWithTimeout('pushQueue', () => pushQueue.close(), CLOSE_MS),
+      closeWithTimeout('webhookQueue', () => webhookQueue.close(), CLOSE_MS),
+      closeWithTimeout('describeGuessQueue', () => describeGuessQueue.close(), CLOSE_MS),
+      closeWithTimeout('importQueueEvents', () => importQueueEvents.close(), CLOSE_MS),
+      closeWithTimeout('geoQueueEvents', () => geoQueueEvents.close(), CLOSE_MS),
+      closeWithTimeout('pushQueueEvents', () => pushQueueEvents.close(), CLOSE_MS),
+      closeWithTimeout('webhookQueueEvents', () => webhookQueueEvents.close(), CLOSE_MS),
     ])
-    await closeWithTimeout('db', () => db.destroy())
+    await closeWithTimeout('db', () => db.destroy(), CLOSE_MS)
 
     logger.info('shutdown complete')
     process.exit(0)

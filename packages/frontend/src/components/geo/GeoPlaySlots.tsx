@@ -251,7 +251,7 @@ function ResetZoomButton() {
         <button
             type="button"
             onClick={() => resetTransform()}
-            className="absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white shadow backdrop-blur min-h-11 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+            className="absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-full bg-scrim/60 px-3 py-1.5 text-xs text-on-scrim shadow backdrop-blur min-h-11 hover:bg-scrim/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
             aria-label={t('geo.play.resetZoom', 'Reset zoom')}
         >
             <RefreshCw className="size-3" aria-hidden />
@@ -363,13 +363,13 @@ export function ResultSheet({
             aria-live="polite"
             aria-atomic="true"
             className={cn(
-                'block mx-auto max-w-md rounded-2xl border bg-black/80 px-4 py-3.5 backdrop-blur',
-                'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-300',
+                'block mx-auto max-w-md rounded-2xl border bg-scrim/80 px-4 py-3.5 backdrop-blur',
+                'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-(--duration-normal)',
                 wrongMap
                     ? 'border-destructive/60'
                     : tier === 'high'
                       ? 'border-success/50'
-                      : 'border-white/15',
+                      : 'border-on-scrim/15',
             )}
             style={
                 !wrongMap && tier === 'high'
@@ -384,7 +384,7 @@ export function ResultSheet({
                     percent: distancePct,
                 })}
             </span>
-            <div aria-hidden className="text-white">
+            <div aria-hidden className="text-on-scrim">
                 <div className="flex items-end justify-between gap-3">
                     <div className="flex items-center gap-2">
                         <Trophy
@@ -401,7 +401,7 @@ export function ResultSheet({
                         <span
                             className={cn(
                                 'text-xs font-semibold',
-                                wrongMap ? 'text-white/70' : TIER_TEXT_CLASS[tier],
+                                wrongMap ? 'text-on-scrim/70' : TIER_TEXT_CLASS[tier],
                             )}
                         >
                             {wrongMap
@@ -409,17 +409,17 @@ export function ResultSheet({
                                 : t(TIER_LABEL_KEY[tier][0], TIER_LABEL_KEY[tier][1])}
                         </span>
                     </div>
-                    <span className="text-xs text-white/70">
+                    <span className="text-xs text-on-scrim/70">
                         {t('geo.play.result.fromTarget', {
                             defaultValue: '{{percent}}% from the target',
                             percent: distancePct,
                         })}
                     </span>
                 </div>
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-on-scrim/10">
                     <div
                         className={cn(
-                            'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500',
+                            'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-(--duration-slow)',
                             TIER_BG_CLASS[tier],
                         )}
                         style={{
@@ -427,7 +427,7 @@ export function ResultSheet({
                         }}
                     />
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-white/70">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-on-scrim/70">
                     <span className="inline-flex items-center gap-1">
                         <MapPin className="size-3 text-neon-pink" />
                         {t('geo.daily.pinCount', { count: pinCount })}
@@ -550,11 +550,11 @@ export function ContextHeader({
     const { t } = useTranslation()
     const [confirmEndRun, setConfirmEndRun] = useState(false)
     return (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-white/80">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-on-scrim/80">
             <button
                 type="button"
                 onClick={onChangeGame}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 min-h-11 px-3 py-2 hover:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                className="inline-flex items-center gap-1.5 rounded-full border border-on-scrim/20 bg-scrim/40 min-h-11 px-3 py-2 hover:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
             >
                 <Gamepad2 className="size-3.5" aria-hidden />
                 <span className="max-w-[14rem] truncate" lang={gameLabel ? 'en' : undefined}>
@@ -565,7 +565,7 @@ export function ContextHeader({
                 <button
                     type="button"
                     onClick={onChangeMap}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 min-h-11 px-3 py-2 hover:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-on-scrim/20 bg-scrim/40 min-h-11 px-3 py-2 hover:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
                 >
                     <MapIcon className="size-3.5" aria-hidden />
                     <span className="max-w-[14rem] truncate" lang={mapLabel ? 'en' : undefined}>
@@ -574,7 +574,7 @@ export function ContextHeader({
                 </button>
             )}
             {run ? (
-                <span className="inline-flex items-center gap-0.5 rounded-full border border-neon-cyan/40 bg-black/40 pl-3 pr-1 text-neon-cyan">
+                <span className="inline-flex items-center gap-0.5 rounded-full border border-neon-cyan/40 bg-scrim/40 pl-3 pr-1 text-neon-cyan">
                     <Zap className="size-3.5" aria-hidden />
                     <span className="ml-1 tabular-nums">
                         {t('geo.play.run.chip', {
@@ -600,7 +600,7 @@ export function ContextHeader({
                             onClick={() => setConfirmEndRun(true)}
                             aria-label={t('geo.play.run.abandon', 'Abandon the run')}
                             title={t('geo.play.run.abandon', 'Abandon the run')}
-                            className="inline-flex size-11 items-center justify-center rounded-full text-neon-cyan/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                            className="inline-flex size-11 items-center justify-center rounded-full text-neon-cyan/80 hover:text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
                         >
                             <X className="size-4" aria-hidden />
                         </button>
@@ -682,7 +682,7 @@ export function Dock({
                         size="icon"
                         onClick={onClearPin}
                         disabled={submitting}
-                        className="size-12 min-h-12 min-w-12 text-white/80 hover:text-white"
+                        className="size-12 min-h-12 min-w-12 text-on-scrim/80 hover:text-on-scrim"
                         aria-label={t('geo.play.clearPin', 'Remove pin')}
                         title={t('geo.play.clearPin', 'Remove pin')}
                     >
@@ -712,7 +712,7 @@ export function Dock({
                             variant="ghost"
                             size="icon"
                             onClick={onPrevious}
-                            className="size-12 min-h-12 min-w-12 text-white/80 hover:text-white"
+                            className="size-12 min-h-12 min-w-12 text-on-scrim/80 hover:text-on-scrim"
                             disabled={!canGoPrevious || loading}
                             aria-label={t('geo.play.previous', 'Previous screenshot')}
                             title={t('geo.play.previous', 'Previous screenshot')}
@@ -725,7 +725,7 @@ export function Dock({
                             type="button"
                             variant="ghost"
                             onClick={onShuffleAllGames}
-                            className="min-h-12 text-white/80 hover:text-white"
+                            className="min-h-12 text-on-scrim/80 hover:text-on-scrim"
                             disabled={loading}
                             aria-label={t('geo.play.shuffleAllGames', 'Random game')}
                             title={t('geo.play.shuffleAllGames', 'Random game')}
@@ -740,7 +740,7 @@ export function Dock({
                         type="button"
                         variant="ghost"
                         onClick={onSkip}
-                        className="min-h-12 text-white/80 hover:text-white"
+                        className="min-h-12 text-on-scrim/80 hover:text-on-scrim"
                         disabled={loading}
                         aria-label={t('geo.play.skip', "I don't know — skip this one")}
                         title={t('geo.play.skip', "I don't know — skip this one")}
@@ -773,7 +773,7 @@ export function Dock({
                             variant="ghost"
                             size="icon"
                             onClick={onNext}
-                            className="size-12 min-h-12 min-w-12 text-white/80 hover:text-white"
+                            className="size-12 min-h-12 min-w-12 text-on-scrim/80 hover:text-on-scrim"
                             disabled={!canGoNext || loading}
                             aria-label={t('geo.play.nextScreenshot', 'Next screenshot')}
                             title={t('geo.play.nextScreenshot', 'Next screenshot')}
@@ -801,7 +801,7 @@ export function PinHintChip() {
             aria-hidden
             className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center"
         >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-center text-xs font-medium text-white shadow-lg backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-on-scrim/10 bg-scrim/60 px-3 py-1.5 text-center text-xs font-medium text-on-scrim shadow-overlay backdrop-blur">
                 <MapPin className="size-3.5 shrink-0 text-neon-pink" aria-hidden />
                 {t('geo.play.hint.tapMap', 'Tap the map to place your pin')}
             </span>
@@ -830,8 +830,8 @@ function CoordinateInput({
     }
 
     return (
-        <details className="self-center text-xs text-white/80 [&:not([open]):not(:focus-within)]:sr-only">
-            <summary className="cursor-pointer underline-offset-4 hover:text-white hover:underline min-h-11 inline-flex items-center px-2">
+        <details className="self-center text-xs text-on-scrim/80 [&:not([open]):not(:focus-within)]:sr-only">
+            <summary className="cursor-pointer underline-offset-4 hover:text-on-scrim hover:underline min-h-11 inline-flex items-center px-2">
                 {t('geo.play.coords.toggle', 'Place pin by coordinates')}
             </summary>
             <form
@@ -842,7 +842,7 @@ function CoordinateInput({
                     'Place a pin using x/y coordinates',
                 )}
             >
-                <label className="flex flex-col items-start gap-1 text-white/80">
+                <label className="flex flex-col items-start gap-1 text-on-scrim/80">
                     <span>{t('geo.play.coords.x', 'X (%)')}</span>
                     <input
                         type="number"
@@ -854,10 +854,10 @@ function CoordinateInput({
                         onChange={(e) => setX(e.target.value)}
                         disabled={disabled}
                         required
-                        className="w-20 rounded border border-white/20 bg-black/40 p-2 text-center text-base md:text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                        className="w-20 rounded border border-on-scrim/20 bg-scrim/40 p-2 text-center text-base md:text-sm text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
                     />
                 </label>
-                <label className="flex flex-col items-start gap-1 text-white/80">
+                <label className="flex flex-col items-start gap-1 text-on-scrim/80">
                     <span>{t('geo.play.coords.y', 'Y (%)')}</span>
                     <input
                         type="number"
@@ -869,7 +869,7 @@ function CoordinateInput({
                         onChange={(e) => setY(e.target.value)}
                         disabled={disabled}
                         required
-                        className="w-20 rounded border border-white/20 bg-black/40 p-2 text-center text-base md:text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                        className="w-20 rounded border border-on-scrim/20 bg-scrim/40 p-2 text-center text-base md:text-sm text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
                     />
                 </label>
                 <Button
@@ -881,7 +881,7 @@ function CoordinateInput({
                     {t('geo.play.coords.place', 'Place pin')}
                 </Button>
             </form>
-            <p className="mt-1 text-[11px] text-white/75 max-w-xs mx-auto text-center">
+            <p className="mt-1 text-xs text-on-scrim/75 max-w-xs mx-auto text-center">
                 {t(
                     'geo.play.coords.hint',
                     '0% is the top-left corner of the map, 100% is the bottom-right.',

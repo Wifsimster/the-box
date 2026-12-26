@@ -104,8 +104,8 @@ Un défi parle à un joueur. Des CGU parlent à un cocontractant. Cette ligne cl
 
 | Registre | Sections i18n | Pourquoi |
 |---|---|---|
-| **Tu** — le jeu | `home` · `today` · `game` · `geo` · `geogamers` · `history` · `profile` · `achievements` · `rewards` · `dailyLogin` · `onboarding` · `leaderboard` · `share` · `streakRisk` · `publicProfile` · `personalBests` · `advancedStats` · `notifications` · `premiumGate` · `themes` · `geogamersParty` | Le produit met au défi. Un défi ne vouvoie pas. |
-| **Vous** — le contrat | `legal` · `auth` · `security` · `pricing` · `premium` · `accountData` · `editProfile` · `emailConsent` · `consent` · `pushNotifications` · `streamerKit` · `admin` · `report` · `seo` · `errors` · `apiErrors` | Argent, données, identité, conformité. Le vouvoiement y est un signal de sérieux. |
+| **Tu** — le jeu | `home` · `today` · `game` · `geo` · `geogamers` · `history` · `profile` · `achievements` · `rewards` · `dailyLogin` · `onboarding` · `leaderboard` · `share` · `streakRisk` · `publicProfile` · `common` · `nav` · `footer` · `changelog` · `personalBests` · `advancedStats` · `notifications` · `premiumGate` · `themes` · `geogamersParty` | Le produit met au défi. Un défi ne vouvoie pas. |
+| **Vous** — le contrat | `legal` · `auth` · `security` · `pricing` · `premium` · `accountData` · `editProfile` · `emailConsent` · `consent` · `pushNotifications` · `streamerKit` · `admin` · `report` · `seo` · `errors` · `apiErrors` · `referral` · `pwa` | Argent, données, identité, conformité. Le vouvoiement y est un signal de sérieux. |
 
 `seo` reste au vouvoiement : les descriptions de résultats de recherche s'adressent à un visiteur qui n'est pas encore joueur.
 
@@ -122,7 +122,7 @@ Un défi parle à un joueur. Des CGU parlent à un cocontractant. Cette ligne cl
 
 ## 4. Le mark
 
-`packages/frontend/public/logo.svg` — un cube filaire. C'est la boîte, pas une décoration.
+`packages/frontend/public/logo.svg` — une boîte isométrique à faces pleines, avec son couvercle. C'est la boîte, pas une décoration.
 
 | Variante | Fichier | Quand |
 |---|---|---|
@@ -131,10 +131,11 @@ Un défi parle à un joueur. Des CGU parlent à un cocontractant. Cette ligne cl
 
 **Règles :**
 
-- Le trait utilise le dégradé `--brand-purple` → `--brand-pink`, figé dans le SVG. Jamais de mark monochrome blanc en surface produit.
+- La face gauche part de `--brand-purple`, la face droite de `--brand-pink`, le dessus en est la teinte claire ; ces valeurs sont figées dans le SVG. Jamais de mark monochrome blanc en surface produit.
+- Dans l'app, le mark passe par `src/components/layout/BoxMark.tsx` (prop `open`), pas par `<img>`. Le couvercle flotte tant que la boîte du jour attend, se soulève au survol et se referme quand elle est jouée. Aucun mouvement sous `prefers-reduced-motion`. Les fichiers SVG servent hors de l'app (favicon, manifest, SEO).
 - **Le mark ne prend jamais la couleur d'un thème Premium.** Le chrome de marque (header, lockup, cartes de partage) est peint avec `--brand-purple` / `--brand-pink`, tokens que les thèmes n'ont pas le droit de redéfinir — voir `docs/ui-tokens.md`, section « Couleurs de marque ». `--primary` change avec le thème ; `--brand-*` non.
 - Le lockup (`src/components/layout/BrandLockup.tsx`) est mark + wordmark, cliquable vers l'accueil. Il est présent dans le header sur **toutes** les pages. Le hero de l'accueil ne répète pas le wordmark.
-- Taille minimale du mark : 24 px. En dessous, le filaire se referme visuellement.
+- Taille minimale du mark : 16 px (favicon). Les PNG et le favicon se régénèrent avec `npm run pwa:assets -w @the-box/frontend` après toute modification de `logo.svg`.
 
 ---
 
@@ -155,7 +156,7 @@ Consignées ici pour qu'elles ne se reperdent pas. Voir `tasks/product-identity-
 | # | Décision | État |
 |---|---|---|
 | 1 | Adopter « boîte » comme verbe de marque | **Prise** — ce document |
-| 2 | Nom public du mode ex-« GeoGamers » | **Prise** — *Panorama* (le mode appelait déjà sa capture un panorama). Change via `common.panorama` + `PANORAMA_PATH` ; les identifiants internes restent `geogamers`. |
+| 2 | Nom public du mode ex-« GeoGamers » | **Prise** — *Panorama* (le mode appelait déjà sa capture un panorama). Change via `common.geogamers` et la route `/panorama` de `App.tsx` ; les identifiants internes restent `geogamers`. |
 | 3 | Sunset du Géo communautaire | **Prise** — `GEO_COMMUNITY_ENABLED` par défaut à `false`. Plan de sortie des contributeurs dans `tasks/prd-geo-community-sunset.md` : les récompenses gagnées sont dans l'inventaire et survivent, seul le badge de palier disparaît. |
 | 4 | Registre du classement et du partage | **Prise** — tutoiement (ce sont des surfaces de jeu) |
 

@@ -51,7 +51,7 @@ export async function sendGeoGamersDailyPush(
         type: 'geogamers_daily',
         title,
         body,
-        url: '/fr/geogamers',
+        url: '/fr/panorama',
       })
       enqueued++
     } catch (err) {

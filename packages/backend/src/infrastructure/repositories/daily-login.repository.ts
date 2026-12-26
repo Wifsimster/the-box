@@ -92,18 +92,22 @@ export const dailyLoginRepository = {
             .first<UserLoginStreakRow>()
 
         if (!row) {
-            const [inserted] = await db('user_login_streaks')
+            await db('user_login_streaks')
                 .insert({
                     user_id: userId,
                     current_login_streak: 0,
                     longest_login_streak: 0,
                     current_day_in_cycle: 1,
                 })
-                .returning('*')
-            row = inserted as UserLoginStreakRow
+                .onConflict('user_id')
+                .ignore()
+            row = await db('user_login_streaks')
+                .where('user_id', userId)
+                .first<UserLoginStreakRow>()
             log.info({ userId }, 'created new user login streak record')
         }
 
+        if (!row) throw new Error(`login streak row missing for user ${userId}`)
         return row
     },
 

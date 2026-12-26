@@ -31,8 +31,8 @@ export function FullscreenToggle({
       aria-label={label}
       title={label}
       className={cn(
-        'size-11 p-0 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur',
-        'border border-white/10 text-white shadow-lg',
+        'size-11 p-0 rounded-full bg-scrim/40 hover:bg-scrim/60 backdrop-blur',
+        'border border-on-scrim/10 text-on-scrim shadow-overlay',
         'focus-visible:ring-2 focus-visible:ring-neon-pink focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         className,
       )}

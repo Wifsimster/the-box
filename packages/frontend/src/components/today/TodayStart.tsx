@@ -1,6 +1,7 @@
 import { m } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Flame, Info, Play, WifiOff } from 'lucide-react'
+import { BoxMark } from '@/components/layout/BoxMark'
 import { Button } from '@/components/ui/button'
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe'
 
@@ -73,7 +74,7 @@ export function TodayStart({
         <div
           data-testid="today-box-preview"
           aria-hidden="true"
-          className="group relative aspect-video w-full overflow-hidden rounded-xl border border-neon-purple/40 bg-muted shadow-cta transition-colors duration-300 hover:border-neon-pink/60"
+          className="group relative aspect-video w-full overflow-hidden rounded-xl border border-neon-purple/40 bg-muted shadow-cta transition-colors duration-(--duration-normal) hover:border-neon-pink/60"
         >
           {showPreview && (
             <img
@@ -83,15 +84,11 @@ export function TodayStart({
               decoding="async"
               width={1280}
               height={720}
-              className="size-full scale-110 object-cover blur-xl transition-[filter,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 group-hover:blur-md"
+              className="size-full scale-110 object-cover blur-xl transition-[filter,transform] duration-(--duration-slow) ease-out group-hover:scale-105 group-hover:blur-md"
             />
           )}
-          <span className="absolute inset-0 flex items-center justify-center bg-background/30 transition-colors duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:bg-background/15">
-            <img
-              src="/logo-open.svg"
-              alt=""
-              className="size-16 drop-shadow-lg transition-opacity duration-500 group-hover:opacity-70 sm:size-20"
-            />
+          <span className="absolute inset-0 flex items-center justify-center bg-background/30 transition-colors duration-(--duration-slow) ease-out group-hover:bg-background/15">
+            <BoxMark open className="size-20 drop-shadow-lg sm:size-24" />
           </span>
         </div>
 

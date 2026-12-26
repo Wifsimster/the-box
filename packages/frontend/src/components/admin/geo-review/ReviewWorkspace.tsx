@@ -208,10 +208,10 @@ function CapturePane({
     const { t } = useTranslation()
     return (
         <figure className="space-y-1.5">
-            <figcaption className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">
+            <figcaption className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
                 {t('admin.geo.workspace.capture')}
             </figcaption>
-            <div className="rounded-lg border bg-black/40 overflow-hidden flex items-center justify-center max-h-[60vh] min-h-[260px]">
+            <div className="rounded-lg border bg-scrim/40 overflow-hidden flex items-center justify-center max-h-[60vh] min-h-[260px]">
                 <img
                     src={imageUrl}
                     alt={t('admin.geo.workspace.captureAlt', {
@@ -237,7 +237,7 @@ function MapPane({
     if (!detail.map) return null
     return (
         <figure className="space-y-1.5">
-            <figcaption className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">
+            <figcaption className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
                 {t('admin.geo.workspace.map')}
             </figcaption>
             <div className="rounded-lg border overflow-hidden max-h-[60vh] min-h-[260px]">
@@ -329,7 +329,8 @@ function ActionBar({
                         onClick={() => void onPromote()}
                         disabled={saving || (!pin && detail.pins.length === 0)}
                         aria-busy={saving}
-                        className="gradient-gaming hover:opacity-90 w-full sm:w-auto whitespace-normal leading-tight"
+                        variant="gaming"
+                        className="w-full sm:w-auto whitespace-normal leading-tight"
                     >
                         {saving && (
                             <Loader2 className="size-3.5 animate-spin mr-2" />
@@ -408,7 +409,7 @@ function NavControls({
 function KeyboardHints() {
     const { t } = useTranslation()
     return (
-        <p className="hidden lg:flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-muted-foreground mt-1">
+        <p className="hidden lg:flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground mt-1">
             <KeyHint k="J" label={t('admin.geo.keyboard.next')} />
             <KeyHint k="K" label={t('admin.geo.keyboard.previous')} />
             <KeyHint k="A" label={t('admin.geo.keyboard.approve')} />
@@ -424,7 +425,7 @@ function KeyHint({ k, label }: { k: string; label: string }) {
             <kbd
                 className={cn(
                     'inline-flex h-4 min-w-4 px-1 items-center justify-center rounded',
-                    'border border-border/60 bg-muted/40 font-mono text-[10px]',
+                    'border border-border/60 bg-muted/40 font-mono text-xs',
                     'text-foreground',
                 )}
             >

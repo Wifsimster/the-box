@@ -6,6 +6,7 @@ import { geoQueue, importQueue } from '../infrastructure/queue/queues.js'
 export async function registerScheduledJobs(): Promise<void> {
   const deprecatedJobs = [
     'sync-new-games',
+    'recalculate-scores',
     'create-weekly-tournament',
     'create-monthly-tournament',
     'end-weekly-tournament',
@@ -16,7 +17,6 @@ export async function registerScheduledJobs(): Promise<void> {
     'create-daily-challenge',
     'sync-all-games',
     'cleanup-anonymous-users',
-    'recalculate-scores',
     'streak-risk-email',
     'evening-nudge',
     'relance-email',
@@ -124,20 +124,6 @@ export async function registerScheduledJobs(): Promise<void> {
     logger.info('scheduled recurring cleanup-anonymous-users job (daily at 1 AM UTC)')
   } catch (error) {
     logger.warn({ error: String(error) }, 'failed to schedule recurring cleanup-anonymous-users job')
-  }
-
-  try {
-    await importQueue.add(
-      'recalculate-scores',
-      { batchSize: 100, dryRun: false },
-      {
-        repeat: { pattern: '0 3 * * *', tz: 'UTC' },
-        jobId: 'recalculate-scores-recurring',
-      }
-    )
-    logger.info('scheduled recurring recalculate-scores job (daily at 3 AM UTC)')
-  } catch (error) {
-    logger.warn({ error: String(error) }, 'failed to schedule recurring recalculate-scores job')
   }
 
   try {

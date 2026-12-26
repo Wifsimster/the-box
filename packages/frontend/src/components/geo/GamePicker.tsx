@@ -242,7 +242,7 @@ function GameCard({
             >
                 {newCount > 0 && !completed && !ignored && (
                     <span
-                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-neon-pink px-2 py-0.5 text-[10px] font-semibold text-white shadow-lg"
+                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-neon-pink px-2 py-0.5 text-xs font-semibold text-primary-foreground shadow-overlay"
                         aria-label={t('geo.play.newCaptures', '{{count}} new screenshots to guess', {
                             count: newCount,
                         })}
@@ -253,7 +253,7 @@ function GameCard({
                 )}
                 {completed && !ignored && (
                     <span
-                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-[10px] font-semibold text-white shadow-lg"
+                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-primary-foreground shadow-overlay"
                     >
                         <CheckCircle2 className="size-3" aria-hidden />
                         {t('geo.play.completedBadge', 'All seen')}
@@ -261,7 +261,7 @@ function GameCard({
                 )}
                 {ignored && (
                     <span
-                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-muted-foreground/80 px-2 py-0.5 text-[10px] font-semibold text-white shadow-lg"
+                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground shadow-overlay"
                     >
                         <EyeOff className="size-3" aria-hidden />
                         {t('geo.play.ignoredBadge', 'Ignored')}
@@ -329,7 +329,7 @@ function GameCard({
                         e.stopPropagation()
                         onToggleIgnore()
                     }}
-                    className="absolute right-1 top-1 z-10 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-white/20 bg-black/60 px-3 text-xs text-white/90 backdrop-blur hover:border-neon-pink/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                    className="absolute right-1 top-1 z-10 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-on-scrim/20 bg-scrim/60 px-3 text-xs text-on-scrim/90 backdrop-blur hover:border-neon-pink/60 hover:text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
                     aria-label={
                         ignored
                             ? t('geo.play.unmarkIgnored', 'Restore this game')

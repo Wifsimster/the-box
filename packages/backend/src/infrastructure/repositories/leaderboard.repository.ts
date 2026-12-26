@@ -36,7 +36,7 @@ function correctGuessStatsSubquery() {
     .groupBy('tier_sessions.game_session_id')
     .select(
       'tier_sessions.game_session_id',
-      db.raw('COUNT(*) as captures_found'),
+      db.raw('COUNT(DISTINCT guesses.position) as captures_found'),
       db.raw('SUM(guesses.time_taken_ms) as capture_time_ms')
     )
     .as('guess_stats')
@@ -57,7 +57,7 @@ export const leaderboardRepository = {
         { column: 'game_sessions.user_id', order: 'asc' },
       ])
       .limit(limit)
-      .select<(LeaderboardRow & { dense_rank: string })[]>(
+      .select<(LeaderboardRow & { score_rank: string })[]>(
         'game_sessions.id as session_id',
         'game_sessions.user_id',
         'game_sessions.total_score',
@@ -71,12 +71,12 @@ export const leaderboardRepository = {
           'guess_stats.capture_time_ms / NULLIF(guess_stats.captures_found, 0) as avg_capture_time_ms'
         ),
         db.raw(
-          'DENSE_RANK() OVER (ORDER BY game_sessions.total_score DESC) as dense_rank'
+          'RANK() OVER (ORDER BY game_sessions.total_score DESC) as score_rank'
         )
       )
 
     return sessions.map((session) => ({
-      rank: Number(session.dense_rank),
+      rank: Number(session.score_rank),
       userId: session.user_id,
       sessionId: session.session_id,
       username: session.username ?? 'Anonymous',
@@ -198,7 +198,7 @@ export const leaderboardRepository = {
       .groupBy('game_sessions.user_id', 'user.username', 'user.display_name', 'user.avatar_url')
       .orderByRaw('SUM(game_sessions.total_score) DESC, game_sessions.user_id ASC')
       .limit(limit)
-      .select<(MonthlyLeaderboardRow & { dense_rank: string })[]>(
+      .select<(MonthlyLeaderboardRow & { score_rank: string })[]>(
         'game_sessions.user_id',
         db.raw('SUM(game_sessions.total_score) as total_score'),
         db.raw('COUNT(game_sessions.id) as games_played'),
@@ -211,12 +211,12 @@ export const leaderboardRepository = {
         'user.avatar_url',
         equippedAvatarFrame('game_sessions.user_id'),
         db.raw(
-          'DENSE_RANK() OVER (ORDER BY SUM(game_sessions.total_score) DESC) as dense_rank'
+          'RANK() OVER (ORDER BY SUM(game_sessions.total_score) DESC) as score_rank'
         )
       )
 
     return rows.map((row) => ({
-      rank: Number(row.dense_rank),
+      rank: Number(row.score_rank),
       userId: row.user_id,
       username: row.username ?? 'Anonymous',
       displayName: row.display_name ?? row.username ?? 'Anonymous',

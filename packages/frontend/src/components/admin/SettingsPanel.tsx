@@ -55,7 +55,7 @@ export function SettingsPanel() {
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
           <div className="space-y-1.5 min-w-0">
-            <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg">
               <Settings className="size-4 text-neon-purple shrink-0" aria-hidden="true" />
               {t('admin.appSettings.title')}
             </CardTitle>
@@ -74,7 +74,7 @@ export function SettingsPanel() {
         </CardHeader>
       </Card>
 
-      {failed && <p role="alert" className="text-sm text-error">{t('admin.appSettings.loadError')}</p>}
+      {failed && <p role="alert" className="text-sm text-destructive">{t('admin.appSettings.loadError')}</p>}
       {!settings && !failed && <Skeleton className="h-64 w-full" />}
 
       {groups.map((group) => {
@@ -88,11 +88,11 @@ export function SettingsPanel() {
               <CardTitle className="text-base">{t(`admin.appSettings.groups.${group}.title`)}</CardTitle>
               <CardDescription>{t(`admin.appSettings.groups.${group}.description`)}</CardDescription>
               {enabled && (
-                <p role="status" data-testid={`settings-status-${group}`}>
+                <div role="status" data-testid={`settings-status-${group}`}>
                   <Badge variant={live ? 'success' : 'outline'} className="text-xs font-normal whitespace-normal">
                     {t(`admin.appSettings.groups.${group}.${live ? 'active' : 'inactive'}`)}
                   </Badge>
-                </p>
+                </div>
               )}
             </CardHeader>
             <CardContent className="divide-y divide-border">
@@ -136,7 +136,7 @@ function SettingRow({ setting, onSave }: { setting: AppSettingView; onSave: (key
         <ValueControl id={id} helpId={help ? helpId : undefined} setting={setting} onSave={onSave} />
       )}
       {setting.updatedAt && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t('admin.appSettings.updated', {
             date: new Date(setting.updatedAt).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }),
           })}
@@ -268,7 +268,7 @@ function SecretControl({
           )}
         </div>
       </form>
-      <p className="text-[11px] text-muted-foreground">{t('admin.appSettings.secret.writeOnly')}</p>
+      <p className="text-xs text-muted-foreground">{t('admin.appSettings.secret.writeOnly')}</p>
     </div>
   )
 }

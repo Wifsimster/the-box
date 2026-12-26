@@ -72,7 +72,7 @@ export function DescribeGuessPanel() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
-        <CardTitle className="flex items-center gap-2 text-base sm:text-lg min-w-0">
+        <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg min-w-0">
           <MessageSquareText className="size-4 text-neon-purple shrink-0" aria-hidden="true" />
           <span className="truncate">{t('admin.describeGuess.title')}</span>
           <Badge variant="outline" className="shrink-0 text-xs font-normal tabular-nums">

@@ -78,7 +78,7 @@ export function ShareCard({
         })}\n\n`
         text += `${emojiGrid}\n\n`
 
-        if (percentile !== undefined) {
+        if (percentile !== undefined && rank !== 1) {
             text += `${t('share.rankPercentile', { percentile })}\n`
         } else if (rank !== undefined && totalPlayers !== undefined) {
             text += `${t('share.rankPosition', { rank, total: totalPlayers })}\n`
@@ -170,8 +170,8 @@ export function ShareCard({
             <PopoverTrigger asChild>
                 <Button
                     variant="gaming"
-                    size={compact ? "sm" : "lg"}
-                    className={compact ? "shrink-0" : "w-full sm:w-auto"}
+                    size={compact ? "default" : "lg"}
+                    className={compact ? "w-full" : "w-full sm:w-auto"}
                     onClick={handleTriggerClick}
                 >
                     <Share2 className="size-4" aria-hidden="true" />

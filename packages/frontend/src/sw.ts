@@ -12,9 +12,16 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 
 void self.skipWaiting()
-self.addEventListener('activate', () => {
-  void self.clients.claim()
+self.addEventListener('activate', (event) => {
+  event.waitUntil(Promise.all([caches.delete('api'), self.clients.claim()]))
 })
+
+const PUBLIC_API_PATHS = [
+  /^\/api\/features$/,
+  /^\/api\/leaderboard\/today(\/count)?$/,
+  /^\/api\/leaderboard\/monthly\/\d+\/\d+$/,
+  /^\/api\/leaderboard\/\d{4}-\d{2}-\d{2}$/,
+]
 
 registerRoute(
   new NavigationRoute(
@@ -57,10 +64,9 @@ registerRoute(
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
-    url.pathname.startsWith('/api/') &&
-    !url.pathname.startsWith('/api/auth/'),
+    PUBLIC_API_PATHS.some((path) => path.test(url.pathname)),
   new NetworkFirst({
-    cacheName: 'api',
+    cacheName: 'api-public',
     networkTimeoutSeconds: 4,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),

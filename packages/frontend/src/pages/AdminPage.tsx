@@ -138,7 +138,7 @@ export default function AdminPage() {
       exit="exit"
       className="flex min-h-[var(--page-h)]"
     >
-      <div className="flex-1 min-w-0 transition-all duration-300" style={{ paddingRight: sidebarOffset }}>
+      <div className="flex-1 min-w-0 transition-all duration-(--duration-normal)" style={{ paddingRight: sidebarOffset }}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <m.div
             variants={fadeInLeft}

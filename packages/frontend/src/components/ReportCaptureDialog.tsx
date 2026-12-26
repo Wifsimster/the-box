@@ -236,7 +236,7 @@ export function ReportCaptureDialog({
                         type="button"
                         onClick={handleSubmit}
                         disabled={submitting || !isAuthenticated}
-                        className="gradient-gaming hover:opacity-90"
+                        variant="gaming"
                     >
                         {submitting && (
                             <Loader2 className="size-4 animate-spin mr-2" />

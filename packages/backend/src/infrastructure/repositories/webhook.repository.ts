@@ -6,6 +6,8 @@ import type { PublicEventType, WebhookSummary } from '@the-box/types'
 const SECRET_BODY_BYTES = 32
 const SECRET_PREFIX = 'whsec_'
 
+const STALE_CLAIM_MS = 25_000
+
 export interface WebhookRow {
   id: number
   user_id: string
@@ -153,10 +155,17 @@ export const webhookDeliveryRepository = {
   },
 
   async markInProgress(id: number): Promise<boolean> {
+    const staleBefore = new Date(Date.now() - STALE_CLAIM_MS)
     const updated = await db('webhook_deliveries')
       .where('id', id)
-      .andWhere('status', 'pending')
-      .update({ status: 'in_progress' })
+      .andWhere((qb) => {
+        qb.where('status', 'pending').orWhere((stale) => {
+          stale.where('status', 'in_progress').andWhere((claim) => {
+            claim.whereNull('claimed_at').orWhere('claimed_at', '<', staleBefore)
+          })
+        })
+      })
+      .update({ status: 'in_progress', claimed_at: new Date() })
     return updated > 0
   },
 

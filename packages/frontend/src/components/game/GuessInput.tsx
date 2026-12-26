@@ -14,6 +14,7 @@ import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe'
 import { useGameGuess } from '@/hooks/useGameGuess'
 import { useOnline } from '@/hooks/useOnline'
 import { toast } from '@/lib/toast'
+import { isOpenStatus } from '@/lib/positionStates'
 import { cn } from '@/lib/utils'
 
 function vibrate(pattern: number | number[]) {
@@ -29,7 +30,6 @@ export function GuessInput() {
   const { t } = useTranslation()
   const isOnline = useOnline()
   const [query, setQuery] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [isShaking, setIsShaking] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [announceIncorrect, setAnnounceIncorrect] = useState(false)
@@ -54,6 +54,10 @@ export function GuessInput() {
     totalScreenshots,
     navigateToPosition,
     positionStates,
+    findNextOpen,
+    currentScreenshotData,
+    roundStartedAt,
+    isSubmittingGuess: isSubmitting,
   } = useGameStore()
 
   useEffect(() => {
@@ -62,54 +66,60 @@ export function GuessInput() {
     }
   }, [gamePhase])
 
+  const [queryPosition, setQueryPosition] = useState(currentPosition)
+  if (queryPosition !== currentPosition) {
+    setQueryPosition(currentPosition)
+    setQuery('')
+    setShowMiss(false)
+  }
+
   const prefersReducedMotion = useReducedMotionSafe()
 
+  const isRoundOpen = gamePhase === 'playing' && isOpenStatus(positionStates[currentPosition]?.status)
+  const isRoundReady =
+    isRoundOpen && currentScreenshotData?.position === currentPosition && roundStartedAt !== null
+
   const handleSubmit = async () => {
-    if (isSubmitting || !query.trim()) return
+    if (isSubmitting || !isRoundReady || !query.trim()) return
     if (!isOnline) {
       toast.error(t('game.offlineGuess'))
       return
     }
 
-    setIsSubmitting(true)
-    try {
-      const result = await submitGuess(null, query.trim())
+    const result = await submitGuess(null, query.trim())
 
-      if (!result.success && result.error) {
-        toast.error(t(result.error, { defaultValue: result.error }))
-      }
+    if (!result.success && result.error) {
+      toast.error(t(result.error, { defaultValue: result.error }))
+    }
 
-      if (result.success) {
-        if (result.isCorrect) {
-          setIsSuccess(true)
-          setTimeout(() => setIsSuccess(false), 800)
-          vibrate(15)
-        } else {
-          setAnnounceIncorrect(true)
-          setTimeout(() => setAnnounceIncorrect(false), 1000)
-          setShowMiss(true)
-          if (missTimer.current) clearTimeout(missTimer.current)
-          missTimer.current = setTimeout(() => setShowMiss(false), 2500)
-          if (!prefersReducedMotion) {
-            setIsShaking(true)
-            setTimeout(() => setIsShaking(false), 500)
-          }
-          vibrate([30, 40, 30])
+    if (result.success) {
+      if (result.isCorrect) {
+        setIsSuccess(true)
+        setTimeout(() => setIsSuccess(false), 800)
+        vibrate(15)
+      } else {
+        setAnnounceIncorrect(true)
+        setTimeout(() => setAnnounceIncorrect(false), 1000)
+        setShowMiss(true)
+        if (missTimer.current) clearTimeout(missTimer.current)
+        missTimer.current = setTimeout(() => setShowMiss(false), 2500)
+        if (!prefersReducedMotion) {
+          setIsShaking(true)
+          setTimeout(() => setIsShaking(false), 500)
         }
+        vibrate([30, 40, 30])
       }
+    }
 
-      if (result.success) {
-        const currentChallengeId = useGameStore.getState().challengeId
-        const isDailyChallengeMode = currentChallengeId !== null
+    if (result.success) {
+      const currentChallengeId = useGameStore.getState().challengeId
+      const isDailyChallengeMode = currentChallengeId !== null
 
-        if (result.isCorrect) {
-          setQuery('')
-        } else if (!isDailyChallengeMode) {
-          setQuery('')
-        }
+      if (result.isCorrect) {
+        setQuery('')
+      } else if (!isDailyChallengeMode) {
+        setQuery('')
       }
-    } finally {
-      setIsSubmitting(false)
     }
   }
 
@@ -117,7 +127,6 @@ export function GuessInput() {
     if (isSubmitting) return
 
     skipToNextPosition()
-    setQuery('')
   }
 
   const findPreviousPosition = () => {
@@ -136,7 +145,6 @@ export function GuessInput() {
     const prevPos = findPreviousPosition()
     if (prevPos) {
       navigateToPosition(prevPos)
-      setQuery('')
     }
   }
 
@@ -191,7 +199,7 @@ export function GuessInput() {
         >
           <div
             className={cn(
-              'rounded-xl overflow-hidden border-2 border-primary/30 shadow-[var(--glow-md)] bg-linear-to-r from-background/40 to-card/30 backdrop-blur-md md:backdrop-blur-xl focus-within:border-primary focus-within:shadow-[var(--glow-lg)] transition-all duration-300',
+              'rounded-xl overflow-hidden border-2 border-primary/30 shadow-[var(--glow-md)] bg-linear-to-r from-background/40 to-card/30 backdrop-blur-md md:backdrop-blur-xl focus-within:border-primary focus-within:shadow-[var(--glow-lg)] transition-all duration-(--duration-normal)',
               isSuccess && 'border-success shadow-[var(--glow-success)] motion-safe:animate-pulse',
               !isSuccess && announceIncorrect && 'border-error shadow-[var(--glow-error)]'
             )}
@@ -217,20 +225,20 @@ export function GuessInput() {
                 aria-label={t('game.guessPlaceholder')}
                 aria-invalid={announceIncorrect || undefined}
                 className="h-12 sm:h-14 text-base md:text-lg border-0 rounded-none bg-transparent shadow-none focus-visible:ring-0 pl-3 sm:pl-4 pr-13 sm:pr-15"
-                disabled={gamePhase !== 'playing'}
+                disabled={!isRoundOpen}
               />
 
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleSubmit}
-                disabled={!query.trim() || isSubmitting || gamePhase !== 'playing' || !isOnline}
+                disabled={!query.trim() || isSubmitting || !isRoundReady || !isOnline}
                 aria-label={t('game.submit', { defaultValue: 'Submit guess' })}
                 onPointerDown={keepKeyboardOpen}
                 className={cn(
-                  'absolute right-0.5 inset-y-0 my-auto size-11 sm:size-12 p-0 touch-manipulation transition-all duration-300',
+                  'absolute right-0.5 inset-y-0 my-auto size-11 sm:size-12 p-0 touch-manipulation transition-all duration-(--duration-normal)',
                   query.trim()
-                    ? 'bg-linear-to-r from-neon-pink to-neon-purple hover:from-neon-pink/90 hover:to-neon-purple/90'
+                    ? 'bg-linear-to-r from-neon-purple to-neon-pink text-primary-foreground hover:from-neon-purple/90 hover:to-neon-pink/90 hover:text-primary-foreground'
                     : 'hover:bg-accent'
                 )}
               >
@@ -242,14 +250,14 @@ export function GuessInput() {
                     aria-hidden
                   />
                 ) : (
-                  <Send className={cn('size-4 sm:size-5', query.trim() && 'text-white')} />
+                  <Send className="size-4 sm:size-5" />
                 )}
               </Button>
             </div>
           </div>
         </m.div>
 
-        {!isLastPosition && (
+        {!isLastPosition && findNextOpen(currentPosition) !== null && (
           <Tooltip content={t('game.navigation.skip')}>
             <Button
               variant="outline"

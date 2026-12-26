@@ -59,7 +59,7 @@ export function PricingTable() {
   }, [fetchPrices])
 
   useEffect(() => {
-    void fetchEntitlement()
+    if (isAuthenticated) void fetchEntitlement()
   }, [fetchEntitlement, isAuthenticated])
 
   const handleSelect = async (tier: BillingTier) => {

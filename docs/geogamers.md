@@ -132,7 +132,9 @@ server-seeded round sequence (3/5/10 rounds), each on their own screen, with a
 synchronized reveal between rounds and a live scoreboard. Draws from the same
 eligible pool as the daily (which excludes every screenshot ever used as a
 challenge), so it never touches the season and can't scout the ranked daily.
-Guests may join.
+Guests may join. Each round has a server-side deadline (the timer chosen at
+creation): the server reveals the round when it expires, and the view carries
+`round.remainingMs` for the countdown.
 
 State is ephemeral (Redis, 2h TTL). Play runs over the Socket.io
 `/geogamers-party` namespace; the pure state machine (`geogamers-party.service`)

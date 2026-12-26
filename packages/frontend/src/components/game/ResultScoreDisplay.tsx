@@ -12,8 +12,8 @@ interface SpeedFeedback {
 
 function getSpeedFeedback(isCorrect: boolean, timeTakenSeconds: number): SpeedFeedback | null {
   if (!isCorrect) return null
-  if (timeTakenSeconds <= 5) return { key: 'lightning', icon: Zap, color: 'text-score-mid' }
-  if (timeTakenSeconds <= 15) return { key: 'fast', icon: Clock, color: 'text-score-high' }
+  if (timeTakenSeconds <= 5) return { key: 'lightning', icon: Zap, color: 'text-score-high' }
+  if (timeTakenSeconds <= 15) return { key: 'fast', icon: Clock, color: 'text-score-mid' }
   return { key: 'good', icon: Target, color: 'text-neon-blue' }
 }
 
@@ -53,7 +53,7 @@ export function ResultScoreDisplay({
   const scoreColor = cn(
     "text-4xl sm:text-5xl font-black tabular-nums",
     scorePercentage >= 80
-      ? "text-success"
+      ? "text-score-high"
       : scorePercentage >= 50
         ? "text-score-mid"
         : "text-score-low"

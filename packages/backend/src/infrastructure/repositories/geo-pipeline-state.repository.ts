@@ -153,60 +153,27 @@ export const geoPipelineStateRepository = {
   }): Promise<MapPipelineState> {
     log.debug({ gameId: input.gameId, stage: input.currentStage }, 'upsert')
 
-    const clearActiveSource = input.activeSource === null
-    const setActiveSource = input.activeSource ?? null
-    const clearNextEligibleAt = input.nextEligibleAt === null
-    const setNextEligibleAt = input.nextEligibleAt ?? null
+    const patch: Record<string, unknown> = { updated_at: db.fn.now() }
+    if (input.currentStage !== undefined) patch['current_stage'] = input.currentStage
+    if (input.activeSource !== undefined) patch['active_source'] = input.activeSource
+    if (input.nextSourceIdx !== undefined) patch['next_source_idx'] = input.nextSourceIdx
+    if (input.zonesTotal !== undefined) patch['zones_total'] = input.zonesTotal
+    if (input.zonesCovered !== undefined) patch['zones_covered'] = input.zonesCovered
+    if (input.zonesSelected !== undefined) patch['zones_selected'] = input.zonesSelected
+    if (input.needsCuration !== undefined) patch['needs_curation'] = input.needsCuration
+    if (input.lastAttemptAt !== undefined) patch['last_attempt_at'] = input.lastAttemptAt
+    if (input.nextEligibleAt !== undefined) patch['next_eligible_at'] = input.nextEligibleAt
 
-    const result = await db.raw<{ rows: Row[] }>(
-      `
-      INSERT INTO geo_game_pipeline_state (
-        game_id, current_stage, active_source, next_source_idx,
-        attempts_total, zones_total, zones_covered, zones_selected,
-        needs_curation, last_attempt_at, next_eligible_at, updated_at
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-      ON CONFLICT (game_id) DO UPDATE SET
-        current_stage = COALESCE(EXCLUDED.current_stage, geo_game_pipeline_state.current_stage),
-        -- Only overwrite active_source when the caller explicitly passed
-        -- one (including null to clear it). Undefined leaves it alone.
-        active_source = CASE WHEN ?::boolean THEN EXCLUDED.active_source
-                             WHEN EXCLUDED.active_source IS NOT NULL THEN EXCLUDED.active_source
-                             ELSE geo_game_pipeline_state.active_source END,
-        next_source_idx = COALESCE(EXCLUDED.next_source_idx, geo_game_pipeline_state.next_source_idx),
-        attempts_total = geo_game_pipeline_state.attempts_total + ?,
-        zones_total = COALESCE(EXCLUDED.zones_total, geo_game_pipeline_state.zones_total),
-        zones_covered = COALESCE(EXCLUDED.zones_covered, geo_game_pipeline_state.zones_covered),
-        zones_selected = COALESCE(EXCLUDED.zones_selected, geo_game_pipeline_state.zones_selected),
-        needs_curation = COALESCE(EXCLUDED.needs_curation, geo_game_pipeline_state.needs_curation),
-        last_attempt_at = COALESCE(EXCLUDED.last_attempt_at, geo_game_pipeline_state.last_attempt_at),
-        -- Same treatment for cooldown timestamp: undefined keeps existing,
-        -- null clears, a real Date overwrites.
-        next_eligible_at = CASE WHEN ?::boolean THEN EXCLUDED.next_eligible_at
-                                WHEN EXCLUDED.next_eligible_at IS NOT NULL THEN EXCLUDED.next_eligible_at
-                                ELSE geo_game_pipeline_state.next_eligible_at END,
-        updated_at = NOW()
-      RETURNING *
-      `,
-      [
-        input.gameId,
-        input.currentStage ?? 'queued',
-        setActiveSource,
-        input.nextSourceIdx ?? 0,
-        input.attemptsDelta ?? 0,
-        input.zonesTotal ?? 0,
-        input.zonesCovered ?? 0,
-        input.zonesSelected ?? 0,
-        input.needsCuration ?? false,
-        input.lastAttemptAt ?? null,
-        setNextEligibleAt,
-        clearActiveSource,
-        input.attemptsDelta ?? 0,
-        clearNextEligibleAt,
-      ],
-    )
-    const row = result.rows[0]!
-    return rowTo(row)
+    const attemptsDelta = input.attemptsDelta ?? 0
+    const [row] = await db('geo_game_pipeline_state')
+      .insert({ ...patch, game_id: input.gameId, attempts_total: attemptsDelta })
+      .onConflict('game_id')
+      .merge({
+        ...patch,
+        attempts_total: db.raw('geo_game_pipeline_state.attempts_total + ?', [attemptsDelta]),
+      })
+      .returning<Row[]>('*')
+    return rowTo(row!)
   },
 
   async recomputeZoneCounts(gameId: number): Promise<void> {
