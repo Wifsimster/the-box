@@ -23,6 +23,8 @@ export const env = {
   INACTIVE_USER_REMINDER_CRON: process.env['INACTIVE_USER_REMINDER_CRON'] || '0 16 * * 1',
   INACTIVE_USER_REMINDER_DAYS: process.env['INACTIVE_USER_REMINDER_DAYS'] || '14',
 
+  REACTIVATION_EMAILS_PER_DAY: process.env['REACTIVATION_EMAILS_PER_DAY'] || '50',
+
   FRONTEND_URL: process.env['FRONTEND_URL'] || 'https://the-box.battistella.ovh',
 
   GEO_COMMUNITY_ENABLED: process.env['GEO_COMMUNITY_ENABLED'] || 'false',

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { reactivationBucket, isHoldoutUser } from './reactivation-bucket.js'
+import { reactivationBucket, isHoldoutUser, remainingDailyEmails } from './reactivation-bucket.js'
 import {
     REACTIVATION_COPY_BAN_LIST,
     buildReactivationEmail,
@@ -35,6 +35,20 @@ describe('reactivationBucket', () => {
         for (const id of ['user-1', 'user-2', 'user-3', 'user-4', 'user-5']) {
             const expected = reactivationBucket(id) < 10
             assert.equal(isHoldoutUser(id), expected, `disagreement for ${id}`)
+        }
+    })
+})
+
+describe('remainingDailyEmails', () => {
+    it('subtracts what already went out today and never goes negative', () => {
+        assert.equal(remainingDailyEmails('50', 0), 50)
+        assert.equal(remainingDailyEmails('50', 12), 38)
+        assert.equal(remainingDailyEmails('50', 80), 0)
+    })
+
+    it('sends nothing for zero or an invalid value', () => {
+        for (const value of ['0', '-5', 'abc', '', '1.5']) {
+            assert.equal(remainingDailyEmails(value, 0), 0)
         }
     })
 })
