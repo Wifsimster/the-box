@@ -10,6 +10,7 @@ import { CAPTURE_TARGET_CANDIDATES } from '../../../domain/services/geo-metadata
 const log = queueLogger.child({ worker: 'geo-ingest-tick' })
 
 const DEFAULT_BATCH = 25
+const MIN_HOURS_BETWEEN_SCANS = 24
 const AUTO_FAILURE_COOLDOWN_SECONDS = 6 * 60 * 60
 
 type JobOptionsFor = (key: string) => JobsOptions
@@ -88,8 +89,14 @@ export async function runGeoIngestTick(
       ) c ON c.game_id = g.id
       WHERE g.geo_curated = true
         AND g.geo_metadata_status = 'resolved'
-        AND (?::int IS NULL OR g.id = ?::int)
-      ORDER BY g.id
+        AND (
+          g.id = ?::int
+          OR (?::int IS NULL AND (
+            g.geo_ingest_scanned_at IS NULL
+            OR g.geo_ingest_scanned_at < NOW() - INTERVAL '${MIN_HOURS_BETWEEN_SCANS} hours'
+          ))
+        )
+      ORDER BY g.geo_ingest_scanned_at ASC NULLS FIRST, g.id
       LIMIT COALESCE(?::int, 2147483647)
       `,
       [params[0], params[0], params[1]],
@@ -154,6 +161,12 @@ export async function runGeoIngestTick(
         }
       }
     }
+  }
+
+  if (rows.length > 0) {
+    await db('games')
+      .whereIn('id', rows.map((row) => row.id))
+      .update({ geo_ingest_scanned_at: db.fn.now() })
   }
 
   log.info(

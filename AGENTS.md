@@ -374,6 +374,7 @@ Le hook husky `commit-msg` rejette tout commit non conforme.
 | `EMAIL_FROM` | Sender address |
 | `RELANCE_EMAIL_ENABLED` / `_CRON` | Re-engagement email job toggle + schedule |
 | `INACTIVE_USER_REMINDER_ENABLED` / `_CRON` / `_DAYS` | Inactive win-back email job config |
+| `REACTIVATION_EMAILS_PER_DAY` | Daily cap on reactivation-chest emails (default 50; `0` stops them) |
 | `STRIPE_SECRET_KEY` | Stripe API key (billing) |
 | `STRIPE_WEBHOOK_SECRET` | Verifies Stripe webhook signatures |
 | `STRIPE_CHECKOUT_SUCCESS_URL` / `_CANCEL_URL` | Checkout redirect URLs |

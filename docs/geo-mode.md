@@ -130,7 +130,7 @@ graph LR
     RA --> S
 ```
 
-Le worker `geo-ingest-tick-logic.ts` parcourt les jeux résolus, repère ceux qui n'ont pas atteint le quota de candidatures et enqueue le travail correspondant pour chaque tier éligible. Le résolveur de métadonnées (`geo-metadata-resolve-logic.ts`) renseigne au préalable `wiki_subdomain`, `wikidata_qid`, `steam_app_id`, etc.
+Le worker `geo-ingest-tick-logic.ts` parcourt les jeux résolus, repère ceux qui n'ont pas atteint le quota de candidatures et enqueue le travail correspondant pour chaque tier éligible. Chaque passage (15 min) prend les 25 jeux visités il y a le plus longtemps (`games.geo_ingest_scanned_at`), et un même jeu n'est revu qu'après 24 h : tout le catalogue est donc parcouru. Le résolveur de métadonnées (`geo-metadata-resolve-logic.ts`) renseigne au préalable `wiki_subdomain`, `wikidata_qid`, `steam_app_id`, etc.
 
 ### Backfill discovery (issue #331, phase 6)
 

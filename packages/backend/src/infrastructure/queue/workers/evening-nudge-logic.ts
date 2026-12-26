@@ -22,7 +22,6 @@ export interface EveningNudgeResult {
 
 interface NudgeCandidate {
   id: string
-  locale: string | null
 }
 
 async function findCandidates(leaderUserId: string | null): Promise<NudgeCandidate[]> {
@@ -41,7 +40,7 @@ async function findCandidates(leaderUserId: string | null): Promise<NudgeCandida
     query = query.whereNot('user.id', leaderUserId)
   }
 
-  const rows = await query.distinct<NudgeCandidate[]>('user.id as id', 'user.locale as locale')
+  const rows = await query.distinct<NudgeCandidate[]>('user.id as id')
   return rows
 }
 
@@ -50,15 +49,14 @@ async function sendOne(
   leaderName: string | null,
   leaderScore: number | null
 ): Promise<'enqueued' | 'failed'> {
-  const locale = candidate.locale === 'en' ? 'en' : 'fr'
-  const { title, body } = buildEveningNudge(locale, { leaderName, leaderScore })
+  const { title, body } = buildEveningNudge('fr', { leaderName, leaderScore })
 
   try {
     await pushService.sendToUser(candidate.id, {
       type: 'evening_nudge',
       title,
       body,
-      url: `/${locale}/play`,
+      url: '/fr/play',
     })
     await db('user').where('id', candidate.id).update({ last_evening_nudge_at: new Date() })
     return 'enqueued'

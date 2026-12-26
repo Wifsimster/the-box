@@ -10,6 +10,7 @@ import { emitRewardGranted } from '../../socket/socket.js'
 import {
     reactivationBucket,
     isHoldoutUser,
+    remainingDailyEmails,
 } from './reactivation-bucket.js'
 import type { RewardGrantedEvent } from '@the-box/types'
 
@@ -23,8 +24,6 @@ const REGRANT_COOLDOWN_DAYS = 28
 
 const MIN_ACCOUNT_AGE_HOURS = 48
 
-const MAX_CANDIDATES_PER_RUN = 5000
-
 const REACTIVATION_ITEMS = [
     { itemType: 'powerup', itemKey: 'hint_letter', quantity: 1 },
     { itemType: 'powerup', itemKey: 'second_chance', quantity: 1 },
@@ -37,14 +36,12 @@ export interface ReactivationScanResult {
     holdouts: number
     emailsSent: number
     emailsFailed: number
-    aborted?: boolean
     message: string
 }
 
 interface ReactivationCandidate {
     id: string
     email: string
-    locale: string | null
 }
 
 export { reactivationBucket, isHoldoutUser }
@@ -60,9 +57,18 @@ function isoWeekLabel(now: Date = new Date()): string {
     return `${yyyy}-w${ww}`
 }
 
-async function findCandidates(): Promise<ReactivationCandidate[]> {
+async function countEmailsToday(): Promise<number> {
+    const row = await db('email_log')
+        .where('type', 'reactivation-chest')
+        .whereRaw("sent_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'")
+        .count<{ count: string }[]>('* as count')
+        .first()
+    return Number(row?.count ?? 0)
+}
+
+async function findCandidates(limit: number): Promise<ReactivationCandidate[]> {
     const rows = await db('user as u')
-        .select<ReactivationCandidate[]>('u.id', 'u.email', 'u.locale')
+        .select<ReactivationCandidate[]>('u.id', 'u.email')
         .where('u.email_marketing_consent', true)
         .whereNot('u.email', 'like', `%@${GUEST_EMAIL_DOMAIN}`)
         .whereRaw(`u."createdAt" < NOW() - INTERVAL '${MIN_ACCOUNT_AGE_HOURS} hours'`)
@@ -83,42 +89,23 @@ async function findCandidates(): Promise<ReactivationCandidate[]> {
                 AND rh.created_at > NOW() - INTERVAL '${REGRANT_COOLDOWN_DAYS} days'
             )`
         )
-        .limit(MAX_CANDIDATES_PER_RUN + 1)
+        .orderByRaw(
+            `(SELECT MAX(rg.granted_at) FROM reward_grants rg
+              WHERE rg.user_id = u.id AND rg.source = 'reactivation') ASC NULLS FIRST,
+             u.last_played_at DESC, u.id`
+        )
+        .limit(limit)
     return rows
-}
-
-function localeOf(candidate: ReactivationCandidate): 'fr' | 'en' {
-    return candidate.locale === 'en' ? 'en' : 'fr'
-}
-
-function playUrlFor(locale: 'fr' | 'en'): string {
-    const base = env.API_URL?.replace(/\/$/, '') || ''
-    return `${base}/${locale}/play`
 }
 
 export async function scanReactivationCandidates(
     onProgress?: (current: number, total: number) => void
 ): Promise<ReactivationScanResult> {
-    const candidates = await findCandidates()
+    const remaining = remainingDailyEmails(env.REACTIVATION_EMAILS_PER_DAY, await countEmailsToday())
+    const candidates = remaining > 0 ? await findCandidates(remaining) : []
     const week = isoWeekLabel()
 
-    if (candidates.length > MAX_CANDIDATES_PER_RUN) {
-        log.error(
-            { candidates: candidates.length, max: MAX_CANDIDATES_PER_RUN },
-            'reactivation-scan candidate set exceeded safety cap — aborting'
-        )
-        return {
-            candidates: candidates.length,
-            treatmentGrants: 0,
-            holdouts: 0,
-            emailsSent: 0,
-            emailsFailed: 0,
-            aborted: true,
-            message: `aborted: ${candidates.length} candidates exceeds safety cap`,
-        }
-    }
-
-    log.info({ candidates: candidates.length, week }, 'reactivation-scan candidates')
+    log.info({ candidates: candidates.length, remaining, week }, 'reactivation-scan candidates')
 
     let treatmentGrants = 0
     let holdouts = 0
@@ -131,7 +118,6 @@ export async function scanReactivationCandidates(
 
         const holdout = isHoldoutUser(user.id)
         const sourceRef = `reactivation:${week}`
-        const locale = localeOf(user)
 
         try {
             if (holdout) {
@@ -164,8 +150,8 @@ export async function scanReactivationCandidates(
             }
 
             const { subject, html, text } = buildReactivationEmail({
-                locale,
-                playUrl: playUrlFor(locale),
+                locale: 'fr',
+                playUrl: `${env.FRONTEND_URL}/fr/play`,
             })
             const send = await sendEmail({
                 type: 'reactivation-chest',
