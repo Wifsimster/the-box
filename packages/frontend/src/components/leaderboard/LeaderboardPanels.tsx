@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
 import { MonthPicker } from '@/components/ui/month-picker'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { AvatarFrame } from '@/components/ui/avatar-frame'
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe'
 import { cn } from '@/lib/utils'
 
@@ -19,6 +20,7 @@ export interface LeaderboardEntry {
   username: string
   displayName: string
   avatarUrl?: string
+  avatarFrame?: string
   totalScore: number
   correctAnswers?: number
   avgCaptureTimeMs?: number
@@ -31,6 +33,7 @@ export interface MonthlyLeaderboardEntry {
   username: string
   displayName: string
   avatarUrl?: string
+  avatarFrame?: string
   totalScore: number
   gamesPlayed: number
   correctAnswers?: number
@@ -42,6 +45,7 @@ export interface AchievementLeaderboardEntry {
   username: string
   displayName: string
   avatarUrl: string | null
+  avatarFrame: string | null
   totalPoints: number
   achievementCount: number
 }
@@ -77,20 +81,24 @@ function RankCell({ rank }: { rank: number }) {
 
 function PlayerAvatar({
   src,
+  frame,
   name,
   className,
 }: {
   src?: string | null
+  frame?: string | null
   name: string
   className?: string
 }) {
   return (
-    <Avatar className={cn('size-10 shrink-0', className)}>
-      <AvatarImage src={src ?? undefined} alt="" />
-      <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink font-bold text-white">
-        {name[0]?.toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
+    <AvatarFrame itemKey={frame}>
+      <Avatar className={cn('size-10 shrink-0', className)}>
+        <AvatarImage src={src ?? undefined} alt="" />
+        <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink font-bold text-white">
+          {name[0]?.toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+    </AvatarFrame>
   )
 }
 
@@ -131,6 +139,7 @@ interface RowData {
   displayName: string
   username: string
   avatarUrl?: string | null
+  avatarFrame?: string | null
   score: number
   meta?: ReactNode
   scoreSuffix?: string
@@ -158,7 +167,7 @@ function LeaderboardList({
         const content = (
           <>
             <RankCell rank={row.rank} />
-            <PlayerAvatar src={row.avatarUrl} name={row.displayName} />
+            <PlayerAvatar src={row.avatarUrl} frame={row.avatarFrame} name={row.displayName} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-semibold truncate">{row.displayName}</span>
@@ -228,6 +237,7 @@ interface PodiumData {
   rank: number
   displayName: string
   avatarUrl?: string | null
+  avatarFrame?: string | null
   scoreText: string
 }
 
@@ -244,11 +254,14 @@ function Podium({ entries }: { entries: PodiumData[] }) {
           transition={{ duration: 0.4, delay: displayIndex * 0.1 }}
           className="flex w-24 sm:w-28 min-w-0 flex-col items-center"
         >
-          <PlayerAvatar
-            src={entry.avatarUrl}
-            name={entry.displayName}
-            className="size-12 sm:size-16 mb-1.5 text-lg sm:text-xl"
-          />
+          <div className="mb-1.5">
+            <PlayerAvatar
+              src={entry.avatarUrl}
+              frame={entry.avatarFrame}
+              name={entry.displayName}
+              className="size-12 sm:size-16 text-lg sm:text-xl"
+            />
+          </div>
           <span className="w-full truncate text-center text-sm font-semibold">{entry.displayName}</span>
           <span className="text-sm font-bold text-primary tabular-nums">{entry.scoreText}</span>
           <div
@@ -410,6 +423,7 @@ export function DailyLeaderboardPanel({
     displayName: e.displayName,
     username: e.username,
     avatarUrl: e.avatarUrl,
+    avatarFrame: e.avatarFrame,
     score: e.totalScore,
     meta: <CaptureStats entry={e} />,
     actionLabel: e.sessionId ? t('leaderboard.playerAnswers', { name: e.displayName }) : undefined,
@@ -444,6 +458,7 @@ export function DailyLeaderboardPanel({
             rank: e.rank,
             displayName: e.displayName,
             avatarUrl: e.avatarUrl,
+            avatarFrame: e.avatarFrame,
             scoreText: e.totalScore.toLocaleString(),
           }))}
           currentUserId={currentUserId}
@@ -492,6 +507,7 @@ export function MonthlyLeaderboardPanel({
     displayName: e.displayName,
     username: e.username,
     avatarUrl: e.avatarUrl,
+    avatarFrame: e.avatarFrame,
     score: e.totalScore,
     meta: (
       <>
@@ -524,6 +540,7 @@ export function MonthlyLeaderboardPanel({
             rank: e.rank,
             displayName: e.displayName,
             avatarUrl: e.avatarUrl,
+            avatarFrame: e.avatarFrame,
             scoreText: e.totalScore.toLocaleString(),
           }))}
           currentUserId={currentUserId}
@@ -554,6 +571,7 @@ export function AchievementLeaderboardPanel({
     displayName: e.displayName,
     username: e.username,
     avatarUrl: e.avatarUrl,
+    avatarFrame: e.avatarFrame,
     score: e.totalPoints,
     scoreSuffix: t('leaderboard.points'),
     meta: (
@@ -582,6 +600,7 @@ export function AchievementLeaderboardPanel({
             rank: index + 1,
             displayName: e.displayName,
             avatarUrl: e.avatarUrl,
+            avatarFrame: e.avatarFrame,
             scoreText: `${e.totalPoints.toLocaleString()} ${t('leaderboard.points')}`,
           }))}
           currentUserId={currentUserId}

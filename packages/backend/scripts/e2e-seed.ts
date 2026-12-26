@@ -309,6 +309,24 @@ async function seedIdorRewardGrant(userId: string): Promise<void> {
   console.log(`  ✓ IDOR test grant ready for user ${userId} (id: ${row?.id})`)
 }
 
+const E2E_FRAMES = ['frame_top100_2026_05', 'geogamers_season_frame_2026_04']
+
+async function seedAvatarFrames(userId: string): Promise<void> {
+  await db('user_cosmetic_state').where('user_id', userId).del()
+  await db('user_inventory')
+    .insert(
+      E2E_FRAMES.map((itemKey) => ({
+        user_id: userId,
+        item_type: 'cosmetic',
+        item_key: itemKey,
+        quantity: 1,
+      }))
+    )
+    .onConflict(['user_id', 'item_type', 'item_key'])
+    .ignore()
+  console.log(`  ✓ ${E2E_FRAMES.length} avatar frames ready, none worn`)
+}
+
 async function seed(): Promise<void> {
   console.log('🌱 E2E Database Seeding\n')
 
@@ -351,6 +369,9 @@ async function seed(): Promise<void> {
 
     console.log('\nClearing daily login claims...')
     await clearDailyLoginClaims([e2eUserId, e2eAdminId])
+
+    console.log('\nSeeding avatar frames...')
+    await seedAvatarFrames(e2eUserId)
 
     console.log('\nSeeding reward grant for IDOR spec...')
     try {

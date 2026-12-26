@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import type { RewardGrant, RewardSource } from '@the-box/types'
 import { Button } from '@/components/ui/button'
+import { avatarFrameLabel } from '@/lib/avatarFrames'
 import { useRewardsStore } from '@/stores/rewardsStore'
 import { cn } from '@/lib/utils'
 
@@ -39,12 +40,19 @@ interface RewardCardProps {
 }
 
 export function RewardCard({ grant }: RewardCardProps) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const claim = useRewardsStore((s) => s.claim)
     const claiming = useRewardsStore((s) => s.claiming[grant.id] ?? false)
 
     const Icon = SOURCE_ICON[grant.source]
     const accent = SOURCE_ACCENT[grant.source]
+
+    const itemLabel = (itemKey: string): string => {
+        const frame = avatarFrameLabel(itemKey, t, i18n.language)
+        return frame
+            ? t('cosmetics.frameName', { frame })
+            : t(`rewards.items.${itemKey}`, { defaultValue: itemKey })
+    }
 
     const isUnlocked = grant.unlockedAt !== null
     const titleKey = `rewards.sources.${grant.source}.title`
@@ -78,9 +86,7 @@ export function RewardCard({ grant }: RewardCardProps) {
                                     key={`${item.itemKey}-${i}`}
                                     className="rounded-full border border-border bg-background/50 px-2 py-0.5 text-xs text-muted-foreground"
                                 >
-                                    {t(`rewards.items.${item.itemKey}`, {
-                                        defaultValue: item.itemKey,
-                                    })}
+                                    {itemLabel(item.itemKey)}
                                     {item.quantity > 1 ? ` × ${item.quantity}` : ''}
                                 </li>
                             ))}

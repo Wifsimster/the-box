@@ -3050,6 +3050,20 @@
       "retro80s": "Rétro 80s"
     }
   },
+  "cosmetics": {
+    "title": "Cadre d'avatar",
+    "description": "Autour de ton avatar, dans les classements et sur ton profil.",
+    "none": "Sans cadre",
+    "empty": "Tu n'as pas encore de cadre. Une place dans le top 100 du mois t'en vaut un, daté, que tu gardes.",
+    "emptyWithGeogamers": "Tu n'as pas encore de cadre. Une place dans le top 100 du mois ou une belle saison GeoGamers t'en vaut un, daté, que tu gardes.",
+    "loadError": "Impossible de charger tes cadres.",
+    "saveError": "Impossible de changer de cadre.",
+    "frameName": "Cadre {{frame}}",
+    "frames": {
+      "top100": "Top 100 · {{month}}",
+      "geogamers": "GeoGamers · {{month}}"
+    }
+  },
   "premiumGate": {
     "default": {
       "title": "Réservé aux membres Premium",

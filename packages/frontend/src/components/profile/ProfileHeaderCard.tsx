@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { m } from 'framer-motion'
 import { Trophy, Award, TrendingUp, Flame, Calendar, Snowflake } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
+import { AvatarFrame } from '@/components/ui/avatar-frame'
 import { Badge } from '@/components/ui/badge'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AvatarUpload } from './AvatarUpload'
@@ -12,6 +13,7 @@ import { cn } from '@/lib/utils'
 
 interface ProfileHeaderCardProps {
   avatarUrl: string | null
+  avatarFrame: string | null
   userName: string | null | undefined
   userInitials: string
   email: string | null | undefined
@@ -30,6 +32,7 @@ interface ProfileHeaderCardProps {
 
 export function ProfileHeaderCard({
   avatarUrl,
+  avatarFrame,
   userName,
   userInitials,
   email,
@@ -70,14 +73,16 @@ export function ProfileHeaderCard({
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-              className={cn(isPremium && 'premium-frame')}
+              className={cn(isPremium && !avatarFrame && 'premium-frame')}
             >
-              <AvatarUpload
-                currentAvatarUrl={avatarUrl}
-                userName={userName}
-                userInitials={userInitials}
-                onAvatarChange={onAvatarChange}
-              />
+              <AvatarFrame itemKey={avatarFrame}>
+                <AvatarUpload
+                  currentAvatarUrl={avatarUrl}
+                  userName={userName}
+                  userInitials={userInitials}
+                  onAvatarChange={onAvatarChange}
+                />
+              </AvatarFrame>
             </m.div>
             <div className="flex-1 min-w-0 space-y-2 text-center sm:text-left">
               <h1 className="flex max-w-full items-center justify-center sm:justify-start gap-2 text-2xl sm:text-3xl font-bold">

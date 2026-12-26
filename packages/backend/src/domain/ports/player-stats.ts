@@ -47,6 +47,7 @@ export interface PublicProfileAggregates {
   gamesPlayed: Counter
   recentSessions: RecentSessionRow[]
   badges: InventoryBadgeRow[]
+  avatarFrame: string | null
 }
 
 export interface PlayerStatsRepository {

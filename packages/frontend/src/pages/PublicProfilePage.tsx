@@ -5,11 +5,13 @@ import { m } from 'framer-motion'
 import { Trophy, Flame, Gamepad2, Calendar, User as UserIcon, Award, TrendingUp, Share2, Play } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { AvatarFrame } from '@/components/ui/avatar-frame'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLocalizedPath } from '@/hooks/useLocalizedPath'
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe'
+import { avatarFrameLabel } from '@/lib/avatarFrames'
 import { toast } from '@/lib/toast'
 import type { PublicProfile } from '@the-box/types'
 
@@ -133,6 +135,10 @@ export default function PublicProfilePage() {
     month: 'long',
   })
 
+  const frameLabel = profile.avatarFrame
+    ? avatarFrameLabel(profile.avatarFrame, t, i18n.language)
+    : null
+
   const handleShare = async () => {
     const url = window.location.href
     const title = t('publicProfile.shareTitle', { name: profile.displayName })
@@ -162,12 +168,14 @@ export default function PublicProfilePage() {
         <Card variant="neon" className="bg-card/80 backdrop-blur-sm">
           <CardContent className="space-y-6 pt-(--card-padding)">
             <header className="flex items-center gap-4">
-              <Avatar className="size-20 sm:size-24 shrink-0 border-2 border-primary/40">
-                <AvatarImage src={profile.avatarUrl} alt="" />
-                <AvatarFallback className="text-2xl font-bold bg-linear-to-br from-primary/20 to-primary/5 text-primary">
-                  {profile.displayName.slice(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <AvatarFrame itemKey={profile.avatarFrame}>
+                <Avatar className="size-20 sm:size-24 shrink-0 border-2 border-primary/40">
+                  <AvatarImage src={profile.avatarUrl} alt="" />
+                  <AvatarFallback className="text-2xl font-bold bg-linear-to-br from-primary/20 to-primary/5 text-primary">
+                    {profile.displayName.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </AvatarFrame>
               <div className="min-w-0 flex-1">
                 <h1 className="gradient-gaming-title wrap-break-word text-2xl sm:text-3xl font-bold">
                   {profile.displayName}
@@ -176,6 +184,11 @@ export default function PublicProfilePage() {
                 <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
                   {t('publicProfile.memberSince', { date: joined })}
                 </p>
+                {frameLabel && (
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    {t('cosmetics.frameName', { frame: frameLabel })}
+                  </p>
+                )}
               </div>
             </header>
 

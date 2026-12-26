@@ -197,6 +197,7 @@ Le worker BullMQ `leaderboard-payout-monthly` s'exécute le 1er de chaque mois �
 | Bénéficiaires | Top 100 mensuel uniquement (pas de top quotidien dans cette première itération) |
 | Idempotence | `reward_grants` UNIQUE sur `(user_id, leaderboard_payout, leaderboard_payout:monthly:YYYY-MM)` — relancer le cron est sûr |
 | Échangeable | **Non** — l'inventaire n'a aucun mécanisme de transfert |
+| Port du cadre | Profil → Personnaliser ; un seul cadre porté à la fois, visible dans les classements, l'en-tête et le profil public. Il remplace l'anneau Premium |
 | Cadence | Une SKU distincte par mois ; un cadre obtenu en mai 2026 reste un témoignage historique |
 | **UI à bannir** | **Aucun countdown** sur la page leaderboard (« plus que 3 jours pour entrer dans le top 100 ! »). Per la réunion (veto Nour) : la rareté est *historique* (datée), pas *manufacturée* (FOMO). Le badge se découvre comme une reconnaissance silencieuse, pas comme une carotte de pression temporelle. |
 
