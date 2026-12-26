@@ -461,32 +461,25 @@ export function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 md:gap-2 lg:gap-3">
           {showAuthButtons && !isPending && !isOnAuthPage && (
-            <Button variant="outline" asChild className="px-3">
+            <Button variant="outline" asChild className="px-3 md:hidden">
               <Link to={localizedPath('/login')}>{t('common.login')}</Link>
             </Button>
           )}
-          {isSignedIn && (
-            <>
-              <RewardsInboxBell />
-              <DailyRewardBadge />
-            </>
-          )}
-        </div>
-
-        <div className="hidden items-center gap-2 md:flex lg:gap-3">
-          <InstallPromptButton variant="desktop" />
-          {showAuthButtons && (
-            <>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to={localizedPath('/login')}>{t('common.login')}</Link>
-              </Button>
-              <Button variant="gaming" size="sm" asChild>
-                <Link to={localizedPath('/register')}>{t('common.register')}</Link>
-              </Button>
-            </>
-          )}
+          <div className="hidden md:contents">
+            <InstallPromptButton variant="desktop" />
+            {showAuthButtons && (
+              <>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to={localizedPath('/login')}>{t('common.login')}</Link>
+                </Button>
+                <Button variant="gaming" size="sm" asChild>
+                  <Link to={localizedPath('/register')}>{t('common.register')}</Link>
+                </Button>
+              </>
+            )}
+          </div>
           {isSignedIn && (
             <>
               <RewardsInboxBell />
@@ -496,7 +489,7 @@ export function Header() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="flex items-center gap-2 border-0 pl-1.5 hover:bg-primary/10"
+                    className="hidden items-center gap-2 border-0 pl-1.5 hover:bg-primary/10 md:flex"
                   >
                     <AvatarFrame itemKey={avatarFrame}>
                       <Avatar className={cn('size-7', !avatarFrame && 'ring-1 ring-neon-purple/50')}>
