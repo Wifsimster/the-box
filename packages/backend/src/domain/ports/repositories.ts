@@ -370,6 +370,7 @@ export interface AchievementLeaderboardEntry {
   username: string
   displayName: string
   avatarUrl: string | null
+  avatarFrame: string | null
   totalPoints: number
   achievementCount: number
 }

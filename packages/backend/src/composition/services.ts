@@ -3,6 +3,7 @@ export { billingService } from './billing.js'
 import { createFuzzyMatchService } from '../domain/services/fuzzy-match.service.js'
 import { createDailyLoginService } from '../domain/services/daily-login.service.js'
 import { createRewardsService } from '../domain/services/rewards.service.js'
+import { createCosmeticsService } from '../domain/services/cosmetics.service.js'
 import { createJobService } from '../domain/services/job.service.js'
 import { createLeaderboardService } from '../domain/services/leaderboard.service.js'
 import { createAdminService } from '../domain/services/admin.service.js'
@@ -32,6 +33,7 @@ import {
   playerStatsRepository,
   challengeRepository,
   dailyLoginRepository,
+  equippedCosmeticRepository,
   funnelEventRepository,
   gameRepository,
   inventoryRepository,
@@ -87,6 +89,12 @@ export const dailyLoginService = createDailyLoginService({
 export const rewardsService = createRewardsService({
   logger: serviceLogger,
   rewardRepository,
+})
+
+export const cosmeticsService = createCosmeticsService({
+  logger: serviceLogger.child({ service: 'cosmetics' }),
+  inventory: inventoryRepository,
+  equippedCosmeticRepository,
 })
 
 export const jobService = createJobService({

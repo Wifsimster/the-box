@@ -69,6 +69,7 @@ export function buildPublicProfile(
     username: identity.username,
     displayName: identity.displayName,
     ...(identity.avatarUrl !== undefined ? { avatarUrl: identity.avatarUrl } : {}),
+    ...(aggregates.avatarFrame ? { avatarFrame: aggregates.avatarFrame } : {}),
     createdAt: identity.createdAt,
     totalScore: identity.totalScore,
     currentStreak: identity.currentStreak,

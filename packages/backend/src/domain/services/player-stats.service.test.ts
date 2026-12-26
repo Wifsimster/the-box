@@ -106,6 +106,7 @@ describe('buildPublicProfile', () => {
       },
     ],
     badges: [{ item_key: 'founder', quantity: 1 }],
+    avatarFrame: 'frame_top100_2026_05',
   }
 
   it('maps the aggregates onto the public shape', () => {
@@ -115,6 +116,7 @@ describe('buildPublicProfile', () => {
     assert.equal(profile.gamesPlayed, 17)
     assert.equal(profile.longestStreak, 12)
     assert.deepEqual(profile.badges, [{ key: 'founder', quantity: 1 }])
+    assert.equal(profile.avatarFrame, 'frame_top100_2026_05')
     assert.equal(profile.recentSessions[0]?.totalScore, 1800)
     assert.equal(profile.recentSessions[0]?.completedAt, '2026-03-01T18:30:00.000Z')
   })
@@ -131,12 +133,18 @@ describe('buildPublicProfile', () => {
     }
   })
 
-  it('defaults a missing longest streak to zero and omits a missing avatar', () => {
+  it('defaults a missing longest streak to zero and omits a missing avatar or frame', () => {
     const { avatarUrl: _avatarUrl, longestStreak: _longestStreak, ...bare } = identity
-    const profile = buildPublicProfile(bare, { gamesPlayed: 0, recentSessions: [], badges: [] })
+    const profile = buildPublicProfile(bare, {
+      gamesPlayed: 0,
+      recentSessions: [],
+      badges: [],
+      avatarFrame: null,
+    })
 
     assert.equal(profile.longestStreak, 0)
     assert.equal(profile.avatarUrl, undefined)
+    assert.equal('avatarFrame' in profile, false)
   })
 
   it('tolerates a session whose challenge date could not be resolved', () => {
@@ -144,6 +152,7 @@ describe('buildPublicProfile', () => {
       gamesPlayed: 1,
       recentSessions: [{ challengeDate: '', totalScore: 900, completedAt: null }],
       badges: [],
+      avatarFrame: null,
     })
 
     assert.equal(profile.recentSessions[0]?.challengeDate, '')
@@ -162,7 +171,7 @@ describe('createPlayerStatsService', () => {
       },
       async fetchPublicProfileAggregates(userId, recentLimit) {
         calls.push({ method: 'profile', userId, size: recentLimit })
-        return { gamesPlayed: 0, recentSessions: [], badges: [] }
+        return { gamesPlayed: 0, recentSessions: [], badges: [], avatarFrame: null }
       },
     }
 

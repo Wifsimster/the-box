@@ -290,6 +290,30 @@ Authorization: Bearer <token>
 }
 ```
 
+### Cadres d'avatar
+
+```http
+GET    /api/user/cosmetics                # Cadres gagnés + cadre porté
+POST   /api/user/cosmetics/equip          # Body : { "itemKey": "frame_top100_2026_05" }
+DELETE /api/user/cosmetics/avatar_frame   # Retirer le cadre
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "owned": [
+      { "itemKey": "frame_top100_2026_05", "quantity": 1, "slot": "avatar_frame", "equipped": true }
+    ],
+    "equipped": { "avatar_frame": "frame_top100_2026_05" }
+  }
+}
+```
+
+Erreurs : `400 UNKNOWN_COSMETIC`, `403 NOT_OWNED`. Clés reconnues : `frame_top100_YYYY_MM` et `geogamers_season_frame_YYYY_MM` (`parseAvatarFrameKey` dans `@the-box/types`, copie frontend testée contre l'originale).
+
+Le cadre porté est exposé en lecture dans le champ `avatarFrame` des classements quotidien, mensuel et succès, et du profil public (`GET /api/user/public/:username`).
+
 ## Endpoints Admin
 
 > **Détail technique.** Toutes les routes admin requièrent une session authentifiée et le flag `is_admin`. Le journal d'audit (`admin-audit`) trace toutes les opérations.
