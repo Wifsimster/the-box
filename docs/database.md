@@ -456,26 +456,14 @@ npm run db:seed
 
 ## Seeding
 
-Un fichier de seed initial crée un utilisateur administrateur :
-
-| Champ | Valeur |
-|-------|--------|
-| E-mail | `admin@thebox.local` |
-| Nom d'utilisateur | `admin` |
-| Mot de passe | `admin123` |
-| Rôle | `admin` |
+Aucun compte administrateur n'est créé par défaut : le premier joueur inscrit devient administrateur. Le seed ajoute des comptes de test, à réserver au développement local.
 
 Lancement :
 
 ```bash
 # Dev local
 npm run db:seed
-
-# Conteneur Docker
-docker exec the-box npm run --workspace=@the-box/backend db:seed
 ```
-
-Le seed s'arrête si l'admin existe déjà.
 
 ## Index
 
