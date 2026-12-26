@@ -11,6 +11,7 @@ import {
     SheetDescription,
     SheetHeader,
     SheetTitle,
+    SheetTrigger,
 } from '@/components/ui/sheet'
 import { useAuth } from '@/hooks/useAuth'
 import { useRewardsStore, wireRewardsSocketListener } from '@/stores/rewardsStore'
@@ -59,29 +60,30 @@ export function RewardsInboxBell({ className }: RewardsInboxBellProps) {
 
     return (
         <Sheet open={isOpen} onOpenChange={handleOpenChange}>
-            <Button
-                variant="ghost"
-                onClick={() => handleOpenChange(true)}
-                aria-label={count > 0 ? `${t('rewards.inboxAria')} (${count})` : t('rewards.inboxAria')}
-                className={cn('relative flex items-center px-2 sm:px-3', className)}
-            >
-                <Bell
-                    aria-hidden="true"
-                    className={cn(
-                        'size-4',
-                        count > 0 ? 'text-neon-purple' : 'text-muted-foreground'
-                    )}
-                />
-                {count > 0 && (
-                    <Badge
-                        variant="secondary"
+            <SheetTrigger asChild>
+                <Button
+                    variant="ghost"
+                    aria-label={count > 0 ? `${t('rewards.inboxAria')} (${count})` : t('rewards.inboxAria')}
+                    className={cn('relative flex items-center px-2 sm:px-3', className)}
+                >
+                    <Bell
                         aria-hidden="true"
-                        className="ml-1 h-5 px-1.5 text-xs font-medium"
-                    >
-                        {count}
-                    </Badge>
-                )}
-            </Button>
+                        className={cn(
+                            'size-4',
+                            count > 0 ? 'text-neon-purple' : 'text-muted-foreground'
+                        )}
+                    />
+                    {count > 0 && (
+                        <Badge
+                            variant="secondary"
+                            aria-hidden="true"
+                            className="ml-1 h-5 px-1.5 text-xs font-medium"
+                        >
+                            {count}
+                        </Badge>
+                    )}
+                </Button>
+            </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-md">
                 <SheetHeader>
                     <SheetTitle>{t('rewards.inboxTitle')}</SheetTitle>
