@@ -28,6 +28,9 @@ const AdvancedStatsPanel = lazy(() =>
 const ThemeSwitcher = lazy(() =>
   import('./ThemeSwitcher').then((m) => ({ default: m.ThemeSwitcher })),
 )
+const AvatarFramePicker = lazy(() =>
+  import('./AvatarFramePicker').then((m) => ({ default: m.AvatarFramePicker })),
+)
 const SecurityPanel = lazy(() =>
   import('./SecurityPanel').then((m) => ({ default: m.SecurityPanel })),
 )
@@ -75,6 +78,8 @@ function LazyPanelFallback() {
 
 interface ProfileTabsProps {
   userProfile: UserType | null
+  avatarUrl: string | null
+  userInitials: string
   userAchievements: AchievementWithProgress[]
   isLoadingUserAchievements: boolean
   totalCount: number
@@ -87,6 +92,8 @@ interface ProfileTabsProps {
 
 export function ProfileTabs({
   userProfile,
+  avatarUrl,
+  userInitials,
   userAchievements,
   isLoadingUserAchievements,
   totalCount,
@@ -277,6 +284,13 @@ export function ProfileTabs({
               </ProfileSection>
             )}
             <ProfileSection delay={0.05}>
+              <AvatarFramePicker
+                userId={userProfile.id}
+                avatarUrl={avatarUrl}
+                userInitials={userInitials}
+              />
+            </ProfileSection>
+            <ProfileSection delay={0.1}>
               <ThemeSwitcher
                 selected={isThemeKey(selectedTheme) ? selectedTheme : 'default'}
                 isPremium={isPremium}

@@ -471,6 +471,42 @@ html {
   }
 }
 
+.avatar-frame {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+.avatar-frame::before {
+  content: "";
+  position: absolute;
+  inset: -6%;
+  border-radius: 9999px;
+  mask: radial-gradient(closest-side, transparent 88.5%, black 89.5%);
+}
+
+.avatar-frame[data-frame="top100"]::before {
+  background: conic-gradient(
+    from 45deg,
+    var(--medal-gold),
+    oklch(0.96 0.08 95),
+    var(--medal-gold),
+    var(--medal-bronze),
+    var(--medal-gold)
+  );
+}
+
+.avatar-frame[data-frame="geogamers"]::before {
+  background: repeating-conic-gradient(
+    from -8deg,
+    oklch(0.97 0.03 200) 0deg 16deg,
+    var(--neon-cyan) 16deg 30deg,
+    var(--neon-blue) 45deg,
+    var(--neon-cyan) 60deg 90deg
+  );
+}
+
 .premium-badge {
   background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
   color: var(--color-primary-foreground);

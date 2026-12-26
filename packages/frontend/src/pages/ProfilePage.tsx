@@ -7,6 +7,7 @@ import { useLocalizedPath } from '@/hooks/useLocalizedPath'
 import { useAchievementStore } from '@/stores/achievementStore'
 import { useDailyLoginStore } from '@/stores/dailyLoginStore'
 import { useBillingStore } from '@/stores/billingStore'
+import { useCosmeticsStore } from '@/stores/cosmeticsStore'
 import { CubeBackground } from '@/components/backgrounds/CubeBackground'
 import {
   ProfileHeaderCard,
@@ -79,6 +80,7 @@ export default function ProfilePage() {
   const billingEntitlement = useBillingStore((state) => state.entitlement)
   const fetchBillingEntitlement = useBillingStore((state) => state.fetchEntitlement)
   const isPremium = !!billingEntitlement?.isPremium
+  const avatarFrame = useCosmeticsStore((s) => s.avatarFrame)
 
   const fetchedTheme = userProfile?.selectedTheme
   const selectedTheme: ThemeKey =
@@ -179,6 +181,7 @@ export default function ProfilePage() {
           <ProfileSection delay={0.05}>
             <ProfileHeaderCard
               avatarUrl={avatarUrl}
+              avatarFrame={avatarFrame}
               userName={session.user.name || session.user.username}
               userInitials={userInitials}
               email={session.user.email}
@@ -198,6 +201,8 @@ export default function ProfilePage() {
 
           <ProfileTabs
             userProfile={userProfile}
+            avatarUrl={avatarUrl}
+            userInitials={userInitials}
             userAchievements={userAchievements}
             isLoadingUserAchievements={isLoadingUserAchievements}
             totalCount={totalCount}

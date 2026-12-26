@@ -3077,6 +3077,20 @@
       "retro80s": "Retro 80s"
     }
   },
+  "cosmetics": {
+    "title": "Avatar frame",
+    "description": "Around your avatar, on the leaderboards and on your profile.",
+    "none": "No frame",
+    "empty": "No frame yet. Finish a month in the top 100 and you get a dated one, yours to keep.",
+    "emptyWithGeogamers": "No frame yet. Finish a month in the top 100, or a strong GeoGamers season, and you get a dated one, yours to keep.",
+    "loadError": "Failed to load your frames.",
+    "saveError": "Failed to change frame.",
+    "frameName": "{{frame}} frame",
+    "frames": {
+      "top100": "Top 100 · {{month}}",
+      "geogamers": "GeoGamers · {{month}}"
+    }
+  },
   "premiumGate": {
     "default": {
       "title": "Premium members only",

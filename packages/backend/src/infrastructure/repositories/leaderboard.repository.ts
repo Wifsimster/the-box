@@ -1,4 +1,5 @@
 import { db } from '../database/connection.js'
+import { equippedAvatarFrame } from './equipped-cosmetic.repository.js'
 import { isCountryCode, type LeaderboardEntry, type MonthlyLeaderboardEntry } from '@the-box/types'
 import type { CountryPlayerMonthStats } from '../../domain/services/country-leaderboard.js'
 import type { SessionStandingCounts, StandingCounts } from '../../domain/services/leaderboard-standing.js'
@@ -11,6 +12,7 @@ interface LeaderboardRow {
   username: string | null
   display_name: string | null
   avatar_url: string | null
+  avatar_frame: string | null
   captures_found: string | null
   avg_capture_time_ms: string | null
 }
@@ -22,6 +24,7 @@ interface MonthlyLeaderboardRow {
   username: string | null
   display_name: string | null
   avatar_url: string | null
+  avatar_frame: string | null
   captures_found: string | null
   avg_capture_time_ms: string | null
 }
@@ -62,6 +65,7 @@ export const leaderboardRepository = {
         'user.username',
         'user.display_name',
         'user.avatar_url',
+        equippedAvatarFrame('game_sessions.user_id'),
         db.raw('COALESCE(guess_stats.captures_found, 0) as captures_found'),
         db.raw(
           'guess_stats.capture_time_ms / NULLIF(guess_stats.captures_found, 0) as avg_capture_time_ms'
@@ -78,6 +82,7 @@ export const leaderboardRepository = {
       username: session.username ?? 'Anonymous',
       displayName: session.display_name ?? session.username ?? 'Anonymous',
       avatarUrl: session.avatar_url ?? undefined,
+      avatarFrame: session.avatar_frame ?? undefined,
       totalScore: session.total_score,
       correctAnswers: Number(session.captures_found ?? 0),
       avgCaptureTimeMs:
@@ -204,6 +209,7 @@ export const leaderboardRepository = {
         'user.username',
         'user.display_name',
         'user.avatar_url',
+        equippedAvatarFrame('game_sessions.user_id'),
         db.raw(
           'RANK() OVER (ORDER BY SUM(game_sessions.total_score) DESC) as score_rank'
         )
@@ -215,6 +221,7 @@ export const leaderboardRepository = {
       username: row.username ?? 'Anonymous',
       displayName: row.display_name ?? row.username ?? 'Anonymous',
       avatarUrl: row.avatar_url ?? undefined,
+      avatarFrame: row.avatar_frame ?? undefined,
       totalScore: Number(row.total_score),
       gamesPlayed: Number(row.games_played),
       correctAnswers: Number(row.captures_found ?? 0),

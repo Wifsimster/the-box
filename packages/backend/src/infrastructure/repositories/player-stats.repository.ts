@@ -31,7 +31,7 @@ export const playerStatsRepository: PlayerStatsRepository = {
     userId: string,
     recentLimit: number
   ): Promise<PublicProfileAggregates> {
-    const [recentRows, gamesPlayedRow, badgeRows] = await Promise.all([
+    const [recentRows, gamesPlayedRow, badgeRows, frameRow] = await Promise.all([
       db('game_sessions')
         .where('user_id', userId)
         .andWhere('is_completed', true)
@@ -52,6 +52,9 @@ export const playerStatsRepository: PlayerStatsRepository = {
         .andWhere('item_type', 'badge')
         .andWhere('quantity', '>', 0)
         .select<InventoryBadgeRow[]>('item_key', 'quantity'),
+      db('user_cosmetic_state')
+        .where({ user_id: userId, slot: 'avatar_frame' })
+        .first<{ cosmetic_item_key: string } | undefined>('cosmetic_item_key'),
     ])
 
     const challengeIds = recentRows.map((r) => r.daily_challenge_id)
@@ -75,6 +78,7 @@ export const playerStatsRepository: PlayerStatsRepository = {
       gamesPlayed: gamesPlayedRow?.count ?? 0,
       recentSessions,
       badges: badgeRows,
+      avatarFrame: frameRow?.cosmetic_item_key ?? null,
     }
   },
 

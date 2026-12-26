@@ -21,6 +21,7 @@ import leaderboardRoutes from './presentation/routes/leaderboard.routes.js'
 import adminRoutes from './presentation/routes/admin.routes.js'
 import geoFetchRoutes from './presentation/routes/geo-fetch.routes.js'
 import userRoutes from './presentation/routes/user.routes.js'
+import cosmeticsRoutes from './presentation/routes/cosmetics.routes.js'
 import achievementRoutes from './presentation/routes/achievement.routes.js'
 import dailyLoginRoutes from './presentation/routes/daily-login.routes.js'
 import rewardsRoutes from './presentation/routes/rewards.routes.js'
@@ -204,6 +205,7 @@ app.use('/api/leaderboard', leaderboardRoutes)
 app.use('/api/admin/geo-fetch', geoFetchRoutes)
 app.use('/api/admin/agent-keys', adminAgentKeysRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/user/cosmetics', cosmeticsRoutes)
 app.use('/api/user', userRoutes)
 app.use('/api/achievements', achievementRoutes)
 app.use('/api/daily-login', dailyLoginRoutes)

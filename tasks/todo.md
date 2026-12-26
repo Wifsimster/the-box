@@ -9,7 +9,7 @@ One checkout, disjoint file ownership. No code comments (CI blocks them). Tests,
 - [x] E. Design system, fonts, SVG and icon assets, a11y: design report F1-F25
 - [x] F. Dependencies, Node pin, Docker privileges, compose hardening
 - [x] Verify: lint, build, typecheck, unit tests, migrations on Postgres, app driven in a browser (before/after)
-- [ ] PR, CI, merge
+- [x] PR, CI, merge
 
 ## Decisions
 

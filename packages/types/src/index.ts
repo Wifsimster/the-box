@@ -36,6 +36,7 @@ export interface PublicProfile {
   username: string
   displayName: string
   avatarUrl?: string
+  avatarFrame?: string
   createdAt: string
   totalScore: number
   currentStreak: number
@@ -162,6 +163,7 @@ export interface LeaderboardEntry {
   username: string
   displayName: string
   avatarUrl?: string
+  avatarFrame?: string
   totalScore: number
   correctAnswers?: number
   totalTimeMs?: number
@@ -464,6 +466,7 @@ export interface MonthlyLeaderboardEntry {
   username: string
   displayName: string
   avatarUrl?: string
+  avatarFrame?: string
   totalScore: number
   gamesPlayed: number
   correctAnswers?: number
@@ -850,6 +853,26 @@ export interface OwnedCosmetic {
 export interface CosmeticsState {
   owned: OwnedCosmetic[]
   equipped: Partial<Record<CosmeticSlot, string | null>>
+}
+
+export type AvatarFrameKind = 'top100' | 'geogamers'
+
+export interface AvatarFrame {
+  kind: AvatarFrameKind
+  year: number
+  month: number
+}
+
+const AVATAR_FRAME_PREFIXES: Record<string, AvatarFrameKind> = {
+  frame_top100: 'top100',
+  geogamers_season_frame: 'geogamers',
+}
+
+export function parseAvatarFrameKey(itemKey: string): AvatarFrame | null {
+  const match = /^(frame_top100|geogamers_season_frame)_(\d{4})_(0[1-9]|1[0-2])$/.exec(itemKey)
+  const kind = match?.[1] ? AVATAR_FRAME_PREFIXES[match[1]] : undefined
+  if (!match || !kind) return null
+  return { kind, year: Number(match[2]), month: Number(match[3]) }
 }
 
 export interface GeoPoint {

@@ -18,7 +18,7 @@ async function startPlayingWithFrozenClock(page: Page) {
   await expect(page.getByRole('timer')).toBeVisible({ timeout: 10000 })
 
   const pageNow = await page.evaluate(() => Date.now())
-  await page.clock.pauseAt(new Date(pageNow + 500))
+  await page.clock.pauseAt(new Date(pageNow + 2_000))
 }
 
 test.describe('Daily Game - Countdown Timer', () => {

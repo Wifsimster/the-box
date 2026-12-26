@@ -1,4 +1,5 @@
 import { db } from '../database/connection.js'
+import { equippedAvatarFrame } from './equipped-cosmetic.repository.js'
 import { repoLogger } from '../logger/logger.js'
 
 export type {
@@ -205,6 +206,7 @@ export class AchievementRepository {
         username: string
         displayName: string
         avatarUrl: string | null
+        avatarFrame: string | null
         totalPoints: number
         achievementCount: number
     }>> {
@@ -217,7 +219,8 @@ export class AchievementRepository {
                 'user.id as userId',
                 'user.username',
                 'user.display_name as displayName',
-                'user.avatar_url as avatarUrl'
+                'user.avatar_url as avatarUrl',
+                equippedAvatarFrame('user.id')
             )
             .sum('achievements.points as totalPoints')
             .count('user_achievements.id as achievementCount')
@@ -230,6 +233,7 @@ export class AchievementRepository {
             username: row.username || 'Unknown',
             displayName: row.displayName || row.username || 'Unknown',
             avatarUrl: row.avatarUrl,
+            avatarFrame: row.avatar_frame,
             totalPoints: Number(row.totalPoints) || 0,
             achievementCount: Number(row.achievementCount) || 0,
         }))

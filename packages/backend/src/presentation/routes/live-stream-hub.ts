@@ -68,7 +68,7 @@ export function createPollerHub<T>(opts: {
       void (async () => {
         try {
           const value = await poll()
-          if (value !== null) for (const listener of [...poller.listeners]) listener(value)
+          if (value !== null) for (const listener of poller.listeners) listener(value)
         } catch (err) {
           opts.onError(key, err)
         }

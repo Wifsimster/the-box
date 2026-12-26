@@ -64,7 +64,8 @@ reusable `SeasonRanking` port, so future modes plug into the same payout loop.
 At month close the **payout worker** (`geogamers-season-payout-logic`, 1st @
 00:35 UTC) grants a season-frame cosmetic to eligible **non-provisional** top
 finishers, idempotent via the `reward_grants` unique `(userId, sourceRef =
-geogamers_payout:season:YYYY-MM)`. Full first-attempt-correct anomaly screening
+geogamers_payout:season:YYYY-MM)`. Winners wear it from Profile → Customize, like
+the classic top-100 frame (see `docs/api.md`). Full first-attempt-correct anomaly screening
 + admin review is a documented follow-up; the days-played floor is the enforced
 integrity gate today.
 

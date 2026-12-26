@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { AvatarFrame } from '@/components/ui/avatar-frame'
 import {
   Sheet,
   SheetContent,
@@ -29,6 +30,7 @@ import { DailyRewardBadge } from '@/components/daily-login'
 import { RewardsInboxBell } from '@/components/rewards'
 import { useDailyLoginStore } from '@/stores/dailyLoginStore'
 import { useBillingStore } from '@/stores/billingStore'
+import { useCosmeticsStore } from '@/stores/cosmeticsStore'
 import { KoeSupportWidget } from '@/components/layout/KoeSupportWidget'
 import { InstallPromptButton } from '@/components/pwa'
 import { BrandLockup } from '@/components/layout/BrandLockup'
@@ -345,6 +347,16 @@ export function Header() {
   const displayName = session?.user?.name || session?.user?.email?.split('@')[0]
   const avatarUrl = (session?.user as { avatarUrl?: string | null } | undefined)?.avatarUrl ?? null
   const isSignedIn = Boolean(hasValidSession) && !isPending && !isGuest
+  const cosmeticsUserId = isSignedIn ? session?.user?.id : undefined
+  const avatarFrame = useCosmeticsStore((state) => state.avatarFrame)
+  const loadCosmetics = useCosmeticsStore((state) => state.load)
+  const resetCosmetics = useCosmeticsStore((state) => state.reset)
+
+  useEffect(() => {
+    if (cosmeticsUserId) void loadCosmetics(cosmeticsUserId)
+    else resetCosmetics()
+  }, [cosmeticsUserId, loadCosmetics, resetCosmetics])
+
   const { pathname } = useLocation()
   const isOnAuthPage = AUTH_PATH_RE.test(pathname)
 
@@ -453,32 +465,25 @@ export function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 md:gap-2 lg:gap-3">
           {showAuthButtons && !isPending && !isOnAuthPage && (
-            <Button variant="outline" asChild className="px-3">
+            <Button variant="outline" asChild className="px-3 md:hidden">
               <Link to={localizedPath('/login')}>{t('common.login')}</Link>
             </Button>
           )}
-          {isSignedIn && (
-            <>
-              <RewardsInboxBell />
-              <DailyRewardBadge />
-            </>
-          )}
-        </div>
-
-        <div className="hidden items-center gap-2 md:flex lg:gap-3">
-          <InstallPromptButton variant="desktop" />
-          {showAuthButtons && (
-            <>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to={localizedPath('/login')}>{t('common.login')}</Link>
-              </Button>
-              <Button variant="outline" size="sm" asChild>
-                <Link to={localizedPath('/register')}>{t('common.register')}</Link>
-              </Button>
-            </>
-          )}
+          <div className="hidden md:contents">
+            <InstallPromptButton variant="desktop" />
+            {showAuthButtons && (
+              <>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to={localizedPath('/login')}>{t('common.login')}</Link>
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <Link to={localizedPath('/register')}>{t('common.register')}</Link>
+                </Button>
+              </>
+            )}
+          </div>
           {isSignedIn && (
             <>
               <RewardsInboxBell />
@@ -488,14 +493,16 @@ export function Header() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="flex items-center gap-2 border-0 pl-1.5 hover:bg-primary/10"
+                    className="hidden items-center gap-2 border-0 pl-1.5 hover:bg-primary/10 md:flex"
                   >
-                    <Avatar className="size-7 ring-1 ring-neon-purple/50">
-                      <AvatarImage src={avatarUrl ?? undefined} alt="" className="object-cover" />
-                      <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink text-xs font-bold text-primary-foreground">
-                        {displayName?.[0]?.toUpperCase() ?? <User className="size-4" aria-hidden="true" />}
-                      </AvatarFallback>
-                    </Avatar>
+                    <AvatarFrame itemKey={avatarFrame}>
+                      <Avatar className={cn('size-7', !avatarFrame && 'ring-1 ring-neon-purple/50')}>
+                        <AvatarImage src={avatarUrl ?? undefined} alt="" className="object-cover" />
+                        <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink text-xs font-bold text-primary-foreground">
+                          {displayName?.[0]?.toUpperCase() ?? <User className="size-4" aria-hidden="true" />}
+                        </AvatarFallback>
+                      </Avatar>
+                    </AvatarFrame>
                     {isAdmin ? (
                       <Badge variant="admin" className="cursor-pointer text-xs">
                         {displayName}

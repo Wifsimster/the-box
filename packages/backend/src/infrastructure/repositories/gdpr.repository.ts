@@ -100,6 +100,12 @@ export const gdprRepository = {
       [] as unknown[]
     )
 
+    const equippedCosmetics = await ifTable(
+      'user_cosmetic_state',
+      () => db('user_cosmetic_state').where('user_id', userId).select('*'),
+      [] as unknown[]
+    )
+
     const loginStreaks = await ifTable(
       'user_login_streaks',
       () => db('user_login_streaks').where('user_id', userId).select('*'),
@@ -248,6 +254,7 @@ export const gdprRepository = {
       tierSessions,
       guesses,
       inventory,
+      equippedCosmetics,
       loginStreaks,
       loginRewardClaims,
       rewardGrants,

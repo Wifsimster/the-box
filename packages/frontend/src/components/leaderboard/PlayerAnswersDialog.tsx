@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Loader2, Lock } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { AvatarFrame } from '@/components/ui/avatar-frame'
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -61,12 +62,14 @@ export function PlayerAnswersDialog({
           <ResponsiveDialogTitle className="flex items-center gap-3 min-w-0 pr-12">
             {selectedPlayer && (
               <>
-                <Avatar className="size-8 shrink-0">
-                  <AvatarImage src={selectedPlayer.avatarUrl} alt="" />
-                  <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink text-sm font-bold text-primary-foreground">
-                    {selectedPlayer.displayName[0]}
-                  </AvatarFallback>
-                </Avatar>
+                <AvatarFrame itemKey={selectedPlayer.avatarFrame}>
+                  <Avatar className="size-8 shrink-0">
+                    <AvatarImage src={selectedPlayer.avatarUrl} alt="" />
+                    <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink text-sm font-bold text-primary-foreground">
+                      {selectedPlayer.displayName[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                </AvatarFrame>
                 <span className="truncate">
                   {t('leaderboard.playerAnswers', { name: selectedPlayer.displayName })}
                 </span>
