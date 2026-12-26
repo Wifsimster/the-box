@@ -56,6 +56,14 @@ export function Footer() {
         >
           {t('footer.contact')}
         </Link>
+        <a
+          href="https://discord.gg/dCUvYuwu"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-muted-foreground hover:text-neon-purple transition-colors"
+        >
+          {t('footer.discord')}
+        </a>
       </nav>
       <p className="mt-2 text-xs text-muted-foreground/60">
         &copy; {currentYear} The Box. {t('footer.allRightsReserved')}

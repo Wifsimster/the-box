@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Mail, MessageSquare, Bug, Clock, ExternalLink } from 'lucide-react'
+import { Mail, MessageCircle, Bug, Clock, ExternalLink } from 'lucide-react'
 
 export default function ContactPage() {
   const { t } = useTranslation()
@@ -14,9 +14,11 @@ export default function ContactPage() {
       isEmail: true,
     },
     {
-      icon: MessageSquare,
-      title: t('legal.contactSocialTitle'),
-      content: t('legal.contactSocial'),
+      icon: MessageCircle,
+      title: t('legal.contactDiscordTitle'),
+      content: t('legal.contactDiscord'),
+      link: 'https://discord.gg/dCUvYuwu',
+      linkLabel: t('legal.contactDiscordLinkLabel'),
     },
     {
       icon: Bug,

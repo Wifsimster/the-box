@@ -1658,6 +1658,7 @@
     "faq": "FAQ",
     "rules": "Game Rules",
     "contact": "Contact",
+    "discord": "Discord",
     "buildTime": "Built on {{time}}"
   },
   "legal": {
@@ -1703,8 +1704,9 @@
     "contactIntro": "Have a question, suggestion, or problem? We're here to help.",
     "contactEmailTitle": "By Email",
     "contactEmail": "battistella@proton.me",
-    "contactSocialTitle": "Social Media",
-    "contactSocial": "Follow us for the latest news and updates.",
+    "contactDiscordTitle": "Discord",
+    "contactDiscord": "Join our Discord server to chat with the community, share your scores, and follow what's new.",
+    "contactDiscordLinkLabel": "discord.gg/dCUvYuwu",
     "contactBugTitle": "Report a Bug",
     "contactBug": "If you encounter a technical issue, please provide as much detail as possible to help us resolve it.",
     "contactResponseTime": "We aim to respond within 48 hours.",
