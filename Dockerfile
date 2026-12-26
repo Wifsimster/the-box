@@ -60,7 +60,7 @@ COPY packages/types/package.json ./packages/types/
 COPY packages/backend/package.json ./packages/backend/
 
 RUN npm ci --omit=dev --ignore-scripts && \
-    npm install --ignore-scripts -w @the-box/backend tsx auth@1.7.32
+    npm install --ignore-scripts -w @the-box/backend tsx
 
 COPY --from=builder /app/packages/types/dist ./packages/types/dist
 COPY --from=builder /app/packages/backend/dist ./packages/backend/dist

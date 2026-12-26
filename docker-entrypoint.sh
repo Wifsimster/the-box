@@ -3,11 +3,8 @@ set -e
 
 echo "Starting The Box..."
 
-echo "Running better-auth migrations..."
-cd /app/packages/backend
-npx @better-auth/cli migrate
-
 echo "Running database migrations..."
+cd /app/packages/backend
 npm run db:migrate
 
 echo "Starting backend server..."
