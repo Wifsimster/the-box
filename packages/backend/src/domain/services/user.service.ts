@@ -13,9 +13,9 @@ import type {
   SessionHistoryQuery,
 } from '../ports/index.js'
 import { GameError } from './game.service.js'
+import { reconstructLegacyBreakdown } from './guess-scoring.service.js'
 
 const TOTAL_SCREENSHOTS = 10
-const WRONG_GUESS_PENALTY = 0
 const CATCH_UP_DAYS = 0
 const PREMIUM_CATCH_UP_DAYS = 365
 
@@ -114,6 +114,8 @@ export function createUserService(deps: UserServiceDeps): UserService {
             scoreEarned: correctGuess.scoreEarned,
             hintPenalty,
             letterPenalty: correctGuess.letterPenalty > 0 ? correctGuess.letterPenalty : undefined,
+            scoreBreakdown:
+              correctGuess.scoreBreakdown ?? reconstructLegacyBreakdown(correctGuess),
             tryNumber: correctGuess.tryNumber,
             screenshot: screenshotMap.get(position)!,
             attempts,
@@ -141,7 +143,6 @@ export function createUserService(deps: UserServiceDeps): UserService {
             userGuess: lastGuess.guessedText || null,
             timeTakenMs: lastGuess.timeTakenMs,
             scoreEarned: 0,
-            wrongGuessPenalty: WRONG_GUESS_PENALTY,
             tryNumber: lastGuess.tryNumber,
             screenshot: screenshotMap.get(position)!,
             attempts,

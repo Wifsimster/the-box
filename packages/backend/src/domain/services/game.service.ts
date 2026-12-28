@@ -7,6 +7,7 @@ import type {
   LetterRevealState,
   EndGameResponse,
   Game,
+  GuessScoreItems,
   NewlyEarnedAchievement,
   Screenshot,
 } from '@the-box/types'
@@ -59,7 +60,6 @@ export class GameError extends Error {
 
 const TOTAL_SCREENSHOTS = 10
 const UNFOUND_PENALTY = 0
-const WRONG_GUESS_PENALTY = 0
 const CATCH_UP_DAYS = 0
 export const PREMIUM_CATCH_UP_DAYS = 365
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -743,7 +743,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
       )
     }
 
-    const hadPriorWrongGuess = await sessionRepository.hasWrongGuessForPosition(
+    const priorWrongGuesses = await sessionRepository.countWrongGuessesForPosition(
       data.tierSessionId,
       data.position
     )
@@ -808,9 +808,9 @@ export function createGameService(deps: GameServiceDeps): GameService {
     let scoreEarned = 0
     let letterPenalty = 0
     let secondChanceFloorBoost: number | undefined
-    let speedMultiplier: number | null = null
     let streak = 0
     let streakBonus = 0
+    let scoreBreakdown: GuessScoreItems | undefined
 
     let pendingLetterRevealId: number | null = null
     let letterPenaltyPct = 0
@@ -834,7 +834,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
       if (tierSession.streak_bonus_enabled) {
         const streakResult = calculateStreakBonus({
           position: data.position,
-          firstTry: !hadPriorWrongGuess,
+          firstTry: priorWrongGuesses === 0,
           firstTrySolvedPositions: await sessionRepository.getFirstTrySolvedPositions(
             data.tierSessionId
           ),
@@ -849,11 +849,13 @@ export function createGameService(deps: GameServiceDeps): GameService {
         letterPenaltyPct,
         secondChanceActive,
         streakBonus,
+        wrongGuesses: priorWrongGuesses,
+        scoringVersion: tierSession.scoring_version,
       })
       scoreEarned = breakdown.scoreEarned
+      scoreBreakdown = breakdown.items
       letterPenalty = breakdown.letterPenalty
       secondChanceFloorBoost = breakdown.secondChanceFloorBoost
-      speedMultiplier = breakdown.speedMultiplier
 
       if (letterPenalty > 0 && letterReveal) {
         log.info(
@@ -880,12 +882,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
       }
     }
 
-    let wrongGuessPenalty = 0
-    if (!isCorrect) {
-      wrongGuessPenalty = WRONG_GUESS_PENALTY
-    }
-
-    const newSessionScore = Math.max(0, tierSession.score + scoreEarned - wrongGuessPenalty)
+    const newSessionScore = tierSession.score + scoreEarned
 
     const newWrongGuesses = tierSession.wrong_guesses + (isCorrect ? 0 : 1)
 
@@ -898,7 +895,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
         clientRoundTimeTakenMs: data.roundTimeTakenMs,
         effectiveTimeTakenMs,
         serverElapsedMs,
-        speedMultiplier,
+        scoreBreakdown,
         streak,
         streakBonus,
         guessedGame: data.guessText,
@@ -914,7 +911,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
     const nextPosition = isCorrect
       ? (data.position < TOTAL_SCREENSHOTS ? data.position + 1 : null)
       : data.position
-    const newTotalScore = Math.max(0, tierSession.game_total_score + scoreEarned - wrongGuessPenalty)
+    const newTotalScore = tierSession.game_total_score + scoreEarned
     const newStreakBonusTotal = (tierSession.game_streak_bonus_total ?? 0) + streakBonus
 
     const recorded = await sessionRepository.recordGuess({
@@ -929,6 +926,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
       scoreEarned,
       letterPenalty,
       streakBonus,
+      scoreBreakdown: scoreBreakdown ?? null,
       tierScore: newSessionScore,
       correctAnswers: totalScreenshotsFound,
       wrongGuesses: newWrongGuesses,
@@ -999,11 +997,12 @@ export function createGameService(deps: GameServiceDeps): GameService {
         isCompleted,
         completionReason,
         letterPenalty: letterPenalty > 0 ? letterPenalty : undefined,
-        wrongGuessPenalty: wrongGuessPenalty > 0 ? wrongGuessPenalty : undefined,
+        wrongGuessPenalty: scoreBreakdown?.wrongGuessPenalty || undefined,
         secondChanceFloorBoost,
         streakBonus: streakBonus > 0 ? streakBonus : undefined,
         streak: streak > 0 ? streak : undefined,
         matchPrecision: isCorrect ? (precision as 'exact' | 'partial') : undefined,
+        scoreBreakdown,
         newlyEarnedAchievements:
           newlyEarnedAchievements.length > 0 ? newlyEarnedAchievements : undefined,
       }
@@ -1027,7 +1026,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
     }
 
     let proximityHint: GuessResponse['proximityHint']
-    if (!isCorrect && trimmedGuess !== '' && !hadPriorWrongGuess) {
+    if (!isCorrect && trimmedGuess !== '' && priorWrongGuesses === 0) {
       try {
         const candidates = await gameRepository.findGuessMatchCandidates(trimmedGuess)
         proximityHint =
@@ -1060,12 +1059,13 @@ export function createGameService(deps: GameServiceDeps): GameService {
       isCompleted,
       completionReason,
       letterPenalty: letterPenalty > 0 ? letterPenalty : undefined,
-      wrongGuessPenalty: wrongGuessPenalty > 0 ? wrongGuessPenalty : undefined,
+      wrongGuessPenalty: scoreBreakdown?.wrongGuessPenalty || undefined,
       secondChanceFloorBoost,
       streakBonus: streakBonus > 0 ? streakBonus : undefined,
       streak: streak > 0 ? streak : undefined,
       proximityHint,
       matchPrecision: isCorrect ? (precision as 'exact' | 'partial') : undefined,
+      scoreBreakdown,
     }
     })
   },

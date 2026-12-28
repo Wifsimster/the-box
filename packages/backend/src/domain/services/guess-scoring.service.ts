@@ -1,10 +1,18 @@
+import type { GuessScoreItems } from '@the-box/types'
 import type { MatchPrecision } from './fuzzy-match.service.js'
 
 export const BASE_SCORE = 100
 
 export const MAX_SCREENSHOT_SCORE = 200
 
-export const PARTIAL_MATCH_FACTOR = 0.4
+export const PARTIAL_MATCH_FACTOR = 0.5
+
+export const LEGACY_PARTIAL_MATCH_FACTOR = 0.4
+
+export const WRONG_GUESS_PENALTY = 10
+
+const FULL_SPEED_MS = 3_000
+const SLOWEST_SPEED_MS = 45_000
 
 export const SECOND_CHANCE_FLOOR = 70
 
@@ -36,20 +44,19 @@ export function calculateStreakBonus(inputs: StreakBonusInputs): StreakBonusResu
   return { streak, streakBonus: tier?.bonus ?? 0 }
 }
 
-export function calculateSpeedMultiplier(timeTakenMs: number): number {
-  const timeTakenSeconds = timeTakenMs / 1000
+function legacySpeedPoints(timeTakenMs: number): number {
+  if (timeTakenMs < 3_000) return 200
+  if (timeTakenMs < 5_000) return 175
+  if (timeTakenMs < 10_000) return 150
+  if (timeTakenMs < 20_000) return 125
+  return 100
+}
 
-  if (timeTakenSeconds < 3) {
-    return 2.0
-  } else if (timeTakenSeconds < 5) {
-    return 1.75
-  } else if (timeTakenSeconds < 10) {
-    return 1.5
-  } else if (timeTakenSeconds < 20) {
-    return 1.25
-  } else {
-    return 1.0
-  }
+export function calculateSpeedPoints(timeTakenMs: number): number {
+  const progress =
+    (timeTakenMs - FULL_SPEED_MS) / (SLOWEST_SPEED_MS - FULL_SPEED_MS)
+  const clamped = Math.min(1, Math.max(0, progress))
+  return Math.round(MAX_SCREENSHOT_SCORE - (MAX_SCREENSHOT_SCORE - BASE_SCORE) * clamped)
 }
 
 export interface GuessScoreInputs {
@@ -58,51 +65,87 @@ export interface GuessScoreInputs {
   letterPenaltyPct: number
   secondChanceActive: boolean
   streakBonus?: number
+  wrongGuesses?: number
+  scoringVersion: number
 }
 
 export interface GuessScoreBreakdown {
   scoreEarned: number
   letterPenalty: number
   secondChanceFloorBoost: number | undefined
-  speedMultiplier: number
   streakBonus: number
+  items: GuessScoreItems | undefined
 }
 
 export function calculateGuessScore(inputs: GuessScoreInputs): GuessScoreBreakdown {
   const { precision, effectiveTimeTakenMs, letterPenaltyPct, secondChanceActive } = inputs
-  const streakBonus = inputs.streakBonus ?? 0
-
-  const speedMultiplier = calculateSpeedMultiplier(effectiveTimeTakenMs)
 
   if (precision === 'none') {
     return {
       scoreEarned: 0,
       letterPenalty: 0,
       secondChanceFloorBoost: undefined,
-      speedMultiplier,
       streakBonus: 0,
+      items: undefined,
     }
   }
 
-  let scoreEarned = Math.min(Math.round(BASE_SCORE * speedMultiplier), MAX_SCREENSHOT_SCORE)
+  const legacy = inputs.scoringVersion < 2
+  const streakBonus = inputs.streakBonus ?? 0
+  const speedPoints = legacy
+    ? legacySpeedPoints(effectiveTimeTakenMs)
+    : calculateSpeedPoints(effectiveTimeTakenMs)
 
+  let score = speedPoints
   if (precision === 'partial') {
-    scoreEarned = Math.round(scoreEarned * PARTIAL_MATCH_FACTOR)
+    score = Math.round(score * (legacy ? LEGACY_PARTIAL_MATCH_FACTOR : PARTIAL_MATCH_FACTOR))
   }
+  const partialPenalty = speedPoints - score
 
-  let letterPenalty = 0
-  if (letterPenaltyPct > 0) {
-    letterPenalty = Math.round((scoreEarned * letterPenaltyPct) / 100)
-    scoreEarned -= letterPenalty
+  const letterPenalty = Math.round((score * letterPenaltyPct) / 100)
+  score -= letterPenalty
+
+  const wrongGuessPenalty = legacy
+    ? 0
+    : Math.min(score, (inputs.wrongGuesses ?? 0) * WRONG_GUESS_PENALTY)
+  score -= wrongGuessPenalty
+
+  const secondChanceBoost = secondChanceActive ? Math.max(0, SECOND_CHANCE_FLOOR - score) : 0
+  score += secondChanceBoost
+
+  return {
+    scoreEarned: score + streakBonus,
+    letterPenalty,
+    secondChanceFloorBoost: secondChanceBoost || undefined,
+    streakBonus,
+    items: {
+      speedPoints,
+      partialPenalty,
+      letterPenalty,
+      wrongGuessPenalty,
+      secondChanceBoost,
+      streakBonus,
+    },
   }
+}
 
-  let secondChanceFloorBoost: number | undefined
-  if (secondChanceActive && scoreEarned < SECOND_CHANCE_FLOOR) {
-    secondChanceFloorBoost = SECOND_CHANCE_FLOOR - scoreEarned
-    scoreEarned = SECOND_CHANCE_FLOOR
+export function reconstructLegacyBreakdown(guess: {
+  timeTakenMs: number
+  scoreEarned: number
+  letterPenalty: number
+  streakBonus: number
+}): GuessScoreItems | undefined {
+  const speedPoints = legacySpeedPoints(guess.timeTakenMs)
+  const beforeLetters = guess.scoreEarned - guess.streakBonus + guess.letterPenalty
+  const partialPoints = Math.round(speedPoints * LEGACY_PARTIAL_MATCH_FACTOR)
+  if (beforeLetters !== speedPoints && beforeLetters !== partialPoints) return undefined
+
+  return {
+    speedPoints,
+    partialPenalty: speedPoints - beforeLetters,
+    letterPenalty: guess.letterPenalty,
+    wrongGuessPenalty: 0,
+    secondChanceBoost: 0,
+    streakBonus: guess.streakBonus,
   }
-
-  scoreEarned += streakBonus
-
-  return { scoreEarned, letterPenalty, secondChanceFloorBoost, speedMultiplier, streakBonus }
 }

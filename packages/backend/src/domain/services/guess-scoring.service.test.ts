@@ -7,7 +7,8 @@ import {
   SECOND_CHANCE_FLOOR,
   STREAK_BONUS_TIERS,
   calculateGuessScore,
-  calculateSpeedMultiplier,
+  calculateSpeedPoints,
+  reconstructLegacyBreakdown,
   calculateStreakBonus,
 } from './guess-scoring.service.js'
 
@@ -16,20 +17,25 @@ const base = {
   effectiveTimeTakenMs: 0,
   letterPenaltyPct: 0,
   secondChanceActive: false,
+  scoringVersion: 2,
 }
 
-describe('calculateSpeedMultiplier', () => {
-  it('steps down through the published tiers', () => {
-    assert.equal(calculateSpeedMultiplier(0), 2.0)
-    assert.equal(calculateSpeedMultiplier(2_999), 2.0)
-    assert.equal(calculateSpeedMultiplier(3_000), 1.75, 'boundary is exclusive-below')
-    assert.equal(calculateSpeedMultiplier(4_999), 1.75)
-    assert.equal(calculateSpeedMultiplier(5_000), 1.5)
-    assert.equal(calculateSpeedMultiplier(9_999), 1.5)
-    assert.equal(calculateSpeedMultiplier(10_000), 1.25)
-    assert.equal(calculateSpeedMultiplier(19_999), 1.25)
-    assert.equal(calculateSpeedMultiplier(20_000), 1.0)
-    assert.equal(calculateSpeedMultiplier(10 * 60_000), 1.0, 'never drops below 1x')
+describe('calculateSpeedPoints', () => {
+  it('pays full marks up to 3 s and 100 from 45 s', () => {
+    for (const ms of [0, 2_999, 3_000]) assert.equal(calculateSpeedPoints(ms), 200)
+    for (const ms of [45_000, 75_000, 600_000]) assert.equal(calculateSpeedPoints(ms), 100)
+    assert.equal(calculateSpeedPoints(24_000), 150, 'halfway')
+  })
+
+  it('never rises with time and has no cliff', () => {
+    for (let ms = 0; ms < 60_000; ms += 100) {
+      const drop = calculateSpeedPoints(ms) - calculateSpeedPoints(ms + 100)
+      assert.ok(drop === 0 || drop === 1, `drop of ${drop} at ${ms} ms`)
+    }
+  })
+
+  it('matches the examples published in the rules page', () => {
+    assert.deepEqual([6_000, 10_000, 20_000].map(calculateSpeedPoints), [193, 183, 160])
   })
 })
 
@@ -65,10 +71,10 @@ describe('calculateGuessScore', () => {
   it('applies the partial factor AFTER the cap', () => {
     const fastest = calculateGuessScore({ ...base, precision: 'partial' })
     assert.equal(fastest.scoreEarned, Math.round(MAX_SCREENSHOT_SCORE * PARTIAL_MATCH_FACTOR))
-    assert.equal(fastest.scoreEarned, 80)
+    assert.equal(fastest.scoreEarned, 100)
   })
 
-  it('keeps the fastest partial strictly below the slowest exact', () => {
+  it('never pays the fastest partial more than the slowest exact', () => {
     const fastestPartial = calculateGuessScore({
       ...base,
       precision: 'partial',
@@ -81,8 +87,8 @@ describe('calculateGuessScore', () => {
     })
 
     assert.ok(
-      fastestPartial.scoreEarned < slowestExact.scoreEarned,
-      `fastest partial (${fastestPartial.scoreEarned}) must lose to slowest exact (${slowestExact.scoreEarned})`
+      fastestPartial.scoreEarned <= slowestExact.scoreEarned,
+      `fastest partial (${fastestPartial.scoreEarned}) must not beat slowest exact (${slowestExact.scoreEarned})`
     )
   })
 
@@ -100,8 +106,8 @@ describe('calculateGuessScore', () => {
       letterPenaltyPct: 25,
     })
 
-    assert.equal(result.letterPenalty, 20)
-    assert.equal(result.scoreEarned, 60)
+    assert.equal(result.letterPenalty, 25)
+    assert.equal(result.scoreEarned, 75)
   })
 
   it('raises a low score to the second-chance floor and reports the boost', () => {
@@ -146,13 +152,85 @@ describe('calculateGuessScore', () => {
     assert.ok(result.scoreEarned >= 0)
   })
 
-  it('reports the speed multiplier it used', () => {
-    assert.equal(calculateGuessScore({ ...base, effectiveTimeTakenMs: 4_000 }).speedMultiplier, 1.75)
+  it('takes 10 points per earlier wrong guess, after the partial factor', () => {
+    assert.equal(calculateGuessScore({ ...base, wrongGuesses: 3 }).scoreEarned, 170)
     assert.equal(
-      calculateGuessScore({ ...base, precision: 'none', effectiveTimeTakenMs: 4_000 }).speedMultiplier,
-      1.75,
-      'still reported for a miss, for telemetry'
+      calculateGuessScore({ ...base, precision: 'partial', wrongGuesses: 3 }).scoreEarned,
+      70
     )
+  })
+
+  it('stops the wrong-guess penalty at zero', () => {
+    const r = calculateGuessScore({ ...base, precision: 'partial', wrongGuesses: 50 })
+    assert.equal(r.scoreEarned, 0)
+    assert.equal(r.items?.wrongGuessPenalty, 100)
+  })
+
+  it('always returns items that sum to the score', () => {
+    for (const scoringVersion of [1, 2])
+      for (const precision of ['exact', 'partial'] as const)
+        for (const effectiveTimeTakenMs of [0, 4_321, 17_777, 60_000])
+          for (const letterPenaltyPct of [0, 15, 35])
+            for (const wrongGuesses of [0, 2, 30])
+              for (const secondChanceActive of [false, true]) {
+                const r = calculateGuessScore({
+                  precision,
+                  effectiveTimeTakenMs,
+                  letterPenaltyPct,
+                  wrongGuesses,
+                  secondChanceActive,
+                  streakBonus: 25,
+                  scoringVersion,
+                })
+                const i = r.items!
+                assert.equal(
+                  i.speedPoints -
+                    i.partialPenalty -
+                    i.letterPenalty -
+                    i.wrongGuessPenalty +
+                    i.secondChanceBoost +
+                    i.streakBonus,
+                  r.scoreEarned
+                )
+                assert.ok(i.wrongGuessPenalty >= 0 && r.scoreEarned >= 25)
+              }
+  })
+})
+
+describe('calculateGuessScore — v1 games keep their rules', () => {
+  const v1 = { ...base, scoringVersion: 1 }
+
+  it('uses the stepped speed score', () => {
+    const at = (effectiveTimeTakenMs: number) =>
+      calculateGuessScore({ ...v1, effectiveTimeTakenMs }).scoreEarned
+    assert.deepEqual(
+      [2_999, 3_000, 4_999, 5_000, 9_999, 10_000, 19_999, 20_000].map(at),
+      [200, 175, 175, 150, 150, 125, 125, 100]
+    )
+  })
+
+  it('pays 40% for a partial and nothing off for wrong guesses', () => {
+    assert.equal(calculateGuessScore({ ...v1, precision: 'partial' }).scoreEarned, 80)
+    assert.equal(calculateGuessScore({ ...v1, wrongGuesses: 5 }).scoreEarned, 200)
+  })
+})
+
+describe('reconstructLegacyBreakdown', () => {
+  const guess = { timeTakenMs: 5_600, scoreEarned: 85, letterPenalty: 0, streakBonus: 25 }
+
+  it('explains a partial match with a streak bonus', () => {
+    assert.deepEqual(reconstructLegacyBreakdown(guess), {
+      speedPoints: 150,
+      partialPenalty: 90,
+      letterPenalty: 0,
+      wrongGuessPenalty: 0,
+      secondChanceBoost: 0,
+      streakBonus: 25,
+    })
+  })
+
+  it('returns nothing when the old rules do not give the stored score', () => {
+    assert.equal(reconstructLegacyBreakdown({ ...guess, scoreEarned: 120 }), undefined)
   })
 })
 
@@ -244,14 +322,14 @@ describe('calculateGuessScore — streak bonus and cap', () => {
       letterPenaltyPct: 50,
       streakBonus: 25,
     })
-    assert.equal(r.scoreEarned, 65)
+    assert.equal(r.scoreEarned, 75)
   })
 
   it('applies after the second-chance floor', () => {
     const r = calculateGuessScore({
       ...base,
       precision: 'partial',
-      effectiveTimeTakenMs: 20_000,
+      effectiveTimeTakenMs: 45_000,
       secondChanceActive: true,
       streakBonus: 25,
     })

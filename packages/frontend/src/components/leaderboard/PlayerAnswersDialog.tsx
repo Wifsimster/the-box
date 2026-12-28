@@ -103,6 +103,7 @@ export function PlayerAnswersDialog({
             percentile={percentile}
             rank={rank}
             totalPlayers={totalPlayers > 0 ? totalPlayers : null}
+            playerName={isOwn ? undefined : selectedPlayer?.displayName}
             shareEnabled={isOwn}
             reducedMotion={reducedMotion}
             density="compact"

@@ -65,31 +65,23 @@ stateDiagram-v2
 
 Plus la réponse est rapide, plus le score est élevé.
 
-| Temps de réponse | Multiplicateur | Points obtenus |
-|------------------|----------------|----------------|
-| < 3 secondes | 2,0x | 200 points |
-| < 5 secondes | 1,75x | 175 points |
-| < 10 secondes | 1,5x | 150 points |
-| < 20 secondes | 1,25x | 125 points |
-| ≥ 20 secondes | 1,0x | 100 points |
+| Temps de réponse | Points |
+|------------------|--------|
+| ≤ 3 secondes | 200 |
+| 6 secondes | 193 |
+| 10 secondes | 183 |
+| 20 secondes | 160 |
+| ≥ 45 secondes | 100 |
 
-> **Détail technique.** Score de base : 100 points par capture. Plafond : 200 points par capture. Calcul dans `domain/services/game.service.ts` :
+Entre 3 s et 45 s, le score baisse en ligne droite : `200 − 100 × (t − 3) / 42`, arrondi. Il n'y a plus de palier.
+
+> **Détail technique.** Calcul dans `calculateGuessScore` (`domain/services/guess-scoring.service.ts`), dans cet ordre : vitesse → titre partiel (× 0,5) → lettres révélées (%) → mauvaises réponses (−10 chacune, plancher 0) → plancher `second_chance` → bonus de série. Le détail est renvoyé dans `scoreBreakdown` et stocké dans `guesses.score_breakdown` ; sa somme vaut toujours `scoreEarned`.
 >
-> ```typescript
-> function calculateSpeedMultiplier(timeTakenMs: number): number {
->   const t = timeTakenMs / 1000
->   if (t < 3) return 2.0
->   if (t < 5) return 1.75
->   if (t < 10) return 1.5
->   if (t < 20) return 1.25
->   return 1.0
-> }
-> scoreEarned = Math.min(200, Math.round(100 * calculateSpeedMultiplier(timeTakenMs)))
-> ```
+> **Version des règles.** `game_sessions.scoring_version` vaut `1` pour les parties existantes lors de la migration `20261229_add_scoring_version` (y compris en cours) et `2` pour les nouvelles. La v1 (paliers 200/175/150/125/100, partiel × 0,4, mauvaises réponses gratuites) reste appliquée aux parties v1. Aucun score publié n'est recalculé. Pour les réponses antérieures, le détail est reconstitué à l'affichage seulement s'il redonne exactement le score stocké.
 
 ### Bonus de série dans la partie
 
-Répondre juste du premier coup sur plusieurs captures **consécutives** rapporte des points en plus, au-dessus du multiplicateur de vitesse.
+Répondre juste du premier coup sur plusieurs captures **consécutives** rapporte des points en plus, en plus du score de vitesse.
 
 | Série atteinte | Bonus (une fois, sur la réponse qui atteint la série) |
 |----------------|-------------------------------------------------------|
@@ -115,7 +107,7 @@ Ce qui compte dans la série :
 
 ### Pénalités
 
-- **Mauvaise réponse :** aucune pénalité — les essais multiples sont autorisés
+- **Mauvaise réponse :** −10 points par mauvaise réponse sur la capture, seulement si le jeu est trouvé ensuite (jamais sous 0) ; essais illimités
 - **Indice utilisé :** −20 % du score gagné sur la capture concernée
 - **Capture non trouvée :** aucune pénalité (arrêt anticipé ou **temps écoulé** — la capture `timed_out` est révélée comme non trouvée à la fin)
 
@@ -126,7 +118,7 @@ Le vérificateur raisonne **mot à mot** (et non plus sur une similarité global
 | Réponse | Précision | Exemples |
 |---------|-----------|----------|
 | Titre complet, nom propre de l'épisode (sous-titre, extension, nom alternatif entre parenthèses, alias), ou licence complète + bon numéro | `exact` (score plein) | « breath of the wild », « skyrim », « witcher 3 », « gta 5 », « far cry primal », « assassins creed black flag », « blood and wine », « ff7 », « zelda botw », « tlou2 », « csgo » |
-| Licence seule, licence incomplète + numéro, ou des mots du titre sans ce qui distingue l'épisode | `partial` (× 0,4) | « far cry » (Far Cry 5 **et** Far Cry Primal), « halo », « zelda », « tomb raider », « gta », « witcher », « the last of us » pour Part II, « red dead », « star wars », « sonic 2 » pour Sonic the Hedgehog 2, « half life 2 » pour Half-Life 2: Episode Two, un acronyme de deux lettres seul (« re », « ds ») |
+| Licence seule, licence incomplète + numéro, ou des mots du titre sans ce qui distingue l'épisode | `partial` (× 0,5) | « far cry » (Far Cry 5 **et** Far Cry Primal), « halo », « zelda », « tomb raider », « gta », « witcher », « the last of us » pour Part II, « red dead », « star wars », « sonic 2 » pour Sonic the Hedgehog 2, « half life 2 » pour Half-Life 2: Episode Two, un acronyme de deux lettres seul (« re », « ds ») |
 | Mauvais numéro, mot étranger au titre, mot générique seul, chiffres seuls, une lettre + numéro, réponse sans rapport | `none` | « witcher 2 », « portal 2 » pour Portal, « black ops 3 » pour Black Ops II, « call of duty 2 » pour Modern Warfare 2, « pokemon red » pour Pokémon Blue, « dead space » pour Dead Cells, « pokemon diamond » pour Pokémon X/Y, « dark », « super », « 2018 », « p2 » |
 
 Ce que le vérificateur comprend :

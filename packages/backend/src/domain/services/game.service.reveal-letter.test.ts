@@ -38,6 +38,7 @@ function buildHarness(opts: { letterItems?: number; isCatchUp?: boolean } = {}) 
     user_id: 'user-1',
     game_session_id: 'game-1',
     daily_challenge_id: 1,
+    scoring_version: 1,
     is_catch_up: opts.isCatchUp ?? false,
     round_started_at: new Date(Date.now() - 5000) as Date | null,
     round_position: 1 as number | null,
@@ -85,6 +86,8 @@ function buildHarness(opts: { letterItems?: number; isCatchUp?: boolean } = {}) 
         guesses.some((g) => g.isCorrect && g.position === position),
       hasWrongGuessForPosition: async (_id: string, position: number) =>
         guesses.some((g) => !g.isCorrect && g.position === position),
+      countWrongGuessesForPosition: async (_id: string, position: number) =>
+        guesses.filter((g) => !g.isCorrect && g.position === position).length,
       findAchievementGuessData: async () => [],
     },
     screenshotRepository: {

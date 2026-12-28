@@ -136,6 +136,7 @@ export function useGameGuess(submissionService: GuessSubmissionService) {
             streakBonus: result.streakBonus,
             streak: result.streak,
             matchPrecision: result.matchPrecision,
+            scoreBreakdown: result.scoreBreakdown,
             attempts: useGameStore.getState().positionAttempts[position] ?? [],
           })
         }

@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { m } from 'framer-motion'
-import { CheckCircle, XCircle, Clock, Type } from 'lucide-react'
+import { CheckCircle, XCircle, Clock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { calculateSpeedMultiplier, formatDiscoveryTime } from '@/lib/utils'
+import { formatDiscoveryTime } from '@/lib/utils'
+import { formatPoints, scoreLines } from '@/lib/sessionResults'
 import { GuessAttemptsList } from '@/components/game/GuessAttemptsList'
 import type { GuessResult } from '@/types'
 
@@ -25,10 +26,7 @@ export function SessionResultsList({
       {results.map((result, index) => {
         const isUnguessed = !result.isCorrect && result.userGuess === null
         const attempts = result.attempts ?? []
-        const multiplier =
-          result.isCorrect && result.scoreEarned > 0
-            ? calculateSpeedMultiplier(result.timeTakenMs)
-            : 1
+        const lines = result.scoreBreakdown ? scoreLines(result.scoreBreakdown) : []
         return (
           <m.li
             key={result.position}
@@ -84,19 +82,23 @@ export function SessionResultsList({
                   <Clock className="size-3 sm:size-3.5 shrink-0" aria-hidden="true" />
                   <span className="min-w-0">
                     {t('game.discoveryTime', { time: formatDiscoveryTime(result.timeTakenMs) })}
-                    {result.scoreEarned > 0 && multiplier > 1.0 && (
-                      <> · 100 × {multiplier.toFixed(1)}x {t('game.speed.label')}</>
-                    )}
                   </span>
                 </div>
               )}
-              {result.isCorrect && (result.letterPenalty ?? 0) > 0 && (
-                <div className="flex items-center gap-1 sm:gap-1.5 text-xs text-score-low mt-1">
-                  <Type className="size-3 sm:size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0">
-                    {t('game.letterPenaltyShort', { penalty: result.letterPenalty })}
-                  </span>
-                </div>
+              {lines.length > 1 && (
+                <ul
+                  aria-label={t('game.breakdown.label')}
+                  className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground"
+                >
+                  {lines.map((line) => (
+                    <li key={line.key} className="whitespace-nowrap">
+                      {t(`game.breakdown.${line.key}`)}{' '}
+                      <span className={`tabular-nums font-medium ${line.points < 0 ? 'text-score-low' : 'text-foreground'}`}>
+                        {formatPoints(line.points)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </m.li>

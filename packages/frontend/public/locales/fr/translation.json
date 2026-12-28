@@ -449,7 +449,15 @@
     },
     "discoveryTime": "Trouvé en {{time}}",
     "discoveryTimeShort": "{{time}}",
-    "letterPenaltyShort": "Lettre −{{penalty}} pts",
+    "breakdown": {
+      "label": "Détail du score",
+      "speed": "Vitesse",
+      "partial": "Titre partiel",
+      "letters": "Lettres révélées",
+      "wrongGuesses": "Mauvaises réponses",
+      "secondChance": "Seconde chance",
+      "streak": "Bonus de série"
+    },
     "powerUps": {
       "x2Timer": "Temps double",
       "hint": "Indice"
@@ -462,6 +470,8 @@
     "results": {
       "percentileFirst": "Tu es en tête du classement !",
       "percentileTop": "Tu es dans le top {{percent}}% !",
+      "percentileFirstOther": "{{name}} est en tête du classement !",
+      "percentileTopOther": "{{name}} est dans le top {{percent}}% !",
       "rankOf": "Rang #{{rank}} sur {{total}} joueurs"
     },
     "errorLoadingChallenge": "Impossible de charger le défi",
@@ -483,9 +493,9 @@
     },
     "scoring": {
       "title": "Comment le score fonctionne",
-      "basePoints": "100 points par bonne réponse",
-      "speedMultiplier": "Multiplicateur de vitesse : <3s = 2.0x (200pts), 3-5s = 1.75x (175pts), 5-10s = 1.5x (150pts), 10-20s = 1.25x (125pts), >20s = 1.0x (100pts)",
-      "unlimitedTries": "Essais illimités - les mauvaises réponses n'affectent pas le score",
+      "basePoints": "Jusqu'à 200 points par bonne réponse",
+      "speedMultiplier": "200 points jusqu'à 3 s, puis le score baisse régulièrement jusqu'à 100 points à 45 s",
+      "unlimitedTries": "Essais illimités : chaque mauvaise réponse retire 10 points si tu trouves ensuite le jeu. Un titre partiel (la licence seule) rapporte 50 %",
       "hints": "Révéler des lettres du titre coûte -15 % puis -20 % du score de la manche (bonus Révélation de lettre requis sur le défi du jour)",
       "penalty": "Les jeux non trouvés lors de l'arrêt anticipé rapportent 0 point (aucune pénalité)"
     },
@@ -531,7 +541,6 @@
     "hints": {
       "lockedTooltip": "Disponible après la première mauvaise réponse",
       "penaltyApplied": "Pénalité d'indice : -{{penalty}} points",
-      "percentagePenalty": "pénalité de 20 %",
       "letterButtonWithPenalty": "Lettre -{{penalty}}%",
       "letterButtonWithCount": "Lettre ×{{count}}",
       "letterLockedShort": "Après 1 essai",
@@ -543,8 +552,7 @@
       "maskHiddenPlaceholder": "Titre secret",
       "letterMaskAria": "Titre masqué, {{revealed}} lettre(s) révélée(s)",
       "letterRevealAnnounce": "Lettre {{letter}} révélée — {{revealed}}/{{max}}",
-      "letterPenaltyCurrent": "Pénalité de lettres actuelle : -{{penalty}}%",
-      "letterPenaltyApplied": "Pénalité de révélation : -{{penalty}} points"
+      "letterPenaltyCurrent": "Pénalité de lettres actuelle : -{{penalty}}%"
     },
     "secondChance": {
       "title": "Activer une seconde chance ?",
@@ -572,8 +580,6 @@
     "submit": "Valider la proposition",
     "guessCorrect": "Bonne réponse !",
     "guessIncorrect": "Mauvaise réponse. Réessaie.",
-    "wrongGuessPenalty": "Pénalité de mauvaise réponse : -{{penalty}} pts",
-    "streakBonus": "{{streak}} bonnes réponses d'affilée : +{{bonus}} pts",
     "resultDialogLabel": "Résultat du round",
     "resultAnnounce": "{{outcome}}. La réponse était {{answer}}. Tu marques {{score}} points.",
     "errors": {
@@ -2196,9 +2202,9 @@
     "rulesCatchupTitle": "Mode rattrapage",
     "rulesCatchup": "Vous avez manqué une journée ? Avec le plan gratuit, seul le défi du jour est jouable. Premium débloque toute l'archive — rejouez n'importe lequel des 365 derniers jours. Les parties de rattrapage ne comptent jamais pour le classement quotidien ou mensuel, mais elles débloquent toujours des succès, et les joueurs Premium ne subissent aucune pénalité d'indice en rattrapage.",
     "rulesScoringTitle": "3. Score",
-    "rulesScoringBase": "Chaque bonne réponse vaut 100 points de base.",
-    "rulesScoringSpeed": "Multiplicateur de vitesse : moins de 3s → 2,0× (200 pts), 3–5s → 1,75× (175 pts), 5–10s → 1,5× (150 pts), 10–20s → 1,25× (125 pts), plus de 20s → 1,0× (100 pts).",
-    "rulesScoringTries": "Essais illimités par capture. Les mauvaises réponses ne réduisent pas directement le score, mais le multiplicateur de vitesse baisse pendant que le chrono tourne.",
+    "rulesScoringBase": "Chaque bonne réponse vaut de 100 à 200 points selon votre vitesse. Un titre partiel (la licence sans l'épisode) rapporte la moitié.",
+    "rulesScoringSpeed": "Vitesse : 200 points jusqu'à 3 s, puis le score baisse régulièrement jusqu'à 100 points à 45 s. Exemples : 193 points à 6 s, 183 à 10 s, 160 à 20 s.",
+    "rulesScoringTries": "Essais illimités par capture. Chaque mauvaise réponse retire 10 points au score de la capture si vous trouvez ensuite le jeu, sans jamais descendre sous zéro.",
     "rulesScoringHints": "Révéler des lettres du titre coûte 15 % puis 20 % du score de la manche (-35 % au total pour deux lettres). Sur le défi classé du jour, chaque révélation consomme aussi un bonus Révélation de lettre (gagné via les récompenses de connexion quotidienne) en plus du coût en score.",
     "rulesScoringSkip": "Passer une capture ou laisser le chrono atteindre zéro met fin à la manche avec zéro point pour cette position.",
     "rulesHintsTitle": "4. Indices et power-ups",

@@ -1,3 +1,4 @@
+import type { GuessScoreItems } from '@the-box/types'
 import { db } from '../database/connection.js'
 import { createKeyedLimiter } from '../database/keyed-limiter.js'
 import { repoLogger } from '../logger/logger.js'
@@ -56,6 +57,7 @@ export interface TierSessionWithContext extends TierSessionRow {
   is_catch_up: boolean
   game_is_completed: boolean
   streak_bonus_enabled: boolean
+  scoring_version: number
   game_streak_bonus_total: number
   tier_number: number
   time_limit_seconds: number
@@ -211,6 +213,7 @@ export const sessionRepository = {
         'game_sessions.is_catch_up',
         'game_sessions.is_completed as game_is_completed',
         'game_sessions.streak_bonus_enabled',
+        'game_sessions.scoring_version',
         'game_sessions.streak_bonus_total as game_streak_bonus_total',
         'tiers.tier_number',
         'tiers.time_limit_seconds'
@@ -252,6 +255,7 @@ export const sessionRepository = {
     scoreEarned: number
     letterPenalty: number
     streakBonus: number
+    scoreBreakdown: GuessScoreItems | null
     tierScore: number
     correctAnswers: number
     wrongGuesses: number
@@ -298,6 +302,7 @@ export const sessionRepository = {
         hint_from_inventory: false,
         letter_penalty: data.letterPenalty,
         streak_bonus: data.streakBonus,
+        score_breakdown: data.scoreBreakdown ? JSON.stringify(data.scoreBreakdown) : null,
       })
       await trx('tier_sessions').where('id', data.tierSessionId).update({
         score: data.tierScore,
@@ -345,6 +350,16 @@ export const sessionRepository = {
       .andWhere('is_correct', false)
       .first<{ id: number }>('id')
     return !!row
+  },
+
+  async countWrongGuessesForPosition(tierSessionId: string, position: number): Promise<number> {
+    const row = await db('guesses')
+      .where('tier_session_id', tierSessionId)
+      .andWhere('position', position)
+      .andWhere('is_correct', false)
+      .count<{ count: string }[]>('id as count')
+      .first()
+    return Number(row?.count ?? 0)
   },
 
   async countGuessesBySession(gameSessionId: string): Promise<number> {
@@ -459,6 +474,8 @@ export const sessionRepository = {
     powerUpUsed: string | null
     hintFromInventory: boolean
     letterPenalty: number
+    streakBonus: number
+    scoreBreakdown: GuessScoreItems | null
     correctGameId: number
     correctGameName: string
     correctGameSlug: string
@@ -492,6 +509,8 @@ export const sessionRepository = {
           power_up_used: string | null
           hint_from_inventory: boolean
           letter_penalty: number
+          streak_bonus: number
+          score_breakdown: GuessScoreItems | null
           correct_game_id: number
           correct_game_name: string
           correct_game_slug: string
@@ -516,6 +535,8 @@ export const sessionRepository = {
         'guesses.power_up_used',
         'guesses.hint_from_inventory',
         'guesses.letter_penalty',
+        'guesses.streak_bonus',
+        'guesses.score_breakdown',
         'correct_game.id as correct_game_id',
         'correct_game.name as correct_game_name',
         'correct_game.slug as correct_game_slug',
@@ -549,6 +570,8 @@ export const sessionRepository = {
         powerUpUsed: row.power_up_used,
         hintFromInventory: row.hint_from_inventory,
         letterPenalty: row.letter_penalty,
+        streakBonus: row.streak_bonus,
+        scoreBreakdown: row.score_breakdown,
         correctGameId: row.correct_game_id,
         correctGameName: row.correct_game_name,
         correctGameSlug: row.correct_game_slug,

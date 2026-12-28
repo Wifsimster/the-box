@@ -8,6 +8,7 @@ interface PercentileBannerProps {
   rank: number | null
   totalPlayers: number | null
   isLoading?: boolean
+  playerName?: string
 }
 
 export function PercentileBanner({
@@ -15,6 +16,7 @@ export function PercentileBanner({
   rank,
   totalPlayers,
   isLoading = false,
+  playerName,
 }: PercentileBannerProps) {
   const { t } = useTranslation()
 
@@ -52,8 +54,12 @@ export function PercentileBanner({
           <TrendingUp className="size-4 sm:size-5 text-neon-purple shrink-0" aria-hidden="true" />
           <span className="gradient-gaming bg-clip-text text-transparent text-sm sm:text-base md:text-lg">
             {rank === 1
-              ? t('game.results.percentileFirst')
-              : t('game.results.percentileTop', { percent: topPercent })}
+              ? playerName
+                ? t('game.results.percentileFirstOther', { name: playerName })
+                : t('game.results.percentileFirst')
+              : playerName
+                ? t('game.results.percentileTopOther', { name: playerName, percent: topPercent })
+                : t('game.results.percentileTop', { percent: topPercent })}
           </span>
         </div>
         {rank !== null && (

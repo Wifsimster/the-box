@@ -1,4 +1,5 @@
 import type {
+  GuessScoreItems,
   DailyReward,
   PublicEventType,
   SubscriptionStatus,
@@ -197,6 +198,7 @@ export interface TierSessionWithContextRecord extends TierSessionRecord {
   is_catch_up: boolean
   game_is_completed: boolean
   streak_bonus_enabled: boolean
+  scoring_version: number
   game_streak_bonus_total: number
   tier_number: number
   time_limit_seconds: number
@@ -227,6 +229,8 @@ export interface GuessWithGameRecord {
   powerUpUsed: string | null
   hintFromInventory: boolean
   letterPenalty: number
+  streakBonus: number
+  scoreBreakdown: GuessScoreItems | null
   correctGameId: number
   correctGameName: string
   correctGameSlug: string
@@ -274,6 +278,7 @@ export interface GameSessionStore extends GameSessionLookup {
     scoreEarned: number
     letterPenalty: number
     streakBonus: number
+    scoreBreakdown: GuessScoreItems | null
     tierScore: number
     correctAnswers: number
     wrongGuesses: number
@@ -286,6 +291,7 @@ export interface GameSessionStore extends GameSessionLookup {
   getFirstTrySolvedPositions(tierSessionId: string): Promise<number[]>
   hasCorrectGuessForPosition(tierSessionId: string, position: number): Promise<boolean>
   hasWrongGuessForPosition(tierSessionId: string, position: number): Promise<boolean>
+  countWrongGuessesForPosition(tierSessionId: string, position: number): Promise<number>
   getCorrectPositions(gameSessionId: string): Promise<number[]>
   findAchievementGuessData(gameSessionId: string): Promise<Array<{
     position: number
