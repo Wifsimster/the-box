@@ -1,5 +1,4 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
-import { loginAsUser } from './helpers/game-helpers'
 
 const PUBLIC_USERNAME = 'e2e_user'
 
@@ -16,10 +15,16 @@ test.describe('Anti-cheat — endGame rejects sessions with no progress', () => 
         if (!(await routeMounted(request, '/api/game/today'))) test.skip(true, 'game routes not mounted')
 
         const ctx = await browser.newContext()
-        const page = await ctx.newPage()
-        await loginAsUser(page)
+        const stamp = `${Date.now()}${Math.floor(Math.random() * 1000)}`
+        const username = `np${stamp}`
+        const signUpRes = await ctx.request.post('/api/auth/sign-up/email', {
+            data: { email: `${username}@test.local`, password: 'SecurePass123!', name: username, username },
+            headers: { Origin: 'http://localhost:5173' },
+            failOnStatusCode: false,
+        })
+        expect(signUpRes.status(), `sign-up must succeed: ${await signUpRes.text()}`).toBe(200)
 
-        const todayRes = await page.request.get('/api/game/today', { failOnStatusCode: false })
+        const todayRes = await ctx.request.get('/api/game/today', { failOnStatusCode: false })
         expect(todayRes.status(), 'GET /api/game/today must succeed for an authenticated user').toBe(200)
         const todayBody = (await todayRes.json()) as {
             success: boolean
@@ -28,7 +33,7 @@ test.describe('Anti-cheat — endGame rejects sessions with no progress', () => 
         const challengeId = todayBody.data.challengeId ?? todayBody.data.id
         expect(challengeId, 'today response must include a challenge id').toBeTruthy()
 
-        const startRes = await page.request.post(`/api/game/start/${challengeId}`, {
+        const startRes = await ctx.request.post(`/api/game/start/${challengeId}`, {
             failOnStatusCode: false,
         })
         expect(
@@ -42,7 +47,7 @@ test.describe('Anti-cheat — endGame rejects sessions with no progress', () => 
         const sessionId = startBody.data.sessionId
         expect(sessionId, 'start response must include sessionId').toBeTruthy()
 
-        const endRes = await page.request.post('/api/game/end', {
+        const endRes = await ctx.request.post('/api/game/end', {
             data: { sessionId },
             failOnStatusCode: false,
         })
@@ -56,12 +61,8 @@ test.describe('Anti-cheat — endGame rejects sessions with no progress', () => 
             error?: { code?: string }
         }
         expect(endBody.success).toBe(false)
-        expect(
-            ['SESSION_HAS_NO_PROGRESS', 'SESSION_ALREADY_COMPLETED'].includes(
-                endBody.error?.code ?? '',
-            ),
-            `unexpected error code: ${endBody.error?.code}`,
-        ).toBe(true)
+        expect(endBody.error?.code).toBe('SESSION_HAS_NO_PROGRESS')
+        expect(endBody).not.toHaveProperty('data')
 
         await ctx.close()
     })
