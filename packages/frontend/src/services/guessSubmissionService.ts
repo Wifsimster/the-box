@@ -1,4 +1,4 @@
-import type { Game, GuessProximityHint, NewlyEarnedAchievement } from '@the-box/types'
+import type { Game, GuessProximityHint, GuessScoreItems, NewlyEarnedAchievement } from '@the-box/types'
 import {
   fetchWithRetry,
   parseApiError,
@@ -30,6 +30,7 @@ export interface GuessSubmissionResult {
   streak?: number
   proximityHint?: GuessProximityHint
   matchPrecision?: 'exact' | 'partial'
+  scoreBreakdown?: GuessScoreItems
   newlyEarnedAchievements?: NewlyEarnedAchievement[]
 }
 

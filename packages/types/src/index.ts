@@ -241,6 +241,15 @@ export interface GuessAttempt {
   isCorrect: boolean
 }
 
+export interface GuessScoreItems {
+  speedPoints: number
+  partialPenalty: number
+  letterPenalty: number
+  wrongGuessPenalty: number
+  secondChanceBoost: number
+  streakBonus: number
+}
+
 export interface GuessResult {
   position: number
   isCorrect: boolean
@@ -254,6 +263,7 @@ export interface GuessResult {
   streakBonus?: number
   streak?: number
   matchPrecision?: 'exact' | 'partial'
+  scoreBreakdown?: GuessScoreItems
   screenshot?: Screenshot
   attempts?: GuessAttempt[]
 }
@@ -416,6 +426,7 @@ export interface GuessResponse {
   streakBonus?: number
   streak?: number
   matchPrecision?: 'exact' | 'partial'
+  scoreBreakdown?: GuessScoreItems
   newlyEarnedAchievements?: NewlyEarnedAchievement[]
 }
 
@@ -562,6 +573,7 @@ export interface GameSessionDetailsResponse {
     hintPenalty?: number
     letterPenalty?: number
     wrongGuessPenalty?: number
+    scoreBreakdown?: GuessScoreItems
     tryNumber: number
     screenshot: Screenshot
     attempts: GuessAttempt[]

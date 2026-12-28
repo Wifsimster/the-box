@@ -13,7 +13,7 @@ const silentLogger: DomainLogger = {
 
 const TOTAL_SCREENSHOTS = 10
 
-function buildHarness(opts: { streakBonusEnabled?: boolean; budgetEnforced?: boolean } = {}) {
+function buildHarness(opts: { streakBonusEnabled?: boolean; budgetEnforced?: boolean; scoringVersion?: number } = {}) {
   const guesses: Array<{
     position: number
     isCorrect: boolean
@@ -34,6 +34,7 @@ function buildHarness(opts: { streakBonusEnabled?: boolean; budgetEnforced?: boo
     wrong_guesses: 0,
     game_total_score: 0,
     game_is_completed: false,
+    scoring_version: opts.scoringVersion ?? 1,
     streak_bonus_enabled: opts.streakBonusEnabled ?? false,
     game_streak_bonus_total: 0,
     time_limit_seconds: 45,
@@ -78,8 +79,8 @@ function buildHarness(opts: { streakBonusEnabled?: boolean; budgetEnforced?: boo
     },
     hasCorrectGuessForPosition: async (_id: string, position: number) =>
       guesses.some((g) => g.isCorrect && g.position === position),
-    hasWrongGuessForPosition: async (_id: string, position: number) =>
-      guesses.some((g) => !g.isCorrect && g.position === position),
+    countWrongGuessesForPosition: async (_id: string, position: number) =>
+      guesses.filter((g) => !g.isCorrect && g.position === position).length,
     getFirstTrySolvedPositions: async () =>
       [...new Set(guesses.filter((g) => g.isCorrect).map((g) => g.position))].filter(
         (position) => !guesses.some((g) => !g.isCorrect && g.position === position)
@@ -286,6 +287,26 @@ describe('game.service submitGuess — partial (franchise) scoring', () => {
     const res = await h.submit(1, 'totally wrong')
     assert.equal(res.isCorrect, false)
     assert.equal(res.matchPrecision, undefined)
+  })
+})
+
+describe('game.service submitGuess — scoring v2', () => {
+  it('charges earlier wrong guesses and returns the breakdown', async () => {
+    const h = buildHarness({ scoringVersion: 2 })
+    await h.submit(1, 'nope')
+    await h.submit(1, 'nope again')
+    const res = await h.submit(1, 'franchise')
+    const items = res.scoreBreakdown!
+    assert.equal(items.wrongGuessPenalty, 20)
+    assert.equal(res.wrongGuessPenalty, 20)
+    assert.equal(res.scoreEarned, items.speedPoints - items.partialPenalty - 20)
+    assert.equal(h.tierSession.game_total_score, res.scoreEarned)
+  })
+
+  it('does not charge a game started under v1', async () => {
+    const h = buildHarness({ scoringVersion: 1 })
+    await h.submit(1, 'nope')
+    assert.equal((await h.submit(1, 'right')).scoreEarned, 150)
   })
 })
 

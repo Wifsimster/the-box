@@ -1,3 +1,4 @@
+import type { GuessScoreItems } from '@the-box/types'
 import type { GameSessionDetailsResponse, GuessResult, GuessAttempt } from '@/types'
 
 export function mergeSessionResults(session: GameSessionDetailsResponse): GuessResult[] {
@@ -12,6 +13,7 @@ export function mergeSessionResults(session: GameSessionDetailsResponse): GuessR
       hintPenalty: g.hintPenalty,
       letterPenalty: g.letterPenalty,
       wrongGuessPenalty: g.wrongGuessPenalty,
+      scoreBreakdown: g.scoreBreakdown,
       screenshot: g.screenshot,
       attempts: g.attempts ?? [],
     })),
@@ -62,4 +64,25 @@ export function resolveResultsSummary(
     challengeDate: store.challengeDate,
     authoritative: false,
   }
+}
+
+export interface ScoreLine {
+  key: 'speed' | 'partial' | 'letters' | 'wrongGuesses' | 'secondChance' | 'streak'
+  points: number
+}
+
+export function scoreLines(items: GuessScoreItems): ScoreLine[] {
+  const lines: ScoreLine[] = [
+    { key: 'speed', points: items.speedPoints },
+    { key: 'partial', points: -items.partialPenalty },
+    { key: 'letters', points: -items.letterPenalty },
+    { key: 'wrongGuesses', points: -items.wrongGuessPenalty },
+    { key: 'secondChance', points: items.secondChanceBoost },
+    { key: 'streak', points: items.streakBonus },
+  ]
+  return lines.filter((line) => line.points !== 0)
+}
+
+export function formatPoints(points: number): string {
+  return points < 0 ? `−${-points}` : `+${points}`
 }

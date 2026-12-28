@@ -27,6 +27,7 @@ export interface SessionDetailsProps {
   rank?: number | null
   totalPlayers?: number | null
   isLoadingPercentile?: boolean
+  playerName?: string
 
   shareEnabled?: boolean
 
@@ -49,6 +50,7 @@ export function SessionDetails({
   rank: rawRank = null,
   totalPlayers: rawTotalPlayers = null,
   isLoadingPercentile = false,
+  playerName,
   shareEnabled = false,
   actions,
   bare = false,
@@ -195,6 +197,7 @@ export function SessionDetails({
         rank={rank}
         totalPlayers={totalPlayers}
         isLoading={isLoadingPercentile}
+        playerName={playerName}
       />
 
       {(shareEnabled || actions) && (
