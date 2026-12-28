@@ -1,6 +1,6 @@
 {
   "name": "@the-box/geo-agent-mcp",
-  "version": "2.173.2",
+  "version": "2.174.0",
   "private": true,
   "description": "MCP stdio server exposing The Box agent tools: geo content sourcing (issue #331) and app settings",
   "type": "module",
