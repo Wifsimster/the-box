@@ -79,8 +79,8 @@ export default function ContactPage() {
   }
 
   return (
-    <ContentPage icon={Mail} title={t('legal.contactTitle')} subtitle={t('legal.contactIntro')}>
-      <Card variant="neon">
+    <ContentPage title={t('legal.contactTitle')} subtitle={t('legal.contactIntro')}>
+      <Card>
         <CardHeader>
           <h2 className="text-sm font-medium text-muted-foreground">
             {t('legal.contactEmailTitle')}
@@ -89,7 +89,7 @@ export default function ContactPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button asChild variant="gaming" size="lg" className="w-full sm:w-auto">
+            <Button asChild size="lg" className="w-full sm:w-auto">
               <a href={`mailto:${email}`}>
                 <Mail aria-hidden="true" />
                 {t('legal.contactEmailAction')}
@@ -128,7 +128,7 @@ export default function ContactPage() {
                 <span className="min-w-0 flex-1 space-y-1">
                   <span className="block font-semibold text-foreground">{method.title}</span>
                   <span className="block text-sm text-muted-foreground">{method.content}</span>
-                  <span className="block text-sm font-medium text-primary group-hover:text-neon-pink">
+                  <span className="block text-sm font-medium text-primary group-hover:text-primary">
                     {method.actionLabel}
                     {method.external && <span className="sr-only"> {t('legal.opensInNewTab')}</span>}
                   </span>

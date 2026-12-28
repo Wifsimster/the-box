@@ -12,7 +12,7 @@ export function PremiumBadge({ className, compact = false }: PremiumBadgeProps) 
   return (
     <span
       className={cn(
-        'premium-badge inline-flex items-center gap-1 rounded-full text-[10px] uppercase tracking-wide',
+        'premium-badge inline-flex items-center gap-1 rounded-full text-[10px]',
         compact ? 'px-1.5 py-0.5' : 'px-2 py-0.5',
         className,
       )}

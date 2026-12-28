@@ -40,18 +40,9 @@ export function GameErrorState({
           transition={{ duration: 0.35, ease: 'easeOut' }}
           className="relative w-full max-w-md m-auto"
         >
-          <div
-            aria-hidden="true"
-            className="absolute -inset-px rounded-2xl bg-linear-to-br from-neon-purple/20 via-transparent to-neon-pink/20 blur-2xl"
-          />
-          <Card variant="neon" className="relative bg-card/80 backdrop-blur-xl p-(--card-padding) sm:p-8 shadow-overlay">
+          <Card className="relative bg-card p-(--card-padding) sm:p-8">
             <div className="flex flex-col items-center text-center">
-              <div className="relative mb-4">
-                <div className="absolute inset-0 rounded-full bg-neon-purple/30 blur-xl" aria-hidden="true" />
-                <div className="relative flex items-center justify-center size-16 sm:size-20 rounded-full bg-linear-to-br from-neon-purple to-neon-pink">
-                  <CheckCircle2 className="size-8 sm:size-10 text-primary-foreground" aria-hidden="true" />
-                </div>
-              </div>
+              <CheckCircle2 className="mb-4 size-8 text-success" aria-hidden="true" />
 
               <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-2">
                 {t('home.todayCompleted')}
@@ -63,13 +54,13 @@ export function GameErrorState({
               <div
                 role="timer"
                 aria-label={`${t('home.nextDailyIn')} ${String(timeRemaining.hours).padStart(2, '0')}:${String(timeRemaining.minutes).padStart(2, '0')}:${String(timeRemaining.seconds).padStart(2, '0')}`}
-                className="w-full flex items-center justify-center gap-2 sm:gap-3 px-4 py-3 rounded-xl bg-background/60 border border-neon-purple/20 mb-6"
+                className="w-full flex items-center justify-center gap-2 sm:gap-3 px-4 py-3 rounded-xl bg-background/60 border border-border mb-6"
               >
-                <Clock className="size-4 sm:size-5 text-neon-pink" aria-hidden="true" />
+                <Clock className="size-4 sm:size-5 text-muted-foreground" aria-hidden="true" />
                 <span className="text-xs sm:text-sm text-muted-foreground">
                   {t('home.nextDailyIn')}
                 </span>
-                <span className="font-mono font-semibold text-foreground text-sm sm:text-base tabular-nums">
+                <span className="font-semibold text-foreground text-sm sm:text-base tabular-nums">
                   {String(timeRemaining.hours).padStart(2, '0')}:
                   {String(timeRemaining.minutes).padStart(2, '0')}:
                   {String(timeRemaining.seconds).padStart(2, '0')}
@@ -77,7 +68,7 @@ export function GameErrorState({
               </div>
 
               <div className="flex flex-col gap-2 sm:gap-3 w-full">
-                <Button variant="gaming" size="lg" asChild className="w-full">
+                <Button size="lg" asChild className="w-full">
                   <Link to={localizedPath('/results')}>
                     <Trophy className="size-4" aria-hidden="true" />
                     {t('game.completionChoice.seeResults')}
@@ -117,7 +108,6 @@ export function GameErrorState({
               </Link>
             </Button>
             <Button
-              variant="gaming"
               size="lg"
               className="w-full sm:w-auto"
               onClick={() => window.location.reload()}

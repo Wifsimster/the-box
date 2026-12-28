@@ -8,10 +8,10 @@ import type { CountdownState } from '@/hooks/useCountdownTimer'
 const RADIUS = 20
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-const PHASE_STYLES: Record<TimerPhase, { stroke: string; text: string; glow?: string }> = {
-  normal: { stroke: 'stroke-neon-purple', text: 'text-neon-purple' },
-  warning: { stroke: 'stroke-warning', text: 'text-warning', glow: 'var(--glow-warning)' },
-  critical: { stroke: 'stroke-error', text: 'text-error', glow: 'var(--glow-error)' },
+const PHASE_STYLES: Record<TimerPhase, { stroke: string; text: string }> = {
+  normal: { stroke: 'stroke-primary', text: 'text-foreground' },
+  warning: { stroke: 'stroke-warning', text: 'text-warning' },
+  critical: { stroke: 'stroke-error', text: 'text-error' },
 }
 
 export function CountdownTimer({ state }: { state: CountdownState }) {
@@ -40,8 +40,7 @@ export function CountdownTimer({ state }: { state: CountdownState }) {
       role="timer"
       aria-label={t('game.timer.label', { seconds })}
       data-state={phase}
-      className="relative flex size-12 items-center justify-center rounded-full border border-border/60 bg-background/70 shadow-cta backdrop-blur-md sm:size-14"
-      style={styles.glow && !prefersReducedMotion ? { boxShadow: styles.glow } : undefined}
+      className="relative flex size-12 items-center justify-center rounded-full border border-border/60 bg-background/90 sm:size-14"
     >
       <svg
         className="absolute inset-0 size-full -rotate-90"

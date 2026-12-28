@@ -49,7 +49,7 @@ const SECTION_ICONS: Record<ChangelogSection, typeof Sparkles> = {
 
 const SECTION_ACCENT: Record<ChangelogSection, string> = {
   features: 'text-primary',
-  improvements: 'text-neon-pink',
+  improvements: 'text-primary',
   fixes: 'text-muted-foreground',
 }
 
@@ -174,7 +174,7 @@ export function ChangelogDialog(): ReactElement | null {
         <ResponsiveDialogHeader className="shrink-0 border-b border-border px-4 py-3 pr-14 text-left sm:px-6 sm:pr-14">
           <div className="flex items-center gap-3">
             <span
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-neon-purple to-neon-pink text-primary-foreground"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"
               aria-hidden="true"
             >
               <Sparkles className="size-5" />
@@ -365,7 +365,7 @@ function VersionTimeline({
                   className={cn(
                     'relative z-10 rounded-full border-2 border-card transition-all',
                     isActive
-                      ? 'size-3.5 bg-primary shadow-[var(--glow-sm)]'
+                      ? 'size-3.5 bg-primary'
                       : cn(
                           'size-2.5 bg-muted-foreground/40 group-hover:bg-muted-foreground/70',
                           isLatest && 'bg-primary/60',
@@ -426,7 +426,7 @@ function ReleaseEntry({
           v{entry.version}
         </h3>
         {isLatest && (
-          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary ring-1 ring-primary/30">
+          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary ring-1 ring-primary/30">
             {t('changelog.badge.new')}
           </span>
         )}
@@ -448,7 +448,7 @@ function ReleaseEntry({
             const Icon = SECTION_ICONS[key]
             return (
               <section key={key} className="flex flex-col gap-1.5">
-                <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground">
+                <h4 className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <Icon
                     className={cn('size-3.5', SECTION_ACCENT[key])}
                     aria-hidden="true"

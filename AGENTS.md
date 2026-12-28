@@ -18,7 +18,6 @@ Single source of truth for any coding agent (Claude Code, Codex, Copilot, autono
 - **Email**: Resend (password reset, lifecycle / re-engagement)
 - **Maps (Geo Mode)**: Leaflet tile rendering over ingested game maps
 - **Screenshot Viewer**: Embla Carousel (`ScreenshotViewer` shows the current screenshot with prev/next pre-loaded)
-- **Decorative 3D**: Three.js / React Three Fiber (used only by `CubeBackground` on the home page)
 - **Animation / UI**: Framer Motion, Radix UI primitives, shadcn/ui, Lucide icons
 - **Forms**: React Hook Form + Zod
 - **Validation**: Zod (frontend and backend)
@@ -101,7 +100,7 @@ the-box/
         │   ├── main.tsx            # App bootstrap
         │   ├── App.tsx             # Router + providers
         │   ├── sw.ts               # PWA / push service worker
-        │   ├── components/         # achievement, admin, backgrounds, daily-login,
+        │   ├── components/         # achievement, admin, daily-login,
         │   │                       # game, geo, history, home, layout, onboarding,
         │   │                       # pricing, profile, pwa, rewards, security, ui
         │   ├── pages/              # ~23 route pages (Home, Game, Leaderboard, Profile,
@@ -297,7 +296,7 @@ npm run render:video    # Render the promo composition
 ## Key Conventions
 
 - **Primary Language**: French (UI defaults to `fr`; `en` also supported)
-- **Styling**: Dark gaming theme, neon accents (purple/pink gradients)
+- **Styling**: Neutral dark theme, one violet accent (`--primary`), hairline borders, no glows or gradients
 - **Client State**: Zustand stores with `persist` middleware where needed
 - **Shared Types**: All cross-package types live in `@the-box/types/src/index.ts`. Rebuild the `types` package (`npm run build:types`) after edits so others pick them up.
 - **API**: REST under `/api/`, JSON in/out
@@ -434,7 +433,7 @@ Conventions for HTML artifacts in this repo:
 - **PRDs**: markdown by default; HTML when the spec has 2+ of {user flow, screen mock, state diagram, formula/curve}. Migrate existing PRDs only on meaningful edit, not in bulk.
 - **Single file**: inline CSS, inline SVG, optional inline `<script>`. No external assets, no build step. Portability over DRY.
 - **SUMMARY header**: every HTML doc opens with a `<!-- SUMMARY: ... -->` block (≤5 lines, plain text). PR reviewers read that instead of the diff. Structural changes regenerate the file from a prompt rather than hand-edit.
-- **Visual style**: dark gaming theme — `#0a0a0f` background, `#a855f7` neon-purple primary, Inter + JetBrains Mono, content max-width 72ch, one neon glow per page max, no glassmorphism. Match the canonical examples below.
+- **Visual style**: neutral dark theme — `#0e0d12` background, `#a78bfa` primary, Hanken Grotesk + JetBrains Mono, content max-width 72ch, no glow or decorative gradient, no glassmorphism. Match the canonical examples below.
 - **Accessibility floor**: body contrast ≥ 4.5:1, `focus-visible` outline preserved, `@media (prefers-reduced-motion: reduce)` zeroes transitions.
 - **Security policy**: HTML docs are opened locally or read on GitHub only. **Never serve `docs/*.html` or `tasks/*.html` from the Express app** — inline scripts on the same origin as Better Auth cookies is an XSS-shaped foot-gun.
 - **Audience**: senior developers only. Don't draft HTML artifacts for non-engineer or French-speaking stakeholders unless explicitly asked — they get the existing markdown PRDs and the in-app UI.

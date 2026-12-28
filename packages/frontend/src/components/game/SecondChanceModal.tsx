@@ -53,7 +53,7 @@ export function SecondChanceModal() {
             <ResponsiveDialogContent className="sm:max-w-md">
                 <ResponsiveDialogHeader>
                     <ResponsiveDialogTitle className="flex items-center gap-2">
-                        <Heart className="size-5 text-neon-pink" aria-hidden="true" />
+                        <Heart className="size-5 text-muted-foreground" aria-hidden="true" />
                         {t('game.secondChance.title')}
                     </ResponsiveDialogTitle>
                     <ResponsiveDialogDescription>
@@ -69,7 +69,6 @@ export function SecondChanceModal() {
                         {t('game.secondChance.dismiss')}
                     </Button>
                     <Button
-                        variant="gaming"
                         onClick={handleAccept}
                         disabled={submitting}
                     >

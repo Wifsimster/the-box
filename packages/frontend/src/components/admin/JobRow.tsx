@@ -222,11 +222,11 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
                 aria-hidden="true"
                 className={`size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) ${isExpanded ? 'rotate-180' : ''}`}
               />
-              <span className={`shrink-0 ${isRunning ? 'text-neon-blue' : 'text-success'}`} aria-hidden="true">
+              <span className={`shrink-0 ${isRunning ? 'text-info' : 'text-success'}`} aria-hidden="true">
                 {isRunning ? <Loader2 className="size-4 animate-spin" /> : metadata.icon}
               </span>
               <span className="flex min-w-0 flex-col">
-                <span className={`truncate text-sm font-medium ${isRunning ? 'text-neon-blue' : ''}`}>
+                <span className={`truncate text-sm font-medium ${isRunning ? 'text-info' : ''}`}>
                   {isRunning ? t(getJobRunningTranslationKey(job.name)) : jobLabel}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
@@ -248,7 +248,7 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
             disabled={isRunning}
             aria-label={`${t('admin.jobs.runNow')} : ${jobLabel}`}
             title={t('admin.jobs.runNow')}
-            className="shrink-0 px-3 sm:px-4 border-neon-purple/30 hover:bg-neon-purple/10"
+            className="shrink-0 px-3 sm:px-4 border-border hover:bg-primary/10"
           >
             {isJobLoading ? (
               <Loader2 className="size-4 animate-spin" />
@@ -271,7 +271,7 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {job.every && (
                 <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-background/50">
-                  <Timer className="size-3.5 text-neon-purple shrink-0" />
+                  <Timer className="size-3.5 text-muted-foreground shrink-0" />
                   <div className="flex flex-col">
                     <span className="text-xs text-muted-foreground">
                       {t('admin.jobs.interval')}
@@ -285,7 +285,7 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
 
               {job.pattern && (
                 <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-background/50">
-                  <Clock className="size-3.5 text-neon-purple shrink-0" />
+                  <Clock className="size-3.5 text-muted-foreground shrink-0" />
                   <div className="flex flex-col">
                     <span className="text-xs text-muted-foreground">
                       {t('admin.jobs.schedule')}
@@ -299,7 +299,7 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
 
               {job.nextRun && !job.isActive && !job.isManual && (
                 <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-background/50">
-                  <Calendar className="size-3.5 text-neon-purple shrink-0" />
+                  <Calendar className="size-3.5 text-muted-foreground shrink-0" />
                   <div className="flex flex-col">
                     <span className="text-xs text-muted-foreground">
                       {t('admin.jobs.nextRun')}
@@ -326,13 +326,13 @@ export function JobRow({ job, isExpanded, isJobLoading, onToggle, onTrigger }: J
               )}
 
               {job.isActive && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-neon-blue/10">
-                  <Loader2 className="size-3.5 text-neon-blue shrink-0 animate-spin" />
+                <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-info/10">
+                  <Loader2 className="size-3.5 text-primary shrink-0 animate-spin" />
                   <div className="flex flex-col">
                     <span className="text-xs text-muted-foreground">
                       {t('admin.jobs.statusLabel')}
                     </span>
-                    <span className="text-xs font-medium text-neon-blue">
+                    <span className="text-xs font-medium text-info">
                       {t('admin.jobs.running')}
                     </span>
                   </div>

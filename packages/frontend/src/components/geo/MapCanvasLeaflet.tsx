@@ -21,12 +21,12 @@ const FUCHSIA_DIVICON = createDiv('fuchsia')
 const EMERALD_DIVICON = createDiv('emerald')
 
 function createDiv(color: 'fuchsia' | 'emerald'): L.DivIcon {
-    const fill = color === 'fuchsia' ? 'var(--neon-pink)' : 'var(--success)'
+    const fill = color === 'fuchsia' ? 'var(--primary)' : 'var(--success)'
     const className =
         color === 'fuchsia' ? 'geo-map-marker geo-map-marker-pop' : 'geo-map-marker'
     return L.divIcon({
         className,
-        html: `<span style="display:block;width:16px;height:16px;border-radius:9999px;background:${fill};box-shadow:var(--glow-md);"></span>`,
+        html: `<span style="display:block;width:16px;height:16px;border-radius:9999px;background:${fill};border:2px solid var(--foreground);box-sizing:border-box;"></span>`,
         iconSize: [16, 16],
         iconAnchor: [8, 8],
     })

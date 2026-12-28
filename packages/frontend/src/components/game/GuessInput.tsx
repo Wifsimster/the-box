@@ -185,7 +185,7 @@ export function GuessInput() {
               disabled={gamePhase !== 'playing' || isSubmitting}
               aria-label={t('game.navigation.previous')}
               onPointerDown={keepKeyboardOpen}
-              className="size-12 sm:size-14 shrink-0 touch-manipulation bg-background/60 backdrop-blur-sm"
+              className="size-12 sm:size-14 shrink-0 touch-manipulation bg-background/90"
             >
               <SkipBack className="size-4 sm:size-5" />
             </Button>
@@ -199,9 +199,9 @@ export function GuessInput() {
         >
           <div
             className={cn(
-              'rounded-xl overflow-hidden border-2 border-primary/30 shadow-[var(--glow-md)] bg-linear-to-r from-background/40 to-card/30 backdrop-blur-md md:backdrop-blur-xl focus-within:border-primary focus-within:shadow-[var(--glow-lg)] transition-all duration-(--duration-normal)',
-              isSuccess && 'border-success shadow-[var(--glow-success)] motion-safe:animate-pulse',
-              !isSuccess && announceIncorrect && 'border-error shadow-[var(--glow-error)]'
+              'rounded-lg overflow-hidden border border-input bg-card focus-within:border-primary transition-colors duration-(--duration-fast)',
+              isSuccess && 'border-success motion-safe:animate-pulse',
+              !isSuccess && announceIncorrect && 'border-error'
             )}
           >
             <LetterRevealBar />
@@ -238,7 +238,7 @@ export function GuessInput() {
                 className={cn(
                   'absolute right-0.5 inset-y-0 my-auto size-11 sm:size-12 p-0 touch-manipulation transition-all duration-(--duration-normal)',
                   query.trim()
-                    ? 'bg-linear-to-r from-neon-purple to-neon-pink text-primary-foreground hover:from-neon-purple/90 hover:to-neon-pink/90 hover:text-primary-foreground'
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
                     : 'hover:bg-accent'
                 )}
               >
@@ -266,7 +266,7 @@ export function GuessInput() {
               disabled={gamePhase !== 'playing' || isSubmitting}
               aria-label={t('game.navigation.skip')}
               onPointerDown={keepKeyboardOpen}
-              className="size-12 sm:size-14 shrink-0 touch-manipulation bg-background/60 backdrop-blur-sm"
+              className="size-12 sm:size-14 shrink-0 touch-manipulation bg-background/90"
             >
               <SkipForward className="size-4 sm:size-5" />
             </Button>

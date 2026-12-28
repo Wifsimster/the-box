@@ -2,7 +2,7 @@ import type { ComponentType } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { m, type MotionProps } from 'framer-motion'
-import { ArrowRight, Crosshair, Gamepad2, MapPin, type LucideProps } from 'lucide-react'
+import { ArrowRight, Crosshair, MapPin, type LucideProps } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { GradientIcon } from '@/components/ui/gradient-icon'
 import { useLocalizedPath } from '@/hooks/useLocalizedPath'
@@ -61,14 +61,9 @@ export function HomeModesShowcase() {
         transition: { duration: 0.5, delay: 0.45 },
       })}
       aria-labelledby="home-modes-heading"
-      className="max-w-4xl mx-auto"
+      className="w-full"
     >
       <div className="flex items-center gap-3 mb-4 sm:mb-6">
-        <GradientIcon
-          size="sm"
-          icon={<Gamepad2 className="size-4 text-primary-foreground" />}
-          className="shrink-0"
-        />
         <div className="min-w-0">
           <h2
             id="home-modes-heading"
@@ -94,15 +89,11 @@ export function HomeModesShowcase() {
             <Link
               key={mode.key}
               to={localizedPath(mode.path)}
-              className="group relative flex flex-col overflow-hidden rounded-xl border border-neon-purple/30 bg-card/60 backdrop-blur-sm p-(--card-padding) transition-colors hover:border-neon-pink/60 active:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-(--card-padding) transition-colors hover:border-primary/50 active:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-12 -right-12 size-32 rounded-full bg-neon-pink/20 blur-3xl opacity-50 group-hover:opacity-70 transition-opacity"
-              />
               <div className="relative flex items-center gap-3 mb-3">
                 <GradientIcon
-                  icon={<Icon className="size-6 text-primary-foreground" aria-hidden="true" />}
+                  icon={<Icon className="size-6" aria-hidden="true" />}
                   className="shrink-0"
                 />
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -111,7 +102,7 @@ export function HomeModesShowcase() {
                   </h3>
                   <Badge
                     variant="outline"
-                    className="border-neon-pink/40 bg-neon-pink/10 text-xs uppercase tracking-wide text-neon-pink"
+                    className="text-xs text-muted-foreground"
                   >
                     {t(mode.badgeKey)}
                   </Badge>
@@ -120,7 +111,7 @@ export function HomeModesShowcase() {
               <p className="relative text-sm text-muted-foreground flex-1">
                 {t(mode.descriptionKey)}
               </p>
-              <span className="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground group-hover:text-neon-pink transition-colors">
+              <span className="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                 {t('home.modes.cta')}
                 <ArrowRight
                   className="size-4 transition-transform group-hover:translate-x-0.5"

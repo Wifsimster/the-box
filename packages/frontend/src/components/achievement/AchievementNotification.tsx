@@ -16,7 +16,7 @@ interface AchievementToastBodyProps {
 const tierColors = {
     1: 'bg-warning/10 border-warning/50',
     2: 'bg-primary/10 border-primary/50',
-    3: 'bg-neon-cyan/10 border-neon-cyan/50',
+    3: 'bg-info/10 border-info/50',
 }
 
 export function AchievementToastBody({ achievement, toastId }: AchievementToastBodyProps) {

@@ -80,7 +80,7 @@ export function ReferralCard({ userId, language }: ReferralCardProps) {
           />
           <div className="flex gap-2">
             <Button
-              variant={canShare ? 'outline' : 'gaming'}
+              variant={canShare ? 'outline' : 'default'}
               onClick={handleCopy}
               className="flex-1 sm:flex-none"
               aria-live="polite"
@@ -89,7 +89,7 @@ export function ReferralCard({ userId, language }: ReferralCardProps) {
               {copied ? t('referral.copied') : t('referral.copyLink')}
             </Button>
             {canShare && (
-              <Button variant="gaming" onClick={handleShare} className="flex-1 sm:flex-none">
+              <Button onClick={handleShare} className="flex-1 sm:flex-none">
                 <Share2 aria-hidden="true" />
                 {t('common.share')}
               </Button>

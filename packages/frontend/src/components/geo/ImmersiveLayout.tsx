@@ -99,7 +99,7 @@ export function ImmersiveLayout({
                                 aria-pressed={photoFocused}
                                 aria-controls="geo-panel-photo"
                                 aria-label={photoToggleLabel}
-                                className="pointer-events-auto absolute bottom-2 right-2 z-20 inline-flex size-11 items-center justify-center rounded-full border border-on-scrim/10 bg-scrim/60 text-on-scrim shadow-overlay backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink md:hidden"
+                                className="pointer-events-auto absolute bottom-2 right-2 z-20 inline-flex size-11 items-center justify-center rounded-full border border-on-scrim/10 bg-scrim/60 text-on-scrim shadow-overlay backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
                             >
                                 {photoFocused ? (
                                     <Minimize2 className="size-5" aria-hidden />
@@ -145,7 +145,7 @@ export function ImmersiveLayout({
                                     'geo.play.expandMap',
                                     'Keep the map enlarged',
                                 )}
-                                className="pointer-events-auto absolute right-3 top-3 z-20 hidden size-9 items-center justify-center rounded-full bg-scrim/55 text-on-scrim shadow backdrop-blur hover:bg-scrim/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink md:inline-flex"
+                                className="pointer-events-auto absolute right-3 top-3 z-20 hidden size-9 items-center justify-center rounded-full bg-scrim/55 text-on-scrim shadow backdrop-blur hover:bg-scrim/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:inline-flex"
                             >
                                 {mapPinned ? (
                                     <Minimize2 className="size-4" aria-hidden />

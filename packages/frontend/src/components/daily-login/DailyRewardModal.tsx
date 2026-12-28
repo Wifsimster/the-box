@@ -93,7 +93,7 @@ export function DailyRewardModal() {
                 <ResponsiveDialogHeader className="items-center text-center sm:text-center">
                     <ResponsiveDialogTitle
                         className={cn(
-                            'flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest',
+                            'flex items-center gap-1.5 text-xs font-semibold',
                             showClaimSuccess ? 'text-success' : 'text-primary'
                         )}
                     >
@@ -157,7 +157,7 @@ export function DailyRewardModal() {
 
                         <Badge
                             variant="outline"
-                            className={cn('-mt-1 uppercase tracking-widest text-xs', rarityStyle.badge, rarityStyle.border)}
+                            className={cn('-mt-1 text-xs', rarityStyle.badge, rarityStyle.border)}
                         >
                             {t(rarityStyle.labelKey)}
                         </Badge>
@@ -194,8 +194,8 @@ export function DailyRewardModal() {
                 <section className="rounded-xl border border-border bg-muted/30 p-3 sm:p-4">
                     <div className="mb-4 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-neon-pink/15">
-                                <Flame className="size-4 text-neon-pink" aria-hidden />
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15">
+                                <Flame className="size-4 text-muted-foreground" aria-hidden />
                             </span>
                             <div className="leading-tight">
                                 <p className="text-sm font-bold">
@@ -209,7 +209,7 @@ export function DailyRewardModal() {
                             </div>
                         </div>
                         {displayStreak >= 7 ? (
-                            <Badge variant="outline" className="shrink-0 bg-neon-pink/10 border-neon-pink/30 text-neon-pink">
+                            <Badge variant="outline" className="shrink-0 bg-primary/10 border-border text-primary">
                                 {t('dailyLogin.onFire')}
                             </Badge>
                         ) : (
@@ -226,14 +226,13 @@ export function DailyRewardModal() {
                 </section>
 
                 {showClaimSuccess ? (
-                    <Button onClick={handleClose} variant="gaming" size="lg" className="w-full">
+                    <Button onClick={handleClose} size="lg" className="w-full">
                         {t('common.close')}
                     </Button>
                 ) : status.canClaim ? (
                     <Button
                         onClick={handleClaim}
                         disabled={isClaiming}
-                        variant="gaming"
                         size="lg"
                         className="w-full"
                     >

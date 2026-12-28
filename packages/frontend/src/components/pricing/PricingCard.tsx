@@ -64,12 +64,12 @@ export function PricingCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className={cn('h-full', highlight && 'max-md:order-first md:scale-[1.03]')}
+      className={cn('h-full', highlight && 'max-md:order-first')}
     >
       <Card
         className={cn(
           'h-full flex flex-col',
-          highlight && 'border-neon-pink/60 shadow-[var(--glow-pink-lg)]',
+          highlight && 'border-primary/60',
           isCurrentPlan && 'border-success/50',
         )}
       >
@@ -77,7 +77,7 @@ export function PricingCard({
           {highlight && (
             <Badge
               variant="outline"
-              className="mb-1 w-fit gap-1 border-neon-pink/60 text-xs text-neon-pink"
+              className="mb-1 w-fit gap-1 border-primary/60 text-xs text-primary"
             >
               <Sparkles className="size-3" aria-hidden="true" />
               {t(`${tierKey}.highlight`, '')}
@@ -90,7 +90,7 @@ export function PricingCard({
         <CardContent className="flex-1 space-y-4">
           <div>
             <div className="flex flex-wrap items-baseline gap-x-1">
-              <span className="text-4xl font-bold">{currencyFormatter.format(price.unitAmount / 100)}</span>
+              <span className="text-4xl font-semibold tracking-tight">{currencyFormatter.format(price.unitAmount / 100)}</span>
               <span className="text-sm text-muted-foreground">{t(intervalKey)}</span>
             </div>
             {isAnnual && (
@@ -99,10 +99,10 @@ export function PricingCard({
               </p>
             )}
             {isAnnual && (
-              <p className="mt-1 text-sm font-medium text-neon-pink">{t('pricing.savingsAnnual')}</p>
+              <p className="mt-1 text-sm font-medium text-foreground">{t('pricing.savingsAnnual')}</p>
             )}
             {isOneTime && (
-              <p className="mt-1 text-sm font-medium text-neon-pink">{t('pricing.supporterNote')}</p>
+              <p className="mt-1 text-sm font-medium text-foreground">{t('pricing.supporterNote')}</p>
             )}
           </div>
           <PlanFeatureList
@@ -118,7 +118,7 @@ export function PricingCard({
             disabled={isCurrentPlan || isWorking}
             aria-busy={isPending}
             onClick={() => onSelect(price.tier)}
-            variant={highlight && !isCurrentPlan ? 'gaming' : 'outline'}
+            variant={highlight && !isCurrentPlan ? 'default' : 'outline'}
           >
             {isPending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />

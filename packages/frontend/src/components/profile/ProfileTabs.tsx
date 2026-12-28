@@ -131,7 +131,7 @@ export function ProfileTabs({
 
   return (
     <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-      <TabsList className="flex w-full max-w-3xl mx-auto">
+      <TabsList className="flex">
         <TabsTrigger value="overview" data-testid="profile-tab-overview">
           {t('profile.tabs.overview')}
         </TabsTrigger>
@@ -228,7 +228,7 @@ export function ProfileTabs({
         {userProfile && !userProfile.isGuest && (
           <ProfileSection>
             <h2 className="mb-2 flex items-center gap-2 text-xl sm:text-2xl font-semibold">
-              <Shield className="size-5 text-neon-purple" aria-hidden="true" />
+              <Shield className="size-5 text-muted-foreground" aria-hidden="true" />
               {t('security.title')}
             </h2>
             <Suspense fallback={<LazyPanelFallback />}>

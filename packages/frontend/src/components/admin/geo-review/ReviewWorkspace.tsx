@@ -143,8 +143,8 @@ function AgentPinsNotice({ pins }: { pins: GeoPinSubmission[] }) {
     const agentPins = pins.filter((p) => p.source && p.source !== 'human')
     if (agentPins.length === 0) return null
     return (
-        <div className="rounded-lg border border-neon-pink/40 bg-neon-pink/5 p-3 text-xs space-y-1.5">
-            <div className="font-semibold text-neon-pink">
+        <div className="rounded-lg border border-border bg-primary/5 p-3 text-xs space-y-1.5">
+            <div className="font-semibold text-primary">
                 {agentPins.length} pin{agentPins.length > 1 ? 's' : ''} proposé
                 {agentPins.length > 1 ? 's' : ''} par un agent (pondération réduite, jamais
                 promu automatiquement)
@@ -208,7 +208,7 @@ function CapturePane({
     const { t } = useTranslation()
     return (
         <figure className="space-y-1.5">
-            <figcaption className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+            <figcaption className="text-xs text-muted-foreground font-semibold">
                 {t('admin.geo.workspace.capture')}
             </figcaption>
             <div className="rounded-lg border bg-scrim/40 overflow-hidden flex items-center justify-center max-h-[60vh] min-h-[260px]">
@@ -237,7 +237,7 @@ function MapPane({
     if (!detail.map) return null
     return (
         <figure className="space-y-1.5">
-            <figcaption className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+            <figcaption className="text-xs text-muted-foreground font-semibold">
                 {t('admin.geo.workspace.map')}
             </figcaption>
             <div className="rounded-lg border overflow-hidden max-h-[60vh] min-h-[260px]">
@@ -283,7 +283,7 @@ function ActionBar({
     const { t } = useTranslation()
     if (detail.meta) {
         return (
-            <div className="sticky bottom-[var(--bottom-nav-space)] z-10 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 px-4 py-3 sm:px-6 rounded-b-xl">
+            <div className="sticky bottom-[var(--bottom-nav-space)] z-10 border-t bg-card supports-[backdrop-filter]:bg-card/80 px-4 py-3 sm:px-6 rounded-b-xl">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
                     <p className="text-xs text-warning">
                         {t('admin.geo.alreadyOfficial')}
@@ -303,7 +303,7 @@ function ActionBar({
         )
     }
     return (
-        <div className="sticky bottom-[var(--bottom-nav-space)] z-10 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 px-4 py-3 sm:px-6 rounded-b-xl">
+        <div className="sticky bottom-[var(--bottom-nav-space)] z-10 border-t bg-card supports-[backdrop-filter]:bg-card/80 px-4 py-3 sm:px-6 rounded-b-xl">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <span className="text-xs text-muted-foreground tabular-nums">
                     {pin
@@ -329,7 +329,6 @@ function ActionBar({
                         onClick={() => void onPromote()}
                         disabled={saving || (!pin && detail.pins.length === 0)}
                         aria-busy={saving}
-                        variant="gaming"
                         className="w-full sm:w-auto whitespace-normal leading-tight"
                     >
                         {saving && (

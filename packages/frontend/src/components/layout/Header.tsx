@@ -72,7 +72,7 @@ function NavItemLink({
           isActive
             ? 'font-semibold text-primary'
             : accent
-              ? 'font-medium text-neon-pink hover:text-neon-pink/80'
+              ? 'font-medium text-primary hover:underline'
               : 'font-medium text-foreground/70 hover:text-foreground',
           variant === 'drawer' && !isActive && 'hover:bg-muted',
           variant === 'desktop' &&
@@ -91,7 +91,7 @@ function NavItemLink({
       {item.badgeKey && (
         <Badge
           variant="outline"
-          className="ml-1 h-4 px-1 text-[10px] font-semibold uppercase tracking-wide border-neon-pink/50 text-neon-pink"
+          className="ml-1 h-4 px-1 text-[10px] font-semibold border-primary/50 text-primary"
         >
           {t(item.badgeKey)}
         </Badge>
@@ -204,7 +204,7 @@ function AccountMenu({
             type: 'link',
             key: 'premium',
             icon: Sparkles,
-            iconClassName: 'text-neon-pink',
+            iconClassName: 'text-primary',
             label: t('common.subscribeToPremium'),
             to: localizedPath('/premium'),
           } as AccountEntry,
@@ -397,7 +397,7 @@ export function Header() {
                       onNavigate={() => setMobileMenuOpen(false)}
                     />
                   ))}
-                  <p className="mt-4 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="mt-4 px-3 text-xs font-semibold text-muted-foreground">
                     {t('common.otherModes')}
                   </p>
                   {secondaryNav.map((item) => (
@@ -430,7 +430,7 @@ export function Header() {
                           {t('common.login')}
                         </Link>
                       </Button>
-                      <Button variant="gaming" asChild className="h-11 w-full">
+                      <Button asChild className="h-11 w-full">
                         <Link to={localizedPath('/register')} onClick={() => setMobileMenuOpen(false)}>
                           {t('common.register')}
                         </Link>
@@ -496,9 +496,9 @@ export function Header() {
                     className="hidden items-center gap-2 border-0 pl-1.5 hover:bg-primary/10 md:flex"
                   >
                     <AvatarFrame itemKey={avatarFrame}>
-                      <Avatar className={cn('size-7', !avatarFrame && 'ring-1 ring-neon-purple/50')}>
+                      <Avatar className={cn('size-7', !avatarFrame && 'ring-1 ring-primary/50')}>
                         <AvatarImage src={avatarUrl ?? undefined} alt="" className="object-cover" />
-                        <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink text-xs font-bold text-primary-foreground">
+                        <AvatarFallback className="bg-secondary text-xs font-bold text-foreground">
                           {displayName?.[0]?.toUpperCase() ?? <User className="size-4" aria-hidden="true" />}
                         </AvatarFallback>
                       </Avatar>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ChevronDown, HelpCircle } from 'lucide-react'
+import { ArrowRight, ChevronDown, } from 'lucide-react'
 import { ContentPage } from '@/components/content/ContentPage'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -58,7 +58,7 @@ export default function FaqPage() {
   const isOpen = (id: string) => toggled[id] ?? hash === `#${id}`
 
   return (
-    <ContentPage icon={HelpCircle} title={t('legal.faqTitle')} subtitle={t('legal.faqIntro')}>
+    <ContentPage title={t('legal.faqTitle')} subtitle={t('legal.faqIntro')}>
       <Card>
         <CardContent className="divide-y divide-border py-1 sm:py-2">
           {faqs.map((faq) => (
@@ -82,7 +82,7 @@ export default function FaqPage() {
                 {faq.link && (
                   <Link
                     to={faq.link.to}
-                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-neon-pink"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary"
                   >
                     {faq.link.label}
                     <ArrowRight className="size-4" aria-hidden="true" />

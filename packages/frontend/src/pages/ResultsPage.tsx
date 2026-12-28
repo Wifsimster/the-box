@@ -113,7 +113,7 @@ export default function ResultsPage() {
             <Inbox className="size-7" />
           </div>
           <h1 className="text-sm sm:text-base font-normal text-muted-foreground">{t('game.noResults')}</h1>
-          <Button variant="gaming" size="lg" asChild className="w-full sm:w-auto">
+          <Button size="lg" asChild className="w-full sm:w-auto">
             <Link to={localizedPath('/play')}>
               <Play className="size-4" aria-hidden="true" />
               {t(isUnfinished ? 'game.continue' : 'home.playToday')}

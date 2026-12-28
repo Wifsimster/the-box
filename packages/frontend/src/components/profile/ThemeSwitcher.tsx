@@ -93,7 +93,7 @@ export function ThemeSwitcher({ selected, isPremium, onChange }: ThemeSwitcherPr
                   ) : null}
                 </div>
                 {theme.premium && (
-                  <div className="mt-1 text-xs font-medium text-neon-pink">
+                  <div className="mt-1 text-xs font-medium text-primary">
                     {t('themes.premiumLabel')}
                   </div>
                 )}

@@ -78,7 +78,7 @@ export function GeoNeedingContentCard() {
         <Card className="border-border bg-card/50">
             <CardHeader>
                 <CardTitle as="h2" className="flex items-center gap-2 text-base">
-                    <Target className="size-4 text-neon-pink" aria-hidden="true" />
+                    <Target className="size-4 text-muted-foreground" aria-hidden="true" />
                     <span>{t('admin.geoNeedingContent.title')}</span>
                 </CardTitle>
                 {rows && rows.length > 0 && (

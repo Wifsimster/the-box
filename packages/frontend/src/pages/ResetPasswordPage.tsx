@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
         subtitle={t('auth.tokenExpiredMessage')}
       >
         <div className="space-y-3">
-          <Button variant="gaming" size="lg" className="w-full" asChild>
+          <Button size="lg" className="w-full" asChild>
             <Link to={localizedPath('/forgot-password')}>
               {t('auth.requestNewLink')}
             </Link>
@@ -147,7 +147,7 @@ export default function ResetPasswordPage() {
         title={t('auth.passwordResetSuccess')}
         subtitle={<span role="status">{t('auth.passwordResetSuccessMessage')}</span>}
       >
-        <Button variant="gaming" size="lg" className="w-full" asChild>
+        <Button size="lg" className="w-full" asChild>
           <Link to={localizedPath('/login')}>{t('auth.login')}</Link>
         </Button>
       </AuthLayout>
@@ -208,7 +208,6 @@ export default function ResetPasswordPage() {
 
         <Button
           type="submit"
-          variant="gaming"
           size="lg"
           className="w-full font-semibold"
           disabled={isLoading}

@@ -104,7 +104,7 @@ export function TotpEnrollmentDialog({
               <Button type="button" variant="outline" onClick={onClose}>
                 {t('security.totp.cancel')}
               </Button>
-              <Button type="submit" variant="gaming" disabled={busy || !password}>
+              <Button type="submit" disabled={busy || !password}>
                 {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 {t('security.totp.continue')}
               </Button>
@@ -171,7 +171,7 @@ export function TotpEnrollmentDialog({
               <Button type="button" variant="outline" onClick={onClose}>
                 {t('security.totp.cancel')}
               </Button>
-              <Button type="submit" variant="gaming" disabled={busy || code.length !== 6}>
+              <Button type="submit" disabled={busy || code.length !== 6}>
                 {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 {t('security.totp.verify')}
               </Button>
@@ -204,7 +204,7 @@ export function TotpEnrollmentDialog({
               </Button>
             </div>
             <ResponsiveDialogFooter>
-              <Button variant="gaming" size="lg" onClick={onClose} className="w-full">
+              <Button size="lg" onClick={onClose} className="w-full">
                 {t('security.totp.iSavedThem')}
               </Button>
             </ResponsiveDialogFooter>

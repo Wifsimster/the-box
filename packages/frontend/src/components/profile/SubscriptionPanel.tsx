@@ -47,7 +47,7 @@ export function SubscriptionPanel() {
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-2">
-              <Sparkles className="size-5 text-neon-pink" aria-hidden="true" />
+              <Sparkles className="size-5 text-muted-foreground" aria-hidden="true" />
               {t('profile.subscription.title')}
             </span>
             <Badge variant="success">
@@ -77,7 +77,7 @@ export function SubscriptionPanel() {
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2">
-            <Sparkles className="size-5 text-neon-pink" aria-hidden="true" />
+            <Sparkles className="size-5 text-muted-foreground" aria-hidden="true" />
             {t('profile.subscription.title')}
           </span>
           <Badge variant="outline" className="text-muted-foreground">
@@ -87,7 +87,7 @@ export function SubscriptionPanel() {
         <CardDescription>{t('profile.subscription.freeDescription')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Button asChild variant="gaming" size="lg" className="w-full sm:w-auto">
+        <Button asChild size="lg" className="w-full sm:w-auto">
           <Link to={localizedPath('/premium')}>
             <Sparkles className="size-4" />
             {t('profile.subscription.upgradeCta')}

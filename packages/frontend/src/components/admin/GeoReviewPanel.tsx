@@ -118,7 +118,7 @@ export function GeoReviewPanel() {
         <div ref={rootRef} className="space-y-4 scroll-mt-[calc(var(--header-h)+4.5rem)] sm:scroll-mt-[calc(var(--header-h)+1rem)]">
             <header className="space-y-1">
                 <h2 className="text-xl sm:text-2xl font-semibold tracking-tight flex items-center gap-2">
-                    <MapPin className="size-5 text-neon-pink" aria-hidden="true" />
+                    <MapPin className="size-5 text-muted-foreground" aria-hidden="true" />
                     {t('admin.geo.title')}
                 </h2>
                 <p className="text-sm text-muted-foreground">{t('admin.geo.subtitle')}</p>

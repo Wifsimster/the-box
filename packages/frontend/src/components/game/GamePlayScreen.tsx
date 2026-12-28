@@ -40,7 +40,7 @@ function RoundErrorPanel() {
       <p className="max-w-sm text-sm sm:text-base">
         {t(roundError === 'end' ? 'game.endGame.error' : 'game.errorLoadingScreenshot')}
       </p>
-      <Button variant="gaming" size="lg" onClick={retry}>
+      <Button size="lg" onClick={retry}>
         <RotateCcw className="size-4" aria-hidden="true" />
         {t('common.retry')}
       </Button>
@@ -83,7 +83,7 @@ export function GamePlayScreen({
       </div>
 
       <div inert={showResult} className="absolute right-2 top-2 z-40 flex min-w-28 flex-col items-stretch sm:right-4 sm:top-4 sm:min-w-36">
-        <div className="bg-background/70 backdrop-blur-md rounded-t-xl last:rounded-b-xl px-4 sm:px-6 py-1.5 sm:py-2.5 border border-border/60 shadow-cta">
+        <div className="bg-background/90 rounded-t-lg last:rounded-b-lg px-4 sm:px-6 py-1.5 sm:py-2.5 border border-border">
           <ScoreDisplay />
         </div>
         <EndGameButton />
@@ -102,7 +102,6 @@ export function GamePlayScreen({
             className="size-full object-cover blur-3xl opacity-20 scale-110"
             aria-hidden="true"
           />
-          <div className="absolute inset-0 bg-linear-to-br from-neon-purple/10 via-transparent to-neon-pink/10 pointer-events-none" />
         </m.div>
       )}
 
@@ -118,7 +117,7 @@ export function GamePlayScreen({
               target={{ screenshotId: currentScreenshotId }}
               isAuthenticated={isAuthenticated}
               iconOnly
-              triggerClassName="size-11 p-0 rounded-full bg-background/60 backdrop-blur-sm text-muted-foreground hover:text-destructive hover:bg-background/80"
+              triggerClassName="size-11 p-0 rounded-full bg-background/90 text-muted-foreground hover:text-destructive hover:bg-background/80"
             />
           </div>
         )}
@@ -127,7 +126,7 @@ export function GamePlayScreen({
 
       <div
         inert={showResult}
-        className="relative z-20 bg-linear-to-t from-background/95 via-background/90 to-transparent pt-3 md:pt-4 px-2 sm:px-3 md:px-4"
+        className="relative z-20 border-t border-border bg-background pt-3 md:pt-4 px-2 sm:px-3 md:px-4"
         style={{
           paddingBottom: isKeyboardOpen
             ? '0.5rem'

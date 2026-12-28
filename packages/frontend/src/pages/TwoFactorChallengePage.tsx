@@ -119,7 +119,7 @@ export default function TwoFactorChallengePage() {
                 size="sm"
                 onClick={() => void pasteCode()}
                 disabled={isLoading}
-                className="-mr-2 min-h-11 gap-1.5 text-neon-purple"
+                className="-mr-2 min-h-11 gap-1.5 text-primary"
               >
                 <ClipboardPaste className="size-4" aria-hidden="true" />
                 {t('security.challenge.paste')}
@@ -154,7 +154,6 @@ export default function TwoFactorChallengePage() {
 
         <Button
           type="submit"
-          variant="gaming"
           size="lg"
           className="w-full font-semibold"
           disabled={isLoading || code.length === 0}

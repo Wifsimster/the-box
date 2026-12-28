@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, XCircle } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import type { GuessAttempt } from '@the-box/types'
 
 interface GuessAttemptsListProps {
@@ -14,42 +14,25 @@ export function GuessAttemptsList({ attempts, compact = false }: GuessAttemptsLi
     return null
   }
 
-  const textSize = 'text-xs'
-  const padding = compact ? 'px-1.5 py-0.5' : 'px-2 py-0.5'
-  const iconSize = compact ? 'size-2.5' : 'size-3'
-
   const seenGuesses = new Map<string, number>()
 
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-1">
-      <span className={`${textSize} text-muted-foreground mr-1`}>
-        {t('game.attempts.label')}:
-      </span>
+    <p className={cn('mt-0.5 flex flex-wrap gap-x-2', compact ? 'text-xs' : 'text-sm')}>
+      <span className="text-muted-foreground">{t('game.attempts.label')}:</span>
       {attempts.map((attempt) => {
         const display = attempt.guess?.trim() || '—'
-        const isCorrect = attempt.isCorrect
-        const occurrence = (seenGuesses.set(
-          display,
-          (seenGuesses.get(display) ?? 0) + 1,
-        ).get(display) ?? 1)
-        return (
-          <span
-            key={`${display}__${isCorrect ? 'ok' : 'no'}__${occurrence}`}
-            className={`inline-flex max-w-full items-center gap-1 rounded-full border ${padding} ${textSize} font-medium ${
-              isCorrect
-                ? 'border-success/40 bg-success/10 text-success'
-                : 'border-error/40 bg-error/10 text-foreground line-through decoration-error'
-            }`}
-          >
-            {isCorrect ? (
-              <CheckCircle2 className={`${iconSize} shrink-0`} aria-hidden="true" />
-            ) : (
-              <XCircle className={`${iconSize} shrink-0 text-error`} aria-hidden="true" />
-            )}
-            <span className="min-w-0 break-words">{display}</span>
+        const occurrence = (seenGuesses.get(display) ?? 0) + 1
+        seenGuesses.set(display, occurrence)
+        return attempt.isCorrect ? (
+          <span key={`${display}__ok__${occurrence}`} className="min-w-0 break-words text-success">
+            {display}
           </span>
+        ) : (
+          <s key={`${display}__no__${occurrence}`} className="min-w-0 break-words text-muted-foreground decoration-error">
+            {display}
+          </s>
         )
       })}
-    </div>
+    </p>
   )
 }

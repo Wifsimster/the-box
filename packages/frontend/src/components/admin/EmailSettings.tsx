@@ -79,7 +79,7 @@ export function EmailSettings() {
 
   if (loading) {
     return (
-      <Card className="bg-card/50 backdrop-blur-sm border-neon-purple/30 mx-auto max-w-2xl" aria-busy="true">
+      <Card className="bg-card border-border mx-auto max-w-2xl" aria-busy="true">
         <CardHeader>
           <Skeleton className="h-6 w-48" variant="text" />
           <Skeleton className="h-4 w-64 max-w-full" variant="text" />
@@ -95,10 +95,10 @@ export function EmailSettings() {
   }
 
   return (
-    <Card className="bg-card/50 backdrop-blur-sm border-neon-purple/30 mx-auto max-w-2xl">
+    <Card className="bg-card border-border mx-auto max-w-2xl">
       <CardHeader>
         <div className="flex items-center gap-3">
-          <Mail className="size-5 sm:size-6 text-neon-purple shrink-0" aria-hidden="true" />
+          <Mail className="size-5 sm:size-6 text-muted-foreground shrink-0" aria-hidden="true" />
           <div className="min-w-0">
             <CardTitle as="h2" className="text-base sm:text-lg">{t('admin.email.title')}</CardTitle>
             <CardDescription className="text-xs sm:text-sm">{t('admin.email.description')}</CardDescription>
@@ -158,7 +158,6 @@ export function EmailSettings() {
 
       <CardFooter>
         <Button
-          variant="gaming"
           size="lg"
           onClick={handleTestEmail}
           disabled={testing || !config?.configured || !recipientEmail.trim()}

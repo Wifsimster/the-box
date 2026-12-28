@@ -76,21 +76,21 @@ export function AnimatedTabs({
             {isActive && variant === 'default' && (
               <m.div
                 layoutId="activeTab"
-                className="absolute inset-0 bg-linear-to-r from-neon-purple/20 to-neon-pink/20 rounded-lg border border-neon-purple/40 glow-sm"
+                className="absolute inset-0 bg-secondary rounded-lg border border-border"
                 transition={springConfig.snappy}
               />
             )}
             {isActive && variant === 'pills' && (
               <m.div
                 layoutId="activeTabPill"
-                className="absolute inset-0 bg-linear-to-r from-neon-purple to-neon-pink rounded-lg glow-md"
+                className="absolute inset-0 bg-primary rounded-lg"
                 transition={springConfig.snappy}
               />
             )}
             {isActive && variant === 'underline' && (
               <m.div
                 layoutId="activeTabUnderline"
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-linear-to-r from-neon-purple to-neon-pink glow-sm"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
                 transition={springConfig.snappy}
               />
             )}

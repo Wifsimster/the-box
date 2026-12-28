@@ -37,7 +37,7 @@ export function ChallengeCompleteScreen({
       className="flex size-full overflow-y-auto px-4 py-6"
     >
       <div className="m-auto w-full max-w-md text-center">
-        <h1 className="gradient-gaming-title text-3xl sm:text-4xl font-bold mb-4">{t('game.challengeComplete')}</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold mb-4">{t('game.challengeComplete')}</h1>
         <p className="text-3xl sm:text-4xl text-primary font-bold tabular-nums mb-2">{totalScore} pts</p>
 
         {totalHintPenalties > 0 && (
@@ -67,7 +67,7 @@ export function ChallengeCompleteScreen({
         )}
 
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center">
-          <Button variant="gaming" size="lg" asChild className="w-full sm:w-auto">
+          <Button size="lg" asChild className="w-full sm:w-auto">
             <Link to={localizedPath('/leaderboard')}>
               <Trophy className="size-4" aria-hidden="true" />
               {t('common.leaderboard')}

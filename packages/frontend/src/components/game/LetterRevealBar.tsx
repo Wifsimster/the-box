@@ -87,10 +87,10 @@ export function LetterRevealBar() {
     >
       <div
         data-testid="masked-title"
-        className="flex-1 min-w-0 overflow-x-auto whitespace-nowrap font-mono tracking-wide select-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+        className="flex-1 min-w-0 overflow-x-auto whitespace-nowrap font-mono select-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       >
         {letterState.maskedTitle === '' ? (
-          <span aria-hidden="true" className="text-sm text-muted-foreground italic tracking-normal sm:text-base sm:tracking-wide">
+          <span aria-hidden="true" className="text-sm text-muted-foreground italic tracking-normal sm:text-base sm:">
             {t('game.hints.maskHiddenPlaceholder')}
           </span>
         ) : (

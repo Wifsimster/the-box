@@ -120,7 +120,7 @@ export function JobList() {
         className="space-y-6"
         aria-busy="true"
       >
-        <Card className="bg-card/50 backdrop-blur-sm">
+        <Card className="bg-card">
           <CardHeader>
             <Skeleton className="h-6 w-32" variant="text" />
           </CardHeader>
@@ -147,10 +147,10 @@ export function JobList() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <Card className="bg-card/50 backdrop-blur-sm border-neon-purple/30">
+          <Card className="bg-card border-border">
             <CardHeader className="pb-3">
               <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg">
-                <RefreshCw className="size-4 text-neon-purple shrink-0" aria-hidden="true" />
+                <RefreshCw className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
                 {t('admin.jobs.jobList')}
               </CardTitle>
             </CardHeader>

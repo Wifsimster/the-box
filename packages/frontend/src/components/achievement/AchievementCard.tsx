@@ -15,7 +15,7 @@ interface AchievementCardProps {
 const tierColors = {
     1: 'bg-warning/10 border-warning/30 text-warning',
     2: 'bg-primary/10 border-primary/30 text-primary',
-    3: 'bg-neon-cyan/10 border-neon-cyan/30 text-neon-cyan',
+    3: 'bg-info/10 border-info/30 text-info',
 }
 
 export function AchievementCard({ achievement, size = 'medium', className }: AchievementCardProps) {

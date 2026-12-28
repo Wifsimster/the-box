@@ -151,7 +151,7 @@ function ColdStartRow({
     const ctaHandler = stage === 'no-curated' ? onActivateGames : onGoToAcquisition
     return (
         <Section role="note" tone="accent">
-            <Compass className="size-4 text-neon-pink shrink-0 mt-0.5" aria-hidden />
+            <Compass className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
             <div className="space-y-1 leading-relaxed flex-1">
                 <p className="font-semibold text-foreground">
                     {t(`admin.geo.coldStart.${stage}.title`)}
@@ -164,7 +164,7 @@ function ColdStartRow({
                 <button
                     type="button"
                     onClick={ctaHandler}
-                    className="self-stretch sm:self-auto shrink-0 inline-flex min-h-11 md:min-h-8 items-center justify-center gap-1.5 rounded-md border border-neon-pink/40 bg-neon-pink/10 px-3 py-1.5 text-sm md:text-xs font-semibold text-neon-pink hover:bg-neon-pink/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neon-pink"
+                    className="self-stretch sm:self-auto shrink-0 inline-flex min-h-11 md:min-h-8 items-center justify-center gap-1.5 rounded-md border border-border bg-primary/10 px-3 py-1.5 text-sm md:text-xs font-semibold text-primary hover:bg-primary/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neon-pink"
                 >
                     {t(`admin.geo.coldStart.${stage}.cta`)}
                 </button>
@@ -179,10 +179,10 @@ function RunStateRow({ state }: { state: GeoRunStatePayload | null }) {
     const { active, waiting, delayed, failed } = state.counts
     return (
         <output
-            className="flex flex-wrap items-center gap-2 border-t border-neon-pink/20 bg-neon-pink/5 px-3 py-1.5 text-xs"
+            className="flex flex-wrap items-center gap-2 border-t border-border bg-primary/5 px-3 py-1.5 text-xs"
             aria-live="polite"
         >
-            <span className="inline-flex items-center gap-1 text-neon-pink">
+            <span className="inline-flex items-center gap-1 text-primary">
                 <Loader2 className="size-3 animate-spin" aria-hidden />
                 {t('admin.geo.run.banner.active', { count: active })}
             </span>
@@ -210,7 +210,7 @@ function toneTextClass(tone: Tone): string {
 function sectionToneClass(tone: 'success' | 'warn' | 'accent'): string {
     if (tone === 'success') return 'border-success/30 bg-success/5'
     if (tone === 'warn') return 'border-warning/30 bg-warning/5'
-    return 'border-neon-pink/20 bg-linear-to-r from-neon-pink/5 via-neon-purple/5 to-transparent'
+    return 'border-border bg-secondary'
 }
 
 function Section({

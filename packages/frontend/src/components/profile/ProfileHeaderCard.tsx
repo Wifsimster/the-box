@@ -65,7 +65,7 @@ export function ProfileHeaderCard({
   )
 
   return (
-    <Card variant="neon">
+    <Card>
       <CardContent className="pt-(--card-padding)">
         <div className="flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 min-w-0 lg:min-w-[280px]">
@@ -85,8 +85,8 @@ export function ProfileHeaderCard({
               </AvatarFrame>
             </m.div>
             <div className="flex-1 min-w-0 space-y-2 text-center sm:text-left">
-              <h1 className="flex max-w-full items-center justify-center sm:justify-start gap-2 text-2xl sm:text-3xl font-bold">
-                <span className="min-w-0 wrap-break-word text-primary">
+              <h1 className="flex max-w-full items-center justify-center sm:justify-start gap-2 text-2xl sm:text-3xl font-semibold tracking-tight">
+                <span className="min-w-0 wrap-break-word">
                   {userName}
                 </span>
                 {isPremium && <PremiumBadge compact />}
@@ -112,7 +112,6 @@ export function ProfileHeaderCard({
                 icon={Trophy}
                 value={totalScore.toLocaleString(i18n.language)}
                 label={t('profile.totalScore')}
-                tone="warning"
                 tooltipTitle={t('profile.totalScore')}
                 tooltipBody={t('profile.tooltips.totalScoreDescription')}
               />
@@ -120,12 +119,11 @@ export function ProfileHeaderCard({
                 icon={Flame}
                 value={currentStreak}
                 label={t('profile.currentStreak')}
-                tone="score-low"
                 tooltipTitle={t('profile.currentStreak')}
                 tooltipBody={currentStreakTooltipBody}
                 extra={
                   streakFreezeCount > 0 ? (
-                    <div className="flex items-center gap-1 text-xs text-neon-blue">
+                    <div className="flex items-center gap-1 text-xs text-info">
                       <Snowflake className="size-3" aria-hidden="true" />
                       <span>× {streakFreezeCount}</span>
                       <span className="sr-only">{t('profile.streakFreezeTooltip', { count: streakFreezeCount })}</span>
@@ -137,7 +135,6 @@ export function ProfileHeaderCard({
                 icon={Award}
                 value={`${earnedCount}/${totalCount}`}
                 label={`${t('profile.tooltips.unlockedAchievementsTitle')} · ${completionPercentage}%`}
-                tone="primary"
                 tooltipTitle={t('profile.tooltips.unlockedAchievementsTitle')}
                 tooltipBody={t('profile.tooltips.earnedOfTotal', { earned: earnedCount, total: totalCount })}
               />
@@ -145,7 +142,6 @@ export function ProfileHeaderCard({
                 icon={TrendingUp}
                 value={totalPoints}
                 label={t('profile.achievementPoints')}
-                tone="success"
                 tooltipTitle={t('profile.achievementPoints')}
                 tooltipBody={t('profile.tooltips.achievementPointsDescription')}
               />

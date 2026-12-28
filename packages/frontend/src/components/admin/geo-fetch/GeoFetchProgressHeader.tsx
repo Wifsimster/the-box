@@ -12,8 +12,8 @@ export function GeoFetchProgressHeader() {
 
   const chips: Array<{ key: keyof typeof status.counts; label: string; color: string }> = [
     { key: 'queued', label: t('admin.geoFetch.stages.queued', 'En attente'), color: 'text-muted-foreground' },
-    { key: 'fetching_map', label: t('admin.geoFetch.stages.fetching_map', 'Recherche carte'), color: 'text-neon-purple' },
-    { key: 'fetching_candidates', label: t('admin.geoFetch.stages.fetching_candidates', 'Recherche images'), color: 'text-neon-purple' },
+    { key: 'fetching_map', label: t('admin.geoFetch.stages.fetching_map', 'Recherche carte'), color: 'text-primary' },
+    { key: 'fetching_candidates', label: t('admin.geoFetch.stages.fetching_candidates', 'Recherche images'), color: 'text-primary' },
     { key: 'awaiting_curation', label: t('admin.geoFetch.stages.awaiting_curation', 'À valider'), color: 'text-warning' },
     { key: 'ready', label: t('admin.geoFetch.stages.ready', 'Prêt'), color: 'text-success' },
     { key: 'blocked', label: t('admin.geoFetch.stages.blocked', 'Bloqué'), color: 'text-destructive' },
@@ -38,7 +38,7 @@ export function GeoFetchProgressHeader() {
         aria-valuenow={pct}
       >
         <div
-          className="h-full bg-linear-to-r from-neon-purple to-neon-pink transition-all duration-(--duration-normal) motion-reduce:transition-none"
+          className="h-full bg-primary transition-all duration-(--duration-normal) motion-reduce:transition-none"
           style={{ width: `${pct}%` }}
         />
       </div>

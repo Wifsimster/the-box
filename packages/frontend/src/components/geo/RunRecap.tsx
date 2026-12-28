@@ -69,8 +69,8 @@ export function RunRecap({
     return (
         <ResponsiveDialog open onOpenChange={(open) => !open && onClose()}>
             <ResponsiveDialogContent className="block text-center sm:max-w-sm">
-                <div className="mx-auto mb-3 w-fit rounded-full bg-neon-cyan/10 p-3">
-                    <Zap className="size-6 text-neon-cyan" aria-hidden />
+                <div className="mx-auto mb-3 w-fit rounded-full bg-info/10 p-3">
+                    <Zap className="size-6 text-muted-foreground" aria-hidden />
                 </div>
                 <ResponsiveDialogTitle>
                     {t('geo.play.run.recapTitle', 'Run complete!')}
@@ -145,7 +145,6 @@ export function RunRecap({
                     <Button
                         type="button"
                         onClick={onNewRun}
-                        variant="gaming"
                         className="min-h-12 w-full"
                     >
                         <Zap className="size-4 mr-2" aria-hidden />

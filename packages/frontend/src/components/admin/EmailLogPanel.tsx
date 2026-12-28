@@ -123,7 +123,7 @@ export function EmailLogPanel() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
         <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg min-w-0">
-          <Mail className="size-4 text-neon-purple shrink-0" aria-hidden="true" />
+          <Mail className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
           <span className="truncate">{t('admin.emailLog.title')}</span>
           <Badge variant="outline" className="shrink-0 text-xs font-normal tabular-nums">
             {t('admin.emailLog.totalCount', { count: total })}
@@ -233,7 +233,7 @@ export function EmailLogPanel() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border text-left text-xs uppercase text-muted-foreground">
+                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
                     <th className="py-2 pr-3 font-medium">{t('admin.emailLog.table.sentAt')}</th>
                     <th className="py-2 pr-3 font-medium">{t('admin.emailLog.table.recipient')}</th>
                     <th className="py-2 pr-3 font-medium">{t('admin.emailLog.table.type')}</th>

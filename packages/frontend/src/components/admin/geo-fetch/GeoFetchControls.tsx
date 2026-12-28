@@ -35,7 +35,6 @@ export function GeoFetchControls() {
     <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
       <div className="grid grid-cols-2 gap-2 sm:flex">
         <Button
-          variant="gaming"
           onClick={() => setStartConfirmOpen(true)}
           disabled={isStarting}
         >
@@ -63,7 +62,7 @@ export function GeoFetchControls() {
               onClick={() => setFilterStage(f.value)}
               className={`inline-flex min-h-(--control-h) shrink-0 items-center rounded-md border px-3 text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 active
-                  ? 'border-neon-purple bg-neon-purple/20 text-foreground'
+                  ? 'border-primary bg-primary/20 text-foreground'
                   : 'border-border text-muted-foreground hover:text-foreground'
               }`}
             >

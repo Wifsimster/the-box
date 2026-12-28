@@ -30,7 +30,7 @@ export function WelcomeModal() {
       <ResponsiveDialogContent className="sm:max-w-lg">
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle className="flex items-center justify-center gap-2 text-xl sm:justify-start">
-            <Sparkles className="size-5 shrink-0 text-neon-purple" aria-hidden="true" />
+            <Sparkles className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             {t('onboarding.welcomeTitle')}
           </ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
@@ -38,8 +38,8 @@ export function WelcomeModal() {
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 
-        <div className="flex items-start gap-3 rounded-lg border border-neon-cyan/30 bg-neon-cyan/10 p-3">
-          <Gift className="mt-0.5 size-5 shrink-0 text-neon-cyan" aria-hidden="true" />
+        <div className="flex items-start gap-3 rounded-lg border border-info/30 bg-info/10 p-3">
+          <Gift className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="text-sm text-foreground">{t('onboarding.welcomeGift')}</p>
         </div>
 
@@ -52,7 +52,7 @@ export function WelcomeModal() {
               <li key={key} className="flex gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-neon-purple/20 text-xs font-bold text-neon-purple"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary"
                 >
                   {index + 1}
                 </span>
@@ -66,7 +66,7 @@ export function WelcomeModal() {
           <Button variant="ghost" onClick={handleClose}>
             {t('onboarding.skip')}
           </Button>
-          <Button variant="gaming" size="lg" className="w-full sm:w-auto" onClick={handleClose}>
+          <Button size="lg" className="w-full sm:w-auto" onClick={handleClose}>
             {t('onboarding.start')}
             <ArrowRight className="size-4" aria-hidden="true" />
           </Button>

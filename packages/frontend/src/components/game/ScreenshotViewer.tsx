@@ -146,7 +146,7 @@ export function ScreenshotViewer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-neon-purple/20 to-neon-pink/20 z-20"
+            className="absolute inset-0 flex items-center justify-center bg-secondary z-20"
           >
             <p className="text-muted-foreground">{t('game.screenshotPlaceholder')}</p>
           </m.div>

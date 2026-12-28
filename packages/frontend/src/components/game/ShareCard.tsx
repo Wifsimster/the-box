@@ -169,7 +169,6 @@ export function ShareCard({
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <Button
-                    variant="gaming"
                     size={compact ? "default" : "lg"}
                     className={compact ? "w-full" : "w-full sm:w-auto"}
                     onClick={handleTriggerClick}

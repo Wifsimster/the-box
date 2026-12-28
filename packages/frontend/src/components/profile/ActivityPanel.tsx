@@ -179,11 +179,10 @@ export function ActivityPanel() {
       )}
 
       {!loading && !failed && history.length === 0 && (
-        <Card variant="neon" className="bg-card/50 max-w-xl mx-auto text-center">
+        <Card className="bg-card max-w-xl mx-auto text-center">
           <CardContent className="py-10 sm:py-12 flex flex-col items-center gap-4">
             <div
-              className="size-16 sm:size-20 rounded-full flex items-center justify-center bg-linear-to-br from-neon-purple to-neon-pink"
-              style={{ boxShadow: 'var(--glow-md)' }}
+              className="size-16 sm:size-20 rounded-full flex items-center justify-center bg-primary"
               aria-hidden="true"
             >
               <Sparkles className="size-8 sm:size-10 text-primary-foreground" />
@@ -194,7 +193,7 @@ export function ActivityPanel() {
             <p className="text-sm sm:text-base text-muted-foreground max-w-md">
               {t('history.empty.subtitle')}
             </p>
-            <Button asChild variant="gaming" size="lg" className="mt-2 w-full sm:w-auto">
+            <Button asChild size="lg" className="mt-2 w-full sm:w-auto">
               <Link to={localizedPath('/play')}>
                 <Play aria-hidden="true" />
                 {t('history.empty.cta')}
@@ -212,7 +211,7 @@ export function ActivityPanel() {
           >
             <div className="flex flex-col items-center gap-1 px-3 text-center">
               <span className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground">
-                <Flame className="size-4 text-neon-pink" aria-hidden="true" />
+                <Flame className="size-4 text-muted-foreground" aria-hidden="true" />
                 {t('history.stats.streak')}
               </span>
               <span className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">
@@ -221,7 +220,7 @@ export function ActivityPanel() {
             </div>
             <div className="flex flex-col items-center gap-1 px-3 text-center">
               <span className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground">
-                <Gamepad2 className="size-4 text-neon-cyan" aria-hidden="true" />
+                <Gamepad2 className="size-4 text-muted-foreground" aria-hidden="true" />
                 {t('history.stats.played')}
               </span>
               <span className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">

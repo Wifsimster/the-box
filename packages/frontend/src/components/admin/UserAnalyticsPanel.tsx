@@ -37,12 +37,12 @@ interface StatCardProps {
 function StatCard({ icon, label, value, hint, accent = 'gradient' }: StatCardProps) {
   const accentClass =
     accent === 'gradient'
-      ? 'gradient-gaming bg-clip-text text-transparent'
+      ? 'text-foreground'
       : accent === 'cyan'
-        ? 'text-neon-cyan'
+        ? 'text-info'
         : accent === 'pink'
-          ? 'text-neon-pink'
-          : 'text-neon-purple'
+          ? 'text-primary'
+          : 'text-primary'
 
   return (
     <Card>
@@ -72,11 +72,11 @@ function MiniBarChart({ data, primaryLabel, secondaryLabel }: MiniBarChartProps)
     <div className="space-y-3">
       <div className="flex items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2 w-3 rounded-sm bg-neon-purple" />
+          <span className="inline-block h-2 w-3 rounded-sm bg-primary" />
           {primaryLabel}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2 w-3 rounded-sm bg-neon-cyan" />
+          <span className="inline-block h-2 w-3 rounded-sm bg-info" />
           {secondaryLabel}
         </span>
       </div>
@@ -88,12 +88,12 @@ function MiniBarChart({ data, primaryLabel, secondaryLabel }: MiniBarChartProps)
               style={{ height: '100%' }}
             >
               <div
-                className="bg-neon-purple/80 rounded-t-sm min-h-[1px]"
+                className="bg-primary/80 rounded-t-sm min-h-[1px]"
                 style={{ height: `${(d.primary / max) * 100}%` }}
                 title={`${primaryLabel}: ${d.primary}`}
               />
               <div
-                className="bg-neon-cyan/60 rounded-t-sm min-h-[1px]"
+                className="bg-info/60 rounded-t-sm min-h-[1px]"
                 style={{ height: `${(d.secondary / max) * 100}%` }}
                 title={`${secondaryLabel}: ${d.secondary}`}
               />
@@ -386,22 +386,22 @@ export function UserAnalyticsPanel() {
               {
                 label: t('admin.analytics.bucketOnce'),
                 value: data.engagement.onceOnly,
-                colorClass: 'bg-neon-cyan/60',
+                colorClass: 'bg-info/60',
               },
               {
                 label: t('admin.analytics.bucketLight'),
                 value: data.engagement.lightPlayers,
-                colorClass: 'bg-neon-cyan',
+                colorClass: 'bg-info',
               },
               {
                 label: t('admin.analytics.bucketRegular'),
                 value: data.engagement.regularPlayers,
-                colorClass: 'bg-neon-purple',
+                colorClass: 'bg-primary',
               },
               {
                 label: t('admin.analytics.bucketPower'),
                 value: data.engagement.powerPlayers,
-                colorClass: 'bg-neon-pink',
+                colorClass: 'bg-primary',
               },
             ]}
           />
@@ -466,12 +466,12 @@ export function UserAnalyticsPanel() {
               {
                 label: t('admin.analytics.dormancyActive'),
                 value: data.dormancy.active,
-                colorClass: 'bg-neon-cyan',
+                colorClass: 'bg-info',
               },
               {
                 label: t('admin.analytics.dormancyWarm'),
                 value: data.dormancy.warm,
-                colorClass: 'bg-neon-purple',
+                colorClass: 'bg-primary',
               },
               {
                 label: t('admin.analytics.dormancyAtRisk'),
@@ -519,19 +519,19 @@ export function UserAnalyticsPanel() {
                   label: t('admin.analytics.funnelStepSignup'),
                   value: data.funnel.signups30d,
                   percent: 100,
-                  colorClass: 'bg-neon-purple',
+                  colorClass: 'bg-primary',
                 },
                 {
                   label: t('admin.analytics.funnelStepPlayed'),
                   value: data.funnel.playedAtLeastOnce,
                   percent: data.funnel.activationRatePercent,
-                  colorClass: 'bg-neon-cyan',
+                  colorClass: 'bg-info',
                 },
                 {
                   label: t('admin.analytics.funnelStepRetained'),
                   value: data.funnel.stillActiveAfter7d,
                   percent: data.funnel.week1RetentionPercent,
-                  colorClass: 'bg-neon-pink',
+                  colorClass: 'bg-primary',
                 },
               ]}
               lang={lang}
@@ -563,7 +563,7 @@ export function UserAnalyticsPanel() {
                   className="flex items-center justify-between py-2 gap-2 text-sm"
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <span className="flex items-center gap-1 text-neon-pink tabular-nums font-semibold">
+                    <span className="flex items-center gap-1 text-foreground tabular-nums font-semibold">
                       <Flame className="h-3 w-3" />
                       {row.currentStreak}
                     </span>

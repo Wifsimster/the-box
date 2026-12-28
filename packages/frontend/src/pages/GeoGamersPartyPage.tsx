@@ -98,7 +98,7 @@ export default function GeoGamersPartyPage() {
         return (
             <div className="mx-auto max-w-md space-y-6 px-4 py-6 sm:py-8">
                 <h1 className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
-                    <Users className="size-6 shrink-0 text-neon-purple" aria-hidden />
+                    <Users className="size-6 shrink-0 text-muted-foreground" aria-hidden />
                     {t('geogamersParty.title')}
                 </h1>
                 {error && (
@@ -183,7 +183,6 @@ export default function GeoGamersPartyPage() {
                         </div>
 
                         <Button
-                            variant="gaming"
                             size="lg"
                             className="w-full"
                             disabled={!connected}
@@ -238,7 +237,7 @@ export default function GeoGamersPartyPage() {
                                     {t('geogamersParty.roundPoints', { count: roundPoints })}
                                 </span>
                             )}
-                            <span className="font-semibold text-neon-purple">{s.total}</span>
+                            <span className="font-semibold text-primary">{s.total}</span>
                         </span>
                     </li>
                 )
@@ -252,7 +251,7 @@ export default function GeoGamersPartyPage() {
         <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
             <header className="mb-4 flex items-center justify-between gap-2">
                 <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-2xl">
-                    <Users className="size-5 shrink-0 text-neon-purple" aria-hidden />
+                    <Users className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="truncate">{t('geogamersParty.title')}</span>
                 </h1>
                 <Button
@@ -287,13 +286,13 @@ export default function GeoGamersPartyPage() {
 
             {view.status === 'lobby' && (
                 <section className="space-y-4">
-                    <Card variant="neon">
+                    <Card>
                         <CardContent className="flex items-center justify-between gap-3 pt-(--card-padding)">
                             <div className="min-w-0">
                                 <p className="text-sm text-muted-foreground">
                                     {t('geogamersParty.inviteCode')}
                                 </p>
-                                <p className="font-mono text-3xl font-bold tracking-widest text-neon-purple">
+                                <p className="font-mono text-3xl font-bold tracking-widest text-foreground">
                                     {code}
                                 </p>
                             </div>
@@ -360,7 +359,7 @@ export default function GeoGamersPartyPage() {
                     </div>
 
                     {isHost ? (
-                        <Button variant="gaming" size="lg" className="w-full" onClick={start}>
+                        <Button size="lg" className="w-full" onClick={start}>
                             {t('geogamersParty.start')}
                         </Button>
                     ) : (
@@ -388,7 +387,7 @@ export default function GeoGamersPartyPage() {
                         <Card>
                             <CardContent className="space-y-4 pt-(--card-padding) text-center">
                                 <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                                    <Loader2 className="size-4 animate-spin text-neon-purple" aria-hidden />
+                                    <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
                                     {t('geogamersParty.waitingOthers')}
                                 </p>
                                 {scoreboard}
@@ -437,7 +436,7 @@ export default function GeoGamersPartyPage() {
                                     enterKeyHint="send"
                                     className="flex-1"
                                 />
-                                <Button type="submit" variant="gaming" disabled={!guessText.trim()}>
+                                <Button type="submit" disabled={!guessText.trim()}>
                                     {t('geogamers.identify.submit')}
                                 </Button>
                             </form>
@@ -449,7 +448,7 @@ export default function GeoGamersPartyPage() {
                                     <span className="text-muted-foreground">
                                         {t('geogamers.locate.banner')}{' '}
                                     </span>
-                                    <span className="font-semibold text-neon-purple">
+                                    <span className="font-semibold text-primary">
                                         {view.round.gameName}
                                     </span>
                                 </p>
@@ -491,9 +490,8 @@ export default function GeoGamersPartyPage() {
                                     alt={t('geogamers.identify.screenshotAlt')}
                                 />
                             </div>
-                            <div className="sticky bottom-[var(--bottom-nav-space)] z-10 -mx-4 mt-4 bg-background/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+                            <div className="sticky bottom-[var(--bottom-nav-space)] z-10 -mx-4 mt-4 bg-background/90 px-4 py-3 sm:-mx-6 sm:px-6">
                                 <Button
-                                    variant="gaming"
                                     size="lg"
                                     className="w-full"
                                     disabled={!pendingPin}
@@ -535,14 +533,14 @@ export default function GeoGamersPartyPage() {
                             <span className="text-sm text-muted-foreground">
                                 {t('geogamersParty.answer')}{' '}
                             </span>
-                            <span className="font-semibold text-neon-purple">
+                            <span className="font-semibold text-primary">
                                 {view.reveal.gameName}
                             </span>
                         </div>
                     )}
 
                     {view.status === 'finished' && (
-                        <h2 className="text-center text-xl font-semibold text-neon-purple sm:text-2xl">
+                        <h2 className="text-center text-xl font-semibold text-foreground sm:text-2xl">
                             {t('geogamersParty.finished')}
                         </h2>
                     )}
@@ -550,7 +548,7 @@ export default function GeoGamersPartyPage() {
                     {scoreboard}
 
                     {view.status === 'reveal' && isHost && (
-                        <Button variant="gaming" size="lg" className="w-full" onClick={advance}>
+                        <Button size="lg" className="w-full" onClick={advance}>
                             {view.currentRound + 1 >= view.totalRounds
                                 ? t('geogamersParty.seeResults')
                                 : t('geogamersParty.nextRound')}

@@ -142,7 +142,7 @@ export default function RegisterPage() {
           {t('auth.hasAccount')}{' '}
           <Link
             to={withRedirect(localizedPath('/login'), requestedRedirect)}
-            className="inline-flex min-h-11 items-center px-1 font-medium text-neon-purple transition-colors hover:text-neon-pink"
+            className="inline-flex min-h-11 items-center px-1 font-medium text-primary transition-colors hover:text-primary"
           >
             {t('auth.login')}
           </Link>
@@ -271,7 +271,6 @@ export default function RegisterPage() {
 
           <Button
             type="submit"
-            variant="gaming"
             size="lg"
             className="w-full font-semibold"
             disabled={isLoading}

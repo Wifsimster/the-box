@@ -12,7 +12,7 @@ const TIER_BG: Record<GeoContributorTier, string> = {
     bronze: 'bg-medal-bronze',
     silver: 'bg-medal-silver',
     gold: 'bg-medal-gold',
-    diamond: 'bg-neon-cyan',
+    diamond: 'bg-info',
 }
 
 export function GeoContributorCard() {
@@ -45,7 +45,7 @@ export function GeoContributorCard() {
         <Card>
             <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                    <MapPin className="size-4 text-neon-pink" />
+                    <MapPin className="size-4 text-muted-foreground" />
                     {t('geo.profile.title', 'Geo Crowdsourcer')}
                 </CardTitle>
             </CardHeader>
@@ -108,7 +108,7 @@ function UnlockProgress({
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                    className="h-full gradient-gaming transition-all"
+                    className="h-full bg-primary transition-all"
                     style={{ width: `${pct}%` }}
                 />
             </div>
@@ -174,7 +174,7 @@ function GeoCrowdsourcerPlaceholder({
         <Card>
             <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                    <MapPin className="size-4 text-neon-pink" />
+                    <MapPin className="size-4 text-muted-foreground" />
                     {t('geo.profile.title', 'Geo Crowdsourcer')}
                 </CardTitle>
             </CardHeader>

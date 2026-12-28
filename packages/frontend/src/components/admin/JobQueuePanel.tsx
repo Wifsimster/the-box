@@ -14,7 +14,7 @@ import type { JobStatus } from '@/types'
 
 const statusIcons: Record<JobStatus, React.ReactNode> = {
     waiting: <Clock className="size-3 text-warning" />,
-    active: <Play className="size-3 text-neon-blue" />,
+    active: <Play className="size-3 text-muted-foreground" />,
     completed: <CheckCircle2 className="size-3 text-success" />,
     failed: <XCircle className="size-3 text-destructive" />,
     delayed: <Pause className="size-3 text-warning" />,
@@ -207,7 +207,7 @@ export function JobQueuePanel({ onMinimizedChange }: JobQueuePanelProps = {}) {
                     <ChevronRight className="size-4" />
                 )}
                 {activeCount > 0 && isMinimized && (
-                    <span className="absolute -top-1.5 -left-1.5 flex min-w-5 h-5 items-center justify-center rounded-full bg-neon-blue px-1 text-xs font-semibold text-background tabular-nums" aria-hidden="true">
+                    <span className="absolute -top-1.5 -left-1.5 flex min-w-5 h-5 items-center justify-center rounded-full bg-info px-1 text-xs font-semibold text-background tabular-nums" aria-hidden="true">
                         {activeCount}
                     </span>
                 )}

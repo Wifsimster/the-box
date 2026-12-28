@@ -2,14 +2,13 @@ import { useEffect, useMemo, type ReactNode } from 'react'
 import { m, type MotionProps } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Lock, Trophy, ArrowRight } from 'lucide-react'
+import { Lock, ArrowRight } from 'lucide-react'
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
 } from '@/components/ui/carousel'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Badge } from '@/components/ui/badge'
 import { GradientIcon } from '@/components/ui/gradient-icon'
 import { useAchievementStore } from '@/stores/achievementStore'
 import { useSession } from '@/lib/auth-client'
@@ -51,12 +50,8 @@ function TeaserCard({ achievement, lockedLabel }: TeaserCardProps) {
     defaultValue: achievement.description,
   })
   return (
-    <div className="group relative h-full overflow-hidden rounded-xl border border-neon-purple/30 bg-card/60 backdrop-blur-sm transition-colors hover:border-neon-pink/60">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-12 -right-12 size-32 rounded-full bg-neon-pink/20 blur-3xl opacity-50 group-hover:opacity-70 transition-opacity"
-      />
-      <div className="relative flex flex-col items-center text-center p-(--card-padding) gap-3">
+    <div className="group relative h-full overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/50">
+      <div className="relative flex flex-col items-start p-(--card-padding) gap-3">
         <div className="relative">
           <GradientIcon
             icon={
@@ -67,7 +62,7 @@ function TeaserCard({ achievement, lockedLabel }: TeaserCardProps) {
             className="opacity-90 grayscale-[0.3] group-hover:grayscale-0 group-hover:opacity-100 transition"
           />
           <span
-            className="absolute -bottom-1.5 -right-1.5 inline-flex size-6 items-center justify-center rounded-full bg-background/90 border border-neon-purple/40 text-foreground"
+            className="absolute -bottom-1.5 -right-1.5 inline-flex size-6 items-center justify-center rounded-full bg-background/90 border border-border text-foreground"
             aria-hidden="true"
           >
             <Lock className="size-3" />
@@ -80,12 +75,7 @@ function TeaserCard({ achievement, lockedLabel }: TeaserCardProps) {
         <p className="text-sm text-muted-foreground line-clamp-3">
           {localizedDescription}
         </p>
-        <Badge
-          variant="outline"
-          className="border-primary/40 bg-primary/10 text-xs uppercase tracking-wide text-primary"
-        >
-          {achievement.points} pts
-        </Badge>
+        <p className="mt-auto text-sm font-semibold tabular-nums">{achievement.points} pts</p>
       </div>
     </div>
   )
@@ -93,7 +83,7 @@ function TeaserCard({ achievement, lockedLabel }: TeaserCardProps) {
 
 function TeaserSkeleton() {
   return (
-    <div className="rounded-xl border border-border bg-card/40 p-(--card-padding) flex flex-col items-center gap-3">
+    <div className="rounded-xl border border-border bg-card/40 p-(--card-padding) flex flex-col items-start gap-3">
       <Skeleton className="size-12 rounded-xl" />
       <Skeleton className="h-4 w-3/4" variant="text" />
       <Skeleton className="h-3 w-full" variant="text" />
@@ -194,15 +184,10 @@ export function HomeAchievementTeaser() {
       })}
       aria-labelledby="home-achievements-heading"
       aria-busy={loading || undefined}
-      className="max-w-4xl mx-auto"
+      className="w-full"
     >
       <div className="flex items-end justify-between gap-4 mb-4 sm:mb-6">
         <div className="flex items-center gap-3 min-w-0">
-          <GradientIcon
-            size="sm"
-            icon={<Trophy className="size-4 text-primary-foreground" aria-hidden="true" />}
-            className="shrink-0"
-          />
           <div className="min-w-0">
             <h2
               id="home-achievements-heading"
@@ -217,7 +202,7 @@ export function HomeAchievementTeaser() {
         </div>
         <Link
           to={localizedPath('/profile')}
-          className="hidden md:inline-flex items-center gap-1.5 min-h-11 px-3 py-2 -mx-3 rounded-md text-sm font-semibold text-foreground hover:text-neon-pink transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="hidden md:inline-flex items-center gap-1.5 min-h-11 px-3 py-2 -mx-3 rounded-md text-sm font-semibold text-foreground hover:text-primary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {t('home.achievements.cta')}
           <ArrowRight className="size-4" aria-hidden="true" />

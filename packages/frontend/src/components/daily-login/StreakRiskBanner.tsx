@@ -88,12 +88,12 @@ export function StreakRiskBanner() {
 
   return (
     <Alert
-      variant="neon"
+      variant="warning"
       role="status"
       className="mx-auto flex max-w-xl items-center gap-3 py-2 pl-3 pr-1"
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neon-pink/15">
-        <Flame className="size-5 text-neon-pink" aria-hidden="true" />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15">
+        <Flame className="size-5 text-muted-foreground" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
         <AlertTitle className="text-sm font-semibold text-foreground">

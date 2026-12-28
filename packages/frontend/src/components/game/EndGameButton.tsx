@@ -63,7 +63,6 @@ export function EndGameButton() {
           >
             <Button
               type="button"
-              variant="gaming"
               onClick={openConfirm}
               disabled={isSubmittingGuess}
               className="w-full gap-1.5 rounded-t-none rounded-b-xl px-3 font-semibold hover:scale-100"
@@ -78,7 +77,7 @@ export function EndGameButton() {
       <ResponsiveDialog open={showConfirm} onOpenChange={setShowConfirm}>
         <ResponsiveDialogContent className="sm:max-w-md">
           <ResponsiveDialogHeader className="text-center sm:text-center">
-            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-linear-to-br from-neon-purple/20 to-neon-pink/20 ring-2 ring-primary/30">
+            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-secondary ring-2 ring-primary/30">
               <Trophy className="size-8 text-primary" aria-hidden="true" />
             </div>
             <ResponsiveDialogTitle className="text-xl">{t('game.endGame.confirmTitle')}</ResponsiveDialogTitle>
@@ -98,7 +97,6 @@ export function EndGameButton() {
               {t('common.cancel')}
             </Button>
             <Button
-              variant="gaming"
               size="lg"
               onClick={handleEndGame}
               disabled={isEnding}

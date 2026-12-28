@@ -4,26 +4,26 @@ source: packages/frontend/src/index.css
 mode: dark-only
 colors:
   dark:
-    background: "oklch(0.129 0.042 283.713)"
-    foreground: "oklch(0.984 0.003 247.858)"
-    card: "oklch(0.208 0.042 283.713)"
-    card-foreground: "oklch(0.984 0.003 247.858)"
-    popover: "oklch(0.208 0.042 283.713)"
-    popover-foreground: "oklch(0.984 0.003 247.858)"
-    primary: "oklch(0.702 0.183 293.541)"
-    primary-foreground: "oklch(0.208 0.042 283.713)"
-    secondary: "oklch(0.279 0.041 283.713)"
-    secondary-foreground: "oklch(0.984 0.003 247.858)"
-    muted: "oklch(0.279 0.041 283.713)"
-    muted-foreground: "oklch(0.78 0.035 283.713)"
-    accent: "oklch(0.279 0.041 283.713)"
-    accent-foreground: "oklch(0.984 0.003 247.858)"
+    background: "#0e0d12"
+    foreground: "#f1eff6"
+    card: "#15141a"
+    card-foreground: "#f1eff6"
+    popover: "#19181f"
+    popover-foreground: "#f1eff6"
+    primary: "#a78bfa"
+    primary-foreground: "#17112b"
+    secondary: "#211f29"
+    secondary-foreground: "#f1eff6"
+    muted: "#211f29"
+    muted-foreground: "#a9a5b6"
+    accent: "#211f29"
+    accent-foreground: "#f1eff6"
     destructive: "oklch(0.704 0.191 22.216)"
-    destructive-foreground: "oklch(0.208 0.042 283.713)"
-    border: "oklch(1 0 0 / 10%)"
-    input: "oklch(1 0 0 / 15%)"
-    ring: "oklch(0.78 0.18 320)"
-    chart-1: "oklch(0.702 0.183 293.541)"
+    destructive-foreground: "#1c0a0d"
+    border: "#2a2833"
+    input: "#3a3745"
+    ring: "#c4b5fd"
+    chart-1: "#a78bfa"
     chart-2: "oklch(0.696 0.17 162.48)"
     chart-3: "oklch(0.769 0.188 70.08)"
     chart-4: "oklch(0.627 0.265 303.9)"
@@ -34,6 +34,7 @@ colors:
     neon-pink: "#f472b6"
     neon-blue: "#3b82f6"
     neon-cyan: "#06b6d4"
+    info: "#7dd3fc"
     success: "#22c55e"
     warning: "#eab308"
     error: "#ef4444"
@@ -43,16 +44,16 @@ colors:
     medal-gold: "#fbbf24"
     medal-silver: "#94a3b8"
     medal-bronze: "#d97a3a"
-    border-interactive: "oklch(0.7 0.25 300 / 0.5)"
-    scrim: "oklch(0.09 0.03 283.713)"
-    on-scrim: "oklch(0.984 0.003 247.858)"
-    table-row-hover: "oklch(0.25 0.04 280 / 0.3)"
+    border-interactive: "#4a4658"
+    scrim: "#08070b"
+    on-scrim: "#f1eff6"
+    table-row-hover: "#1a1920"
 typography:
-  sans: "'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif"
+  sans: "'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, sans-serif"
   mono: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace"
   scale: tailwind-default
 rounded:
-  base: 0.625rem
+  base: 0.75rem
   sm: "calc(var(--radius) - 4px)"
   md: "calc(var(--radius) - 2px)"
   lg: "var(--radius)"
@@ -84,13 +85,14 @@ mark).
 
 ## Overview
 
-Jeu quotidien : une capture d'écran, un jeu à deviner. L'interface est une
-**salle d'arcade sombre** — fond violet-nuit, une couleur d'action violette,
-des néons (violet, rose, bleu, cyan) réservés aux moments de jeu, et des halos
-(`--glow-*`) à la place des ombres portées. **Sombre uniquement** :
-`color-scheme: dark` sur `:root`, pas de thème clair.
+Jeu quotidien : une capture d'écran, un jeu à deviner. L'interface est
+**sobre** : noir neutre, texte clair, filets d'un pixel, et un seul violet
+réservé à l'action principale, à la sélection et au focus. Ni halo, ni dégradé
+décoratif, ni verre dépoli : les captures et les jaquettes portent la couleur.
+Le contenu est aligné à gauche. **Sombre uniquement** : `color-scheme: dark`
+sur `:root`, pas de thème clair.
 
-Six thèmes Premium (`[data-theme]` sur `<html>`) re-peignent `--primary`,
+Cinq thèmes Premium (`[data-theme]` sur `<html>`) re-peignent `--primary`,
 `--ring` et `--neon-*` ; `retro_80s` re-peint aussi les surfaces. Le chrome de
 marque (`--brand-*`) n'est jamais re-peint.
 
@@ -102,30 +104,31 @@ Source : `packages/frontend/src/index.css` (`:root` et `@theme inline`). Tailwin
 
 | Token | Valeur | Rôle |
 | --- | --- | --- |
-| `--background` | `oklch(0.129 0.042 283.713)` | Fond d'app |
-| `--foreground` | `oklch(0.984 0.003 247.858)` | Texte principal |
-| `--card` / `--popover` | `oklch(0.208 0.042 283.713)` | Cartes, dialogues, menus |
-| `--primary` | `oklch(0.702 0.183 293.541)` | CTA principal (violet) |
-| `--primary-foreground` | `oklch(0.208 0.042 283.713)` | Texte sur primary |
-| `--secondary` / `--muted` / `--accent` | `oklch(0.279 0.041 283.713)` | Surfaces secondaires, survol de menu |
-| `--muted-foreground` | `oklch(0.78 0.035 283.713)` | Texte secondaire (relevé de 0.704 pour l'AA) |
+| `--background` | `#0e0d12` | Fond d'app |
+| `--foreground` | `#f1eff6` | Texte principal |
+| `--card` | `#15141a` | Cartes, champs |
+| `--popover` | `#19181f` | Menus, popovers |
+| `--primary` | `#a78bfa` | Action principale, sélection, lien |
+| `--primary-foreground` | `#17112b` | Texte sur primary |
+| `--secondary` / `--muted` / `--accent` | `#211f29` | Surfaces secondaires, survol |
+| `--muted-foreground` | `#a9a5b6` | Texte secondaire |
 | `--destructive` | `oklch(0.704 0.191 22.216)` | Erreurs shadcn |
-| `--destructive-foreground` | `oklch(0.208 0.042 283.713)` | Texte sur destructive (6,19:1) |
-| `--border` | `oklch(1 0 0 / 10%)` | Bordure par défaut (`*`) |
-| `--input` | `oklch(1 0 0 / 15%)` | Bordure de champ |
-| `--ring` | `oklch(0.78 0.18 320)` | Focus |
-| `--chart-1…5` | `oklch(0.702 0.183 293.541)`, `oklch(0.696 0.17 162.48)`, `oklch(0.769 0.188 70.08)`, `oklch(0.627 0.265 303.9)`, `oklch(0.645 0.246 16.439)` | Graphiques uniquement |
+| `--destructive-foreground` | `#1c0a0d` | Texte sur destructive |
+| `--border` | `#2a2833` | Filets et bordures (défaut de `*`) |
+| `--input` | `#3a3745` | Bordure de champ |
+| `--ring` | `#c4b5fd` | Focus |
+| `--chart-1…5` | voir `index.css` | Graphiques uniquement |
 
 ### Marque, néons, statut, paliers, médailles
 
 | Famille | Tokens (valeur) | Règle |
 | --- | --- | --- |
 | Marque | `--brand-purple` `#a855f7`, `--brand-pink` `#ec4899` | Mark, lockup, cartes de partage. Jamais redéfinis par un thème. |
-| Néons | `--neon-purple` `#a855f7`, `--neon-pink` `#f472b6`, `--neon-blue` `#3b82f6`, `--neon-cyan` `#06b6d4` | Accents de jeu, avec parcimonie. Dégradés autorisés : `from-neon-purple to-neon-pink`, la même à `/20`, `from-neon-blue to-neon-cyan` (`docs/ui-tokens.md`). |
-| Statut | `--success` `#22c55e`, `--warning` `#eab308`, `--error` `#ef4444` | `error` pour les surfaces de jeu (mauvaise réponse), `destructive` pour les états shadcn. |
+| Néons | `--neon-purple` `#a855f7`, `--neon-pink` `#f472b6`, `--neon-blue` `#3b82f6`, `--neon-cyan` `#06b6d4` | Objets de collection uniquement : raretés, cadres d'avatar, badge et thèmes Premium. Jamais dans l'interface courante. |
+| Statut | `--info` `#7dd3fc`, `--success` `#22c55e`, `--warning` `#eab308`, `--error` `#ef4444` | `error` pour les surfaces de jeu (mauvaise réponse), `destructive` pour les états shadcn. |
 | Score | `--score-high` = `--success`, `--score-mid` = `--warning`, `--score-low` `#f97316` | Échelle de qualité. |
 | Médailles | `--medal-gold` `#fbbf24`, `--medal-silver` `#94a3b8`, `--medal-bronze` `#d97a3a` | Podium uniquement. |
-| Interaction | `--border-interactive` `oklch(0.7 0.25 300 / 0.5)`, `--table-row-hover` `oklch(0.25 0.04 280 / 0.3)` | Survol de carte, survol de ligne admin. |
+| Interaction | `--border-interactive` `#4a4658`, `--table-row-hover` `#1a1920` | Survol de carte, survol de ligne admin. |
 | Aperçus de thème | `--theme-swatch-*-from/to` | Sélecteur de thème uniquement, jamais redéfinis. |
 
 ### Thèmes Premium (`index.css`)
@@ -142,23 +145,23 @@ Source : `packages/frontend/src/index.css` (`:root` et `@theme inline`). Tailwin
 `oklch(0.2 0.08 308)`, `--popover` `oklch(0.18 0.08 308)`, `--secondary`
 `oklch(0.26 0.08 320)`, `--muted` `oklch(0.26 0.07 308)`, `--muted-foreground`
 `oklch(0.82 0.07 320)`, `--accent` `oklch(0.3 0.12 200)`, `--border`
-`oklch(0.75 0.2 340 / 22%)`, `--input` `oklch(0.75 0.2 340 / 28%)`, les
-`--glow-*` et `--text-shadow-neon`, plus une grille d'horizon fixe sur `body`.
+`oklch(0.75 0.2 340 / 22%)`, `--input` `oklch(0.75 0.2 340 / 28%)`, plus une grille d'horizon fixe sur `body`.
 
 ## Typography
 
 | Token | Valeur | Source |
 | --- | --- | --- |
-| `--font-sans` | `'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif` | `index.css`, `main.tsx` (Fontsource) |
+| `--font-sans` | `'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, sans-serif` | `index.css`, `main.tsx` (Fontsource) |
 | `--font-mono` | `'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace` | `index.css`, `main.tsx` (Fontsource) |
 
 Échelle de tailles et de graisses : celle de Tailwind par défaut, aucun
-`--text-*` personnalisé. Conventions observées : boutons `text-sm font-medium`
+`--text-*` personnalisé. Conventions observées : boutons `text-sm font-semibold`
 (`sm` : `text-xs`, `lg` : `text-base`, `xl` : `text-lg`), badges `text-xs
 font-semibold`, champs `text-base md:text-sm` (16 px sur mobile, pas de zoom
-iOS). `h1–h3` en `text-wrap: balance`. Titres de héros :
-`.gradient-gaming-title` (dégradé neon-purple → neon-pink → neon-cyan, repli
-`--color-foreground`) et `.text-shadow-neon`.
+iOS). `h1–h3` en `text-wrap: balance`. Titres de page : `text-3xl
+sm:text-4xl font-semibold tracking-tight`, couleur du texte. Grands scores :
+`text-6xl sm:text-7xl font-semibold tabular-nums`. Pas de libellés en
+capitales espacées.
 
 ## Layout
 
@@ -172,33 +175,22 @@ iOS). `h1–h3` en `text-wrap: balance`. Titres de héros :
 
 ## Elevation
 
-Pas d'échelle d'ombres propre : la profondeur passe par la surface (`card`
-plus clair que `background`) et par les **halos**.
+La profondeur passe par la surface et le filet, pas par l'ombre.
 
-| Token | Valeur | Usage |
-| --- | --- | --- |
-| `--glow-sm` | `0 0 10px` + `--neon-purple` 30 % | Survol léger, items de liste |
-| `--glow-md` | `0 0 20px` + `--neon-purple` 40 % | Survol de carte interactive, CTA |
-| `--glow-lg` | `0 0 30px` + `--neon-purple` 50 % | Révélation de palier, moments héros |
-| `--glow-success` | `0 0 20px oklch(0.75 0.2 145 / 0.5)` | Bonne réponse |
-| `--glow-warning` | `0 0 20px oklch(0.8 0.15 85 / 0.5)` | Avertissement |
-| `--glow-error` | `0 0 20px oklch(0.7 0.22 25 / 0.5)` | Mauvaise réponse |
-| `--glow-pink-sm` | `0 0 12px` + `--neon-pink` 40 % | Tuile de carte sélectionnée |
-| `--glow-pink-lg` | `0 0 40px -12px` + `--neon-pink` 45 % | Carte tarifaire mise en avant |
-| `--shadow-lift` | `0 10px 30px oklch(0 0 0 / 0.3)` | Presets Framer Motion (`src/lib/animations.ts`) |
-| `--shadow-raised` | valeurs de `shadow-sm` Tailwind | Card, Button (`shadow-raised`) |
-| `--shadow-cta` | valeurs de `shadow-lg` Tailwind | Button `gaming` au repos (`shadow-cta`) |
-| `--text-shadow-neon` | 4 couches `oklch(0.65 0.2 293 / 0.8→0.2)`, 10→40 px | Titres de héros |
+| Token | Usage |
+| --- | --- |
+| `--shadow-overlay` | Dialogues, sheets, menus, toasts |
+| `--shadow-raised` / `--shadow-cta` | Cas ponctuels posés sur une image |
+| `--shadow-lift` | Presets Framer Motion (`src/lib/animations.ts`) |
 
-Utilitaires : `.glow-sm|md|lg`, `.glow-hover` (vers `--glow-md`),
-`.card-interactive` (bordure `--border-interactive` + `--glow-md` au survol),
-`.bg-grid-neon` (grille 50 × 50). L'anneau de focus de `.card-interactive`
-suit `--ring` (donc le thème Premium actif).
+`.card-interactive` et `Card interactive` changent seulement la bordure au
+survol (`--border-interactive`). L'anneau de focus suit `--ring`. Les raretés
+de récompense gardent leur propre halo (`src/lib/rarity.ts`).
 
 ## Shapes
 
-`--radius: 0.625rem` (10 px) ; `@theme inline` dérive `sm` = 6 px, `md` =
-8 px, `lg` = 10 px, `xl` = 14 px.
+`--radius: 0.75rem` (12 px) ; `@theme inline` dérive `sm` = 8 px, `md` =
+10 px, `lg` = 12 px, `xl` = 16 px.
 
 | Élément | Classe | Source |
 | --- | --- | --- |
@@ -219,7 +211,7 @@ suit `--ring` (donc le thème Premium actif).
 | `--ease-out` | `cubic-bezier(0, 0, 0.2, 1)` | Entrées |
 | `--ease-bounce` | `cubic-bezier(0.68, -0.55, 0.265, 1.55)` | Récompenses uniquement |
 
-Boutons : `hover:scale-[1.02] active:scale-[0.98]` (`gaming` : 1.03).
+Boutons : changement de couleur seulement, pas d'échelle.
 `prefers-reduced-motion: reduce` ramène toutes les durées à `0.01ms`
 (`index.css`).
 
@@ -230,9 +222,9 @@ shadcn `new-york`, primitives Radix, icônes `lucide-react`, animation
 
 | Composant | Variantes propres | Source |
 | --- | --- | --- |
-| `Button` | `default`, `destructive` (`bg-destructive`), `outline`, `secondary`, `ghost`, `link`, `gaming` (dégradé neon-purple → neon-pink + `--glow-lg`), `warning`, `hintUsed`, `hintFree`, `ban`, `unban`, `dangerGhost`, `overlay` ; tailles `default` (`--control-h`), `sm` (h-8), `lg` (h-12), `xl` (h-14), `icon` | `ui/button.tsx` |
-| `Card` | `default`, `neon`, `success`, `warning`, `error` (bordure teintée) ; prop `interactive` | `ui/card.tsx` |
-| `Alert` | `default`, `destructive`, `warning`, `success`, `info`, `neon` | `ui/alert.tsx` |
+| `Button` | `default`, `destructive` (`bg-destructive`), `outline`, `secondary`, `ghost`, `link`, `warning`, `hintUsed`, `hintFree`, `ban`, `unban`, `dangerGhost`, `overlay` ; tailles `default` (`--control-h`), `sm` (h-8), `lg` (h-12), `xl` (h-14), `icon` | `ui/button.tsx` |
+| `Card` | `default`, `success`, `warning`, `error` (bordure teintée) ; prop `interactive` | `ui/card.tsx` |
+| `Alert` | `default`, `destructive`, `warning`, `success`, `info` | `ui/alert.tsx` |
 | `Input` | `bg-card`, `border-border`, hauteur `--control-h` | `ui/input.tsx` |
 | Toasts | `<Toaster />` unique dans `App.tsx`, shim `@/lib/toast` | `ui/sonner.tsx` |
 
@@ -250,14 +242,16 @@ Focus : `:focus-visible { outline: 2px solid var(--color-ring); outline-offset:
 **À faire**
 - Passer par les tokens pour couleur, ombre, durée, courbe, rayon et police. La règle `no-raw-design-tokens` (Oxlint, `eslint-local/no-raw-design-tokens.js`) bloque la CI sur `src/**`.
 - Une seule action primaire par contexte ; le destructif a sa propre variante.
-- Exprimer l'esthétique gaming par des variantes CVA, pas en forkant la primitive.
+- Séparer les éléments d'une liste par un filet (`divide-y divide-border`) plutôt que d'empiler des cartes.
+- Passer par une variante CVA, pas en forkant la primitive.
 - Peindre le mark et le lockup avec `--brand-*`.
 
 **À éviter**
-- Hex, `rgb()`, `oklch()` ou `shadow-[…]` bruts dans un composant (sauf `src/components/backgrounds/**`, Three.js).
+- Hex, `rgb()`, `oklch()` ou `shadow-[…]` bruts dans un composant.
 - Redéfinir `--brand-*` ou `--theme-swatch-*` dans un bloc `[data-theme]`.
 - Utiliser `score-*` pour un podium ou `medal-*` pour une qualité.
-- Une autre police que Inter / JetBrains Mono.
+- Une autre police que Hanken Grotesk / JetBrains Mono.
+- `--neon-*`, dégradé, halo ou flou d'arrière-plan sur l'interface courante.
 
 ## Responsive
 

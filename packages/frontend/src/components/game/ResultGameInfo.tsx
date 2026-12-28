@@ -1,6 +1,4 @@
-import { m } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/lib/utils'
 import type { Game } from '@the-box/types'
 
 interface ResultGameInfoProps {
@@ -13,84 +11,42 @@ export function ResultGameInfo({ game, isCorrect, userGuess }: ResultGameInfoPro
   const { t } = useTranslation()
 
   return (
-    <>
-      <m.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.2 }}
-        className="relative w-28 h-36 sm:w-40 sm:h-52 mx-auto mb-3 sm:mb-4 rounded-lg overflow-hidden shadow-cta ring-2 ring-border"
-      >
+    <div className="mb-5 flex items-start gap-4">
+      <div className="h-32 w-24 shrink-0 overflow-hidden rounded-md bg-secondary sm:h-40 sm:w-30">
         {game.coverImageUrl ? (
-          <img
-            src={game.coverImageUrl}
-            alt=""
-            className="size-full object-cover"
-          />
+          <img src={game.coverImageUrl} alt="" className="size-full object-cover" />
         ) : (
-          <div className="size-full flex items-center justify-center bg-linear-to-br from-neon-purple/30 to-neon-pink/30" aria-hidden="true">
-            <span className="text-4xl font-bold">{game.name[0]}</span>
+          <div className="flex size-full items-center justify-center" aria-hidden="true">
+            <span className="text-4xl font-semibold text-muted-foreground">{game.name[0]}</span>
           </div>
         )}
-      </m.div>
+      </div>
 
-      <m.h2
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.25 }}
-        className="text-lg sm:text-xl font-bold text-center mb-2 line-clamp-2 text-balance"
-      >
-        {game.name}
-      </m.h2>
+      <div className="min-w-0 flex-1">
+        <h2 className="line-clamp-3 text-xl font-semibold leading-tight tracking-tight sm:text-2xl">
+          {game.name}
+        </h2>
+        <dl className="mt-2 space-y-0.5 text-sm">
+          {game.releaseYear && <Fact label={t('game.releaseYear')} value={game.releaseYear} />}
+          {game.metacritic != null && <Fact label={t('game.metascore')} value={game.metacritic} />}
+          {game.publisher && <Fact label={t('game.publisher')} value={game.publisher} />}
+          {game.developer && <Fact label={t('game.developer')} value={game.developer} />}
+        </dl>
+        {!isCorrect && userGuess && (
+          <p className="mt-2 break-words text-sm text-muted-foreground">
+            {t('game.yourGuess')}: <span className="text-error line-through">{userGuess}</span>
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
 
-      {(game.releaseYear || game.metacritic != null) && (
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground mb-3 sm:mb-4"
-        >
-          {game.releaseYear && (
-            <span>{t('game.releaseYear')}: <span className="text-foreground font-medium">{game.releaseYear}</span></span>
-          )}
-          {game.metacritic != null && (
-            <span className={cn(
-              "font-medium",
-              game.metacritic >= 75 ? "text-score-high" :
-                game.metacritic >= 50 ? "text-score-mid" :
-                  "text-score-low"
-            )}>
-              {t('game.metascore')}: {game.metacritic}
-            </span>
-          )}
-        </m.div>
-      )}
-
-      {(game.publisher || game.developer) && (
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
-          className="flex flex-col items-center gap-1 text-xs text-muted-foreground mb-3 sm:mb-4 text-center"
-        >
-          {game.publisher && (
-            <span>{t('game.publisher')}: <span className="text-foreground font-medium">{game.publisher}</span></span>
-          )}
-          {game.developer && (
-            <span>{t('game.developer')}: <span className="text-foreground font-medium">{game.developer}</span></span>
-          )}
-        </m.div>
-      )}
-
-      {!isCorrect && userGuess && (
-        <m.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="text-center text-sm text-muted-foreground mb-3 sm:mb-4 break-words"
-        >
-          {t('game.yourGuess')}: <span className="text-error line-through">{userGuess}</span>
-        </m.p>
-      )}
-    </>
+function Fact({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="break-words">
+      <dt className="inline text-muted-foreground">{label}: </dt>
+      <dd className="inline text-foreground">{value}</dd>
+    </div>
   )
 }

@@ -51,14 +51,13 @@ export default function PricingPage() {
 
   return (
     <PageHero
-      icon={Sparkles}
-      background="none"
+      width="wide"
       title={t('pricing.title')}
       subtitle={t('pricing.subtitle')}
     >
-      <div className="mx-auto max-w-6xl space-y-8 sm:space-y-10">
+      <div className="space-y-8 sm:space-y-10">
         {isAuthenticated && isPremium && (
-          <Card variant="success" className="mx-auto max-w-2xl bg-success/5">
+          <Card variant="success" className="max-w-2xl">
             <CardContent className="flex flex-col gap-3 pt-(--card-padding) sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <BadgeCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
@@ -90,7 +89,7 @@ export default function PricingPage() {
 
         <FeatureMatrix />
 
-        <p className="mx-auto flex max-w-2xl items-start justify-center gap-2 text-center text-sm text-muted-foreground">
+        <p className="flex max-w-2xl items-start gap-2 text-sm text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{t('pricing.footnote')}</span>
         </p>

@@ -1,16 +1,13 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { m } from 'framer-motion'
-import { Trophy, Target, Clock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import { PercentileBanner } from '@/components/game/PercentileBanner'
 import { ShareCard } from '@/components/game/ShareCard'
 import { SessionResultsList } from '@/components/game/SessionResultsList'
 import { countCorrect, computeAccuracy } from '@/lib/sessionResults'
 import { displayableStanding } from '@/lib/standing'
-import { formatDiscoveryTime } from '@/lib/utils'
+import { cn, formatDiscoveryTime } from '@/lib/utils'
 import type { GuessResult } from '@/types'
 
 export interface SessionDetailsProps {
@@ -33,7 +30,6 @@ export interface SessionDetailsProps {
 
   actions?: ReactNode
 
-  bare?: boolean
   density?: 'comfortable' | 'compact'
   reducedMotion?: boolean
 }
@@ -53,7 +49,6 @@ export function SessionDetails({
   playerName,
   shareEnabled = false,
   actions,
-  bare = false,
   density = 'comfortable',
   reducedMotion = false,
 }: SessionDetailsProps) {
@@ -73,164 +68,95 @@ export function SessionDetails({
     ? Math.round(timed.reduce((sum, r) => sum + r.timeTakenMs, 0) / timed.length)
     : null
 
-  const compact = density === 'compact'
-  const iconWrapSize = compact ? 'size-12 sm:size-14' : 'size-14 sm:size-20'
-  const iconSize = compact ? 'size-6 sm:size-7' : 'size-7 sm:size-10'
-  const titleCls = compact
-    ? 'text-lg sm:text-2xl font-bold mb-1 sm:mb-2'
-    : 'text-xl sm:text-3xl md:text-4xl font-bold mb-1.5 sm:mb-3'
-  const scoreCls = compact
-    ? 'text-3xl sm:text-4xl font-bold mb-1.5 sm:mb-2'
-    : 'text-4xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-2 sm:mb-4'
-
-  const list = (
-    <SessionResultsList
-      results={results}
-      totalScreenshots={totalScreenshots}
-      reducedMotion={reducedMotion}
-      columns={compact ? 2 : 1}
-    />
-  )
+  const reveal = reducedMotion ? false : { opacity: 0 }
 
   return (
-    <div className={`min-w-0 ${compact ? 'space-y-3 sm:space-y-4' : 'space-y-4 sm:space-y-6'}`}>
-      <m.div
-        initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reducedMotion ? 0 : 0.5 }}
-        className="text-center"
-      >
-        {showZeroState ? (
-          <div
-            className={`inline-flex items-center justify-center ${iconWrapSize} mb-2 sm:mb-4 rounded-full bg-secondary border border-border`}
-            aria-hidden="true"
-          >
-            <Target className={`${iconSize} text-muted-foreground`} />
-          </div>
-        ) : (
-          <>
-            <m.div
-              initial={reducedMotion ? false : { scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.2, type: reducedMotion ? 'tween' : 'spring' }}
-              style={{ boxShadow: isPersonalBest ? 'var(--glow-lg)' : 'var(--glow-md)' }}
-              className={`inline-flex items-center justify-center ${iconWrapSize} mb-2 sm:mb-4 rounded-full bg-linear-to-br ${isPersonalBest
-                ? 'from-score-high to-score-high'
-                : 'from-neon-purple to-neon-pink'
-                }`}
-              aria-hidden="true"
-            >
-              <Trophy className={`${iconSize} text-primary-foreground`} />
-            </m.div>
-            {isPersonalBest && (
-              <div className="mb-2">
-                <Badge variant="success">
-                  <Trophy className="size-3 mr-1" aria-hidden="true" />
-                  {t('history.personalBest')}
-                </Badge>
-              </div>
-            )}
-          </>
-        )}
-
-        {showZeroState ? (
-          <>
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold mb-2 text-foreground">
-              {zeroScore!.title}
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground mb-2 sm:mb-4 max-w-md mx-auto">
-              {zeroScore!.subtitle}
-            </p>
-            <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-4">{heroTitle}</p>
-          </>
-        ) : (
-          <h1 className={`${titleCls} gradient-gaming bg-clip-text text-transparent`}>
-            {heroTitle}
-          </h1>
-        )}
-
+    <div className="@container min-w-0">
+      <div className="grid min-w-0 gap-6 @2xl:grid-cols-[17rem_minmax(0,1fr)] @2xl:gap-0">
         <m.div
-          initial={reducedMotion ? false : { opacity: 0 }}
+          initial={reveal}
           animate={{ opacity: 1 }}
-          transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.4 }}
-          className={`${scoreCls} ${isZero
-            ? 'text-muted-foreground'
-            : isPersonalBest
-              ? 'text-score-high'
-              : 'text-primary'
-            }`}
-          aria-label={`${totalScore} ${t('game.totalScore')}${isPersonalBest ? ` — ${t('history.personalBest')}` : ''}`}
+          transition={{ duration: reducedMotion ? 0 : 0.3 }}
+          className="flex min-w-0 flex-col gap-5 @2xl:border-r @2xl:border-border @2xl:pr-6"
         >
-          {totalScore} pts
+          <div>
+            {showZeroState ? (
+              <>
+                <h1 className="text-2xl font-semibold text-foreground">{zeroScore!.title}</h1>
+                <p className="mt-1 text-sm text-muted-foreground">{zeroScore!.subtitle}</p>
+                <p className="mt-3 text-sm text-muted-foreground">{heroTitle}</p>
+              </>
+            ) : (
+              <h1 className="text-base font-medium text-muted-foreground">{heroTitle}</h1>
+            )}
+
+            <p
+              className={cn(
+                'mt-1 font-semibold leading-none tracking-tight tabular-nums',
+                density === 'compact' ? 'text-6xl' : 'text-6xl sm:text-7xl',
+                isZero ? 'text-muted-foreground' : 'text-foreground',
+              )}
+            >
+              <span className="sr-only">{totalScore} pts</span>
+              <span aria-hidden="true">
+                {totalScore}
+                <span className="ml-1.5 text-lg font-medium tracking-normal text-muted-foreground">pts</span>
+              </span>
+            </p>
+            {isPersonalBest && !showZeroState && (
+              <Badge variant="success" className="mt-3">{t('history.personalBest')}</Badge>
+            )}
+          </div>
+
+          <dl className="flex flex-wrap gap-x-6 gap-y-3 text-sm @2xl:flex-col">
+            <Stat label={t('game.correctAnswers')} value={`${correctAnswers}/${totalScreenshots}`} />
+            <Stat label={t('game.accuracy')} value={`${accuracy}%`} />
+            {averageTimeMs !== null && (
+              <Stat label={t('game.averageTime')} value={formatDiscoveryTime(averageTimeMs)} />
+            )}
+          </dl>
+
+          <PercentileBanner
+            percentile={percentile}
+            rank={rank}
+            totalPlayers={totalPlayers}
+            isLoading={isLoadingPercentile}
+            playerName={playerName}
+          />
+
+          {(shareEnabled || actions) && (
+            <div className="flex flex-col gap-3">
+              {shareEnabled && (
+                <ShareCard
+                  score={totalScore}
+                  correctAnswers={correctAnswers}
+                  totalScreenshots={totalScreenshots}
+                  percentile={percentile ?? undefined}
+                  rank={rank ?? undefined}
+                  totalPlayers={totalPlayers ?? undefined}
+                  challengeDate={challengeDate || undefined}
+                  guessResults={results}
+                />
+              )}
+              {actions}
+            </div>
+          )}
         </m.div>
 
-        <div className="flex justify-center gap-3 sm:gap-6 md:gap-8 text-muted-foreground">
-          <div className="flex flex-col items-center">
-            <div className="flex items-baseline gap-1">
-              <span className="text-foreground font-bold text-lg sm:text-xl md:text-2xl">{correctAnswers}</span>
-              <span className="text-xs sm:text-sm">/{totalScreenshots}</span>
-            </div>
-            <p className="text-xs sm:text-sm mt-1">{t('game.correctAnswers')}</p>
-          </div>
-          <Separator orientation="vertical" className="h-8 sm:h-10 md:h-12" />
-          <div className="flex flex-col items-center">
-            <span className="text-foreground font-bold text-lg sm:text-xl md:text-2xl">{accuracy}%</span>
-            <p className="text-xs sm:text-sm mt-1">{t('game.accuracy')}</p>
-          </div>
-          {averageTimeMs !== null && (
-            <>
-              <Separator orientation="vertical" className="h-8 sm:h-10 md:h-12" />
-              <div className="flex flex-col items-center">
-                <span className="flex items-center gap-1 text-foreground font-bold text-lg sm:text-xl md:text-2xl">
-                  <Clock className="size-4 sm:size-5 text-muted-foreground" aria-hidden="true" />
-                  {formatDiscoveryTime(averageTimeMs)}
-                </span>
-                <p className="text-xs sm:text-sm mt-1">{t('game.averageTime')}</p>
-              </div>
-            </>
-          )}
-        </div>
-      </m.div>
+        <section className="min-w-0 @2xl:pl-6">
+          <h2 className="sr-only">{t('game.resultsSummary')}</h2>
+          <SessionResultsList results={results} totalScreenshots={totalScreenshots} />
+        </section>
+      </div>
+    </div>
+  )
+}
 
-      <PercentileBanner
-        percentile={percentile}
-        rank={rank}
-        totalPlayers={totalPlayers}
-        isLoading={isLoadingPercentile}
-        playerName={playerName}
-      />
-
-      {(shareEnabled || actions) && (
-        <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
-          {shareEnabled && (
-            <ShareCard
-              score={totalScore}
-              correctAnswers={correctAnswers}
-              totalScreenshots={totalScreenshots}
-              percentile={percentile ?? undefined}
-              rank={rank ?? undefined}
-              totalPlayers={totalPlayers ?? undefined}
-              challengeDate={challengeDate || undefined}
-              guessResults={results}
-            />
-          )}
-          {actions}
-        </div>
-      )}
-
-      {bare ? (
-        <div>
-          <h2 className="font-semibold text-base sm:text-lg mb-3 sm:mb-4">{t('game.resultsSummary')}</h2>
-          {list}
-        </div>
-      ) : (
-        <Card className="bg-card/50 border-border">
-          <CardContent className="pt-4 sm:pt-6">
-            <h2 className="font-semibold text-base sm:text-lg mb-3 sm:mb-4">{t('game.resultsSummary')}</h2>
-            {list}
-          </CardContent>
-        </Card>
-      )}
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 @2xl:flex-row @2xl:items-baseline @2xl:justify-between">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="font-semibold tabular-nums text-foreground">{value}</dd>
     </div>
   )
 }

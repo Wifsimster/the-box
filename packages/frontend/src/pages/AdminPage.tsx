@@ -147,11 +147,11 @@ export default function AdminPage() {
             transition={{ delay: 0.1 }}
             className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6"
           >
-            <Settings className="size-6 sm:size-8 text-neon-purple" aria-hidden="true" />
+            <Settings className="size-6 sm:size-8 text-muted-foreground" aria-hidden="true" />
             <h1 className="text-2xl sm:text-3xl font-bold">{t('admin.title')}</h1>
           </m.div>
 
-          <div ref={tabsRef} className="sticky top-[var(--header-h)] z-30 -mx-4 mb-4 bg-background/90 px-4 py-2 backdrop-blur-sm sm:static sm:mx-0 sm:mb-6 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          <div ref={tabsRef} className="sticky top-[var(--header-h)] z-30 -mx-4 mb-4 bg-background/90 px-4 py-2 sm:static sm:mx-0 sm:mb-6 sm:bg-transparent sm:p-0">
             <AnimatedTabs
               tabs={tabs}
               activeTab={activeTab}

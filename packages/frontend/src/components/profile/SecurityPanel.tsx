@@ -167,7 +167,7 @@ export function SecurityPanel() {
               {t('security.totp.disable')}
             </Button>
           ) : (
-            <Button variant="gaming" onClick={startEnableTotp} disabled={totpBusy || isAnonymous} className="w-full sm:w-auto">
+            <Button onClick={startEnableTotp} disabled={totpBusy || isAnonymous} className="w-full sm:w-auto">
               {t('security.totp.enable')}
             </Button>
           )}

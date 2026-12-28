@@ -421,14 +421,14 @@ export function GeoReviewQueue({
                 {gameFilter && (
                     <Badge
                         variant="outline"
-                        className="ml-1 gap-1.5 border-neon-pink/40 bg-neon-pink/5 text-neon-pink"
+                        className="ml-1 gap-1.5 border-border bg-primary/5 text-primary"
                     >
                         {t('admin.geo.gameFilter.active', { name: gameFilter.gameName })}
                         <button
                             type="button"
                             onClick={() => onGameFilterChange(null)}
                             aria-label={t('admin.geo.gameFilter.clear')}
-                            className="-m-1 rounded p-1 hover:bg-neon-pink/10 pointer-coarse:-m-2.5 pointer-coarse:p-2.5"
+                            className="-m-1 rounded p-1 hover:bg-primary/10 pointer-coarse:-m-2.5 pointer-coarse:p-2.5"
                         >
                             <X className="size-3" aria-hidden />
                         </button>
@@ -449,7 +449,7 @@ export function GeoReviewQueue({
                     aria-busy="true"
                     aria-label={t('admin.geo.submissionsLoading')}
                 >
-                    <Loader2 className="size-6 animate-spin text-neon-pink" aria-hidden />
+                    <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
                 </output>
             ) : (
                 <div className="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-3">
@@ -622,7 +622,7 @@ function QueueSidebar({
                                     type="button"
                                     size="icon"
                                     variant="ghost"
-                                    className="size-7 text-muted-foreground hover:text-neon-pink pointer-coarse:size-10"
+                                    className="size-7 text-muted-foreground hover:text-primary pointer-coarse:size-10"
                                     onClick={onOpenIntro}
                                     aria-label={t('admin.geo.guide.title')}
                                 >
@@ -640,7 +640,7 @@ function QueueSidebar({
                                             onClick={() => onOpenDetail(c.id)}
                                             className={`w-full text-left rounded border p-2 text-xs hover:bg-muted/40 active:bg-muted/60 ${
                                                 detail?.candidate.id === c.id && !isMobile
-                                                    ? 'border-neon-pink'
+                                                    ? 'border-primary'
                                                     : ''
                                             }`}
                                         >
@@ -671,7 +671,7 @@ function QueueSidebar({
                                             variant="outline"
                                             onClick={() => void onFetchMore()}
                                             disabled={fetchingMore}
-                                            className="w-full justify-center gap-1.5 border-neon-pink/40 text-neon-pink hover:bg-neon-pink/10 pointer-coarse:h-10"
+                                            className="w-full justify-center gap-1.5 border-border text-primary hover:bg-primary/10 pointer-coarse:h-10"
                                         >
                                             {fetchingMore ? (
                                                 <Loader2 className="size-3.5 animate-spin" />
@@ -710,7 +710,7 @@ function QueueSidebar({
                                                         {s.gameName ??
                                                             t('admin.geo.groupHeader.unknownGame', { id: s.gameId })}
                                                     </h3>
-                                                    <span className="shrink-0 font-mono text-sm font-bold text-neon-pink">
+                                                    <span className="shrink-0 font-mono text-sm font-bold text-foreground">
                                                         {primary}
                                                     </span>
                                                 </div>

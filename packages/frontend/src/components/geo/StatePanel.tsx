@@ -38,7 +38,7 @@ export function StatePanel({
                 </>
             )}
             <div className="relative flex flex-col items-center gap-4">
-                <div className="rounded-full bg-neon-pink/10 p-4">{icon}</div>
+                <div className="rounded-full bg-primary/10 p-4">{icon}</div>
                 <div className={cn('space-y-1', bodyMaxWidthClass)}>
                     <h2 className="text-lg font-semibold">{title}</h2>
                     <p className="text-sm text-muted-foreground">{body}</p>

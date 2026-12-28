@@ -112,7 +112,7 @@ export default function GeoContributePage() {
     return (
         <div className="container mx-auto max-w-6xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
             <header className="space-y-2">
-                <h1 className="gradient-gaming-title text-3xl font-bold tracking-tight sm:text-4xl">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
                     {t('geo.contribute.title', 'Tag a screenshot')}
                 </h1>
                 <p className="text-sm text-muted-foreground sm:text-base">
@@ -143,7 +143,7 @@ export default function GeoContributePage() {
                                 {minRequired} {t('geo.profile.unlockDays', 'days played')}
                             </p>
                         </div>
-                        <Button asChild variant="gaming" className="w-full sm:w-auto">
+                        <Button asChild className="w-full sm:w-auto">
                             <Link to={localizedPath('/play')}>
                                 <Play aria-hidden />
                                 {t('common.dailyGuess', 'Daily challenge')}
@@ -231,7 +231,7 @@ export default function GeoContributePage() {
                                 />
                             ) : (
                                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <MapPin className="size-4 shrink-0 text-neon-pink" aria-hidden />
+                                    <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                                     {t('geo.play.hint.tapMap', 'Tap the map to place your pin')}
                                 </p>
                             )}
@@ -250,7 +250,6 @@ export default function GeoContributePage() {
                                     {t('geo.contribute.skip', 'Skip')}
                                 </Button>
                                 <Button
-                                    variant="gaming"
                                     onClick={handleSubmit}
                                     disabled={!pendingPin || submitting}
                                     className="flex-1 sm:flex-none"
@@ -303,7 +302,7 @@ function StepTitle({ step, children }: { step: number; children: ReactNode }) {
         <CardTitle className="flex items-center gap-2 text-base">
             <span
                 aria-hidden
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-neon-pink/15 text-xs font-semibold text-neon-pink"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary"
             >
                 {step}
             </span>
@@ -342,10 +341,10 @@ function ConfidenceChips({
                             aria-checked={selected}
                             onClick={() => onChange(selected ? null : opt.value)}
                             className={cn(
-                                'inline-flex items-center min-h-11 px-3 py-2 rounded-full border text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink',
+                                'inline-flex items-center min-h-11 px-3 py-2 rounded-full border text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                                 selected
-                                    ? 'border-neon-pink bg-neon-pink/15 text-foreground'
-                                    : 'border-border text-muted-foreground hover:border-neon-pink/60 hover:text-foreground',
+                                    ? 'border-primary bg-primary/15 text-foreground'
+                                    : 'border-border text-muted-foreground hover:border-primary/50 hover:text-foreground',
                             )}
                         >
                             {t(opt.key, opt.fallback)}

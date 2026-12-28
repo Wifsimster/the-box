@@ -426,7 +426,7 @@ function SidePanelBody({
 
             <div>
                 <div className="mb-1.5 flex items-baseline justify-between">
-                    <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <h4 className="text-xs font-medium text-muted-foreground">
                         {t('admin.geo.maps.sidePanel.pipelineTitle')}
                     </h4>
                 </div>
@@ -674,7 +674,7 @@ function ActiveMapHeroRow({
                     )}
                     {map.isCaptureDefault && (
                         <span
-                            className="inline-flex items-center gap-0.5 rounded-full border border-neon-pink/40 bg-neon-pink/10 px-1.5 py-px text-xs uppercase tracking-wide text-neon-pink"
+                            className="inline-flex items-center gap-0.5 rounded-full border border-border bg-primary/10 px-1.5 py-px text-xs text-primary"
                             title={t(
                                 'admin.geo.maps.multi.setCaptureDefault',
                                 'Set as capture default',
@@ -862,7 +862,7 @@ function CatalogRowItem({
                     {inflight && (
                         <Badge
                             variant="outline"
-                            className="gap-1 text-xs px-1.5 py-0 border-neon-pink/40 text-neon-pink"
+                            className="gap-1 text-xs px-1.5 py-0 border-border text-primary"
                         >
                             <Loader2 className="size-2.5 animate-spin" />
                             {t('admin.geo.run.inFlight')}
@@ -948,9 +948,9 @@ function TierRow({
     if (running) {
         visual = {
             icon: Loader2,
-            rowBg: 'bg-neon-pink/5',
-            iconColor: 'text-neon-pink',
-            labelColor: 'text-neon-pink',
+            rowBg: 'bg-primary/5',
+            iconColor: 'text-primary',
+            labelColor: 'text-primary',
             label: t('admin.geo.run.tierRunning'),
         }
     } else if (state.status === 'matched') {
@@ -1006,7 +1006,7 @@ function TierRow({
                 />
                 <span className="truncate text-xs font-medium">{tierLabel}</span>
                 <span
-                    className={`ml-auto shrink-0 text-xs uppercase tracking-wide ${visual.labelColor}`}
+                    className={`ml-auto shrink-0 text-xs ${visual.labelColor}`}
                 >
                     {visual.label}
                 </span>
@@ -1152,7 +1152,7 @@ function MatchedTierDetails({
                                 </div>
                                 <div className="flex shrink-0 items-center">
                                     {c.isActive ? (
-                                        <span className="text-xs uppercase tracking-wide text-success px-1.5">
+                                        <span className="text-xs text-success px-1.5">
                                             {t('admin.geo.maps.tierStatus.active')}
                                         </span>
                                     ) : onActivate ? (
@@ -1384,7 +1384,7 @@ function CatalogTableCard({
                         <div className="overflow-hidden border-t border-border/40">
                             <table className="w-full text-xs">
                                 <thead>
-                                    <tr className="border-b border-border/40 bg-muted/20 text-xs uppercase tracking-wide text-muted-foreground">
+                                    <tr className="border-b border-border/40 bg-muted/20 text-xs text-muted-foreground">
                                         <th
                                             scope="col"
                                             className="w-8 px-3 py-2 text-left font-medium"

@@ -118,7 +118,7 @@ export function AdvancedStatsPanel() {
             value={stats.totalCompletedSessions.toLocaleString(i18n.language)}
           />
           <StatTile
-            icon={<Sparkles className="size-4 text-neon-pink" />}
+            icon={<Sparkles className="size-4 text-muted-foreground" />}
             label={t('advancedStats.perfectSessions')}
             value={stats.perfectSessions.toLocaleString(i18n.language)}
           />
@@ -175,7 +175,7 @@ export function AdvancedStatsPanel() {
                     </span>
                     <div className="w-full flex flex-col justify-end h-24" aria-hidden="true">
                       <div
-                        className="w-full rounded-t bg-linear-to-t from-neon-purple to-neon-pink"
+                        className="w-full rounded-t bg-primary"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>

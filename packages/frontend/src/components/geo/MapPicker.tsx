@@ -135,14 +135,14 @@ function AnyMapCard({ selected, tabIndex, onKeyDown, onSelect, ref }: AnyMapCard
             onClick={onSelect}
             className={cn(
                 'group relative aspect-square w-full overflow-hidden rounded-lg border text-left transition',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 selected
-                    ? 'border-neon-pink ring-2 ring-neon-pink/60'
-                    : 'border-dashed border-muted-foreground/40 hover:border-neon-pink/60',
+                    ? 'border-primary ring-2 ring-primary/60'
+                    : 'border-dashed border-muted-foreground/40 hover:border-primary/50',
             )}
         >
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center px-2">
-                <Shuffle className="size-5 text-neon-pink" aria-hidden />
+                <Shuffle className="size-5 text-muted-foreground" aria-hidden />
                 <span className="text-xs font-medium">
                     {t('geo.play.anyMap', 'Surprise me')}
                 </span>
@@ -176,10 +176,10 @@ function MapCard({ map, selected, tabIndex, onKeyDown, onSelect, ref }: MapCardP
             onClick={onSelect}
             className={cn(
                 'group relative aspect-square w-full overflow-hidden rounded-lg border bg-muted/30 text-left transition',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 selected
-                    ? 'border-neon-pink ring-2 ring-neon-pink/60 shadow-[var(--glow-pink-sm)]'
-                    : 'border-muted/40 hover:border-neon-pink/60',
+                    ? 'border-primary ring-2 ring-primary/60'
+                    : 'border-muted/40 hover:border-primary/50',
             )}
         >
             {!placeholder ? (

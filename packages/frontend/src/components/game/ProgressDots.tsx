@@ -54,7 +54,7 @@ export function ProgressDots() {
     <div
       role="group"
       aria-label={t('game.progressDots.label')}
-      className="flex gap-1.5 sm:gap-2 bg-background/70 border border-border/60 backdrop-blur-md rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shadow-cta max-w-full"
+      className="flex gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shadow-cta max-w-full"
     >
       {Array.from({ length: totalScreenshots }, (_, i) => {
         const pos = i + 1
@@ -94,7 +94,6 @@ export function ProgressDots() {
                 isCurrent && "bg-primary text-primary-foreground ring-2 ring-ring",
                 isClickable && "hover:brightness-125"
               )}
-              style={isCurrent ? { boxShadow: 'var(--glow-md)' } : undefined}
             >
               <span className="tabular-nums">{pos}</span>
               <StatusBadge status={status} />

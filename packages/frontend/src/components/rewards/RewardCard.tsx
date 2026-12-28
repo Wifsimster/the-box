@@ -26,12 +26,12 @@ const SOURCE_ICON: Record<RewardSource, typeof Gift> = {
 }
 
 const SOURCE_ACCENT: Record<RewardSource, string> = {
-    reactivation: 'text-neon-purple',
+    reactivation: 'text-primary',
     milestone: 'text-warning',
-    streak_freeze: 'text-neon-blue',
+    streak_freeze: 'text-info',
     leaderboard_payout: 'text-warning',
-    cosmetic_unlock: 'text-neon-pink',
-    powerup_drop: 'text-neon-purple',
+    cosmetic_unlock: 'text-primary',
+    powerup_drop: 'text-primary',
     daily_login: 'text-primary',
 }
 
@@ -66,7 +66,7 @@ export function RewardCard({ grant }: RewardCardProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.2 }}
-            className="rounded-lg border border-border bg-card/60 p-4 backdrop-blur-sm"
+            className="rounded-lg border border-border bg-card p-4"
         >
             <div className="flex items-start gap-3">
                 <div className={cn('flex size-10 shrink-0 items-center justify-center rounded-md bg-background/50', accent)}>
@@ -97,7 +97,7 @@ export function RewardCard({ grant }: RewardCardProps) {
             <div className="mt-3 flex justify-end">
                 <Button
                     className="w-full sm:w-auto"
-                    variant={isUnlocked ? 'gaming' : 'outline'}
+                    variant={isUnlocked ? 'default' : 'outline'}
                     disabled={!isUnlocked || claiming}
                     onClick={() => {
                         if (!isUnlocked) return
