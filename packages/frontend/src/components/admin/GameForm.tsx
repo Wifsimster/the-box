@@ -361,7 +361,7 @@ export function GameForm({
               <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading} className="w-full sm:w-auto">
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" variant="gaming" disabled={isLoading} className="w-full sm:w-auto">
+              <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
                 {isLoading && <Loader2 className="size-4 animate-spin" />}
                 {isEditing ? t('common.save') : t('common.create')}
               </Button>

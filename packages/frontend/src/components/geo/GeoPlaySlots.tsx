@@ -83,7 +83,7 @@ export function ScreenshotPanel({
     if (exhausted && allCompleted) {
         return (
             <StatePanel
-                icon={<Sparkles className="size-8 text-neon-pink" aria-hidden />}
+                icon={<Sparkles className="size-8 text-muted-foreground" aria-hidden />}
                 title={t('geo.play.allDone.title', "You've completed The Box!")}
                 body={t(
                     'geo.play.allDone.body',
@@ -102,7 +102,7 @@ export function ScreenshotPanel({
     if (exhausted) {
         return (
             <StatePanel
-                icon={<Trophy className="size-8 text-neon-pink" aria-hidden />}
+                icon={<Trophy className="size-8 text-muted-foreground" aria-hidden />}
                 title={t('geo.play.exhausted.title', "You've seen every screenshot")}
                 body={t(
                     'geo.play.exhausted.body',
@@ -111,7 +111,7 @@ export function ScreenshotPanel({
                 bodyMaxWidthClass="max-w-xs"
                 actions={
                     <>
-                        <Button onClick={onPickGame} variant="gaming">
+                        <Button onClick={onPickGame}>
                             <Gamepad2 className="size-4 mr-2" aria-hidden />
                             {t('geo.play.exhausted.pickAnother', 'Pick another game')}
                         </Button>
@@ -143,7 +143,7 @@ export function ScreenshotPanel({
     if (authRequired) {
         return (
             <StatePanel
-                icon={<MapPin className="size-8 text-neon-pink" aria-hidden />}
+                icon={<MapPin className="size-8 text-muted-foreground" aria-hidden />}
                 title={t('geo.play.auth.title', 'Sign in to drop pins')}
                 body={t(
                     'geo.play.auth.body',
@@ -152,7 +152,7 @@ export function ScreenshotPanel({
                 backdropUrl={safeUrl}
                 actions={
                     <>
-                        <Button asChild variant="gaming" className="min-h-12">
+                        <Button asChild className="min-h-12">
                             <Link to={loginHref}>
                                 {t('geo.play.auth.login', 'Sign in')}
                             </Link>
@@ -251,7 +251,7 @@ function ResetZoomButton() {
         <button
             type="button"
             onClick={() => resetTransform()}
-            className="absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-full bg-scrim/60 px-3 py-1.5 text-xs text-on-scrim shadow backdrop-blur min-h-11 hover:bg-scrim/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+            className="absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-full bg-scrim/60 px-3 py-1.5 text-xs text-on-scrim shadow min-h-11 hover:bg-scrim/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label={t('geo.play.resetZoom', 'Reset zoom')}
         >
             <RefreshCw className="size-3" aria-hidden />
@@ -363,7 +363,7 @@ export function ResultSheet({
             aria-live="polite"
             aria-atomic="true"
             className={cn(
-                'block mx-auto max-w-md rounded-2xl border bg-scrim/80 px-4 py-3.5 backdrop-blur',
+                'block mx-auto max-w-md rounded-2xl border bg-scrim/80 px-4 py-3.5',
                 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-(--duration-normal)',
                 wrongMap
                     ? 'border-destructive/60'
@@ -373,7 +373,7 @@ export function ResultSheet({
             )}
             style={
                 !wrongMap && tier === 'high'
-                    ? { boxShadow: 'var(--glow-success)' }
+                    ? { outline: '2px solid var(--success)' }
                     : undefined
             }
         >
@@ -429,11 +429,11 @@ export function ResultSheet({
                 </div>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-on-scrim/70">
                     <span className="inline-flex items-center gap-1">
-                        <MapPin className="size-3 text-neon-pink" />
+                        <MapPin className="size-3 text-muted-foreground" />
                         {t('geo.daily.pinCount', { count: pinCount })}
                     </span>
                     {runTotal != null ? (
-                        <span className="font-medium text-neon-cyan">
+                        <span className="font-medium text-info">
                             {t('geo.play.run.total', {
                                 defaultValue: 'Run total: {{score}}',
                                 score: runTotal.toLocaleString(language),
@@ -492,7 +492,7 @@ function ProgressRing({
                 played,
                 total,
             })}
-            className="inline-flex shrink-0 items-center gap-1.5 text-neon-cyan"
+            className="inline-flex shrink-0 items-center gap-1.5 text-info"
         >
             <svg viewBox="0 0 20 20" className="size-4 -rotate-90" aria-hidden>
                 <circle
@@ -554,7 +554,7 @@ export function ContextHeader({
             <button
                 type="button"
                 onClick={onChangeGame}
-                className="inline-flex items-center gap-1.5 rounded-full border border-on-scrim/20 bg-scrim/40 min-h-11 px-3 py-2 hover:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                className="inline-flex items-center gap-1.5 rounded-full border border-on-scrim/20 bg-scrim/40 min-h-11 px-3 py-2 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
                 <Gamepad2 className="size-3.5" aria-hidden />
                 <span className="max-w-[14rem] truncate" lang={gameLabel ? 'en' : undefined}>
@@ -565,7 +565,7 @@ export function ContextHeader({
                 <button
                     type="button"
                     onClick={onChangeMap}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-on-scrim/20 bg-scrim/40 min-h-11 px-3 py-2 hover:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-on-scrim/20 bg-scrim/40 min-h-11 px-3 py-2 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                     <MapIcon className="size-3.5" aria-hidden />
                     <span className="max-w-[14rem] truncate" lang={mapLabel ? 'en' : undefined}>
@@ -574,7 +574,7 @@ export function ContextHeader({
                 </button>
             )}
             {run ? (
-                <span className="inline-flex items-center gap-0.5 rounded-full border border-neon-cyan/40 bg-scrim/40 pl-3 pr-1 text-neon-cyan">
+                <span className="inline-flex items-center gap-0.5 rounded-full border border-info/40 bg-scrim/40 pl-3 pr-1 text-info">
                     <Zap className="size-3.5" aria-hidden />
                     <span className="ml-1 tabular-nums">
                         {t('geo.play.run.chip', {
@@ -589,7 +589,7 @@ export function ContextHeader({
                             onClick={onEndRun}
                             onBlur={() => setConfirmEndRun(false)}
                             autoFocus
-                            className="ml-1 inline-flex min-h-11 items-center gap-1 rounded-full bg-destructive/20 px-3 font-medium text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                            className="ml-1 inline-flex min-h-11 items-center gap-1 rounded-full bg-destructive/20 px-3 font-medium text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                             <X className="size-4" aria-hidden />
                             {t('geo.play.run.abandonConfirm', 'Abandon?')}
@@ -600,7 +600,7 @@ export function ContextHeader({
                             onClick={() => setConfirmEndRun(true)}
                             aria-label={t('geo.play.run.abandon', 'Abandon the run')}
                             title={t('geo.play.run.abandon', 'Abandon the run')}
-                            className="inline-flex size-11 items-center justify-center rounded-full text-neon-cyan/80 hover:text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                            className="inline-flex size-11 items-center justify-center rounded-full text-info hover:text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                             <X className="size-4" aria-hidden />
                         </button>
@@ -666,7 +666,6 @@ export function Dock({
                 <Button
                     type="button"
                     onClick={onNextRound}
-                    variant="gaming"
                     className="min-h-12 w-full"
                 >
                     {runComplete
@@ -692,7 +691,6 @@ export function Dock({
                         type="button"
                         onClick={onSubmit}
                         disabled={submitting}
-                        variant="gaming"
                         className="min-h-12 flex-1"
                         aria-live="polite"
                     >
@@ -753,7 +751,7 @@ export function Dock({
                             type="button"
                             variant="outline"
                             onClick={onStartRun}
-                            className="min-h-12 rounded-full border-neon-cyan/50 bg-transparent text-neon-cyan hover:bg-neon-cyan/10 hover:text-neon-cyan"
+                            className="min-h-12 rounded-full border-info/50 bg-transparent text-info hover:bg-info/10 hover:text-primary"
                             disabled={loading}
                             aria-label={t('geo.play.run.start', 'Start a run')}
                             title={t('geo.play.run.start', 'Start a run')}
@@ -802,7 +800,7 @@ export function PinHintChip() {
             className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center"
         >
             <span className="inline-flex items-center gap-1.5 rounded-full border border-on-scrim/10 bg-scrim/60 px-3 py-1.5 text-center text-xs font-medium text-on-scrim shadow-overlay backdrop-blur">
-                <MapPin className="size-3.5 shrink-0 text-neon-pink" aria-hidden />
+                <MapPin className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                 {t('geo.play.hint.tapMap', 'Tap the map to place your pin')}
             </span>
         </div>
@@ -854,7 +852,7 @@ function CoordinateInput({
                         onChange={(e) => setX(e.target.value)}
                         disabled={disabled}
                         required
-                        className="w-20 rounded border border-on-scrim/20 bg-scrim/40 p-2 text-center text-base md:text-sm text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                        className="w-20 rounded border border-on-scrim/20 bg-scrim/40 p-2 text-center text-base md:text-sm text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     />
                 </label>
                 <label className="flex flex-col items-start gap-1 text-on-scrim/80">
@@ -869,7 +867,7 @@ function CoordinateInput({
                         onChange={(e) => setY(e.target.value)}
                         disabled={disabled}
                         required
-                        className="w-20 rounded border border-on-scrim/20 bg-scrim/40 p-2 text-center text-base md:text-sm text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                        className="w-20 rounded border border-on-scrim/20 bg-scrim/40 p-2 text-center text-base md:text-sm text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     />
                 </label>
                 <Button

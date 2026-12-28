@@ -29,7 +29,7 @@ export function Toaster({ style, ...props }: ToasterProps) {
           success: "border-success/50! [&_[data-icon]]:text-success",
           error: "border-error/50! [&_[data-icon]]:text-error",
           warning: "border-warning/50! [&_[data-icon]]:text-warning",
-          info: "border-neon-blue/50! [&_[data-icon]]:text-neon-blue",
+          info: "border-info/50! [&_[data-icon]]:text-info",
         },
       }}
       {...props}

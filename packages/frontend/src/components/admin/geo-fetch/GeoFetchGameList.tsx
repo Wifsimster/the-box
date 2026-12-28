@@ -43,7 +43,7 @@ export const GeoFetchGameList = memo(function GeoFetchGameList({ onOpenGame }: P
 
   return (
     <div className="rounded-lg border border-border overflow-hidden">
-      <div className="hidden md:grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground border-b border-border bg-muted/40">
+      <div className="hidden md:grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 px-3 py-2 text-xs text-muted-foreground border-b border-border bg-muted/40">
         <div>{t('admin.geoFetch.cols.game', 'Jeu')}</div>
         <div>{t('admin.geoFetch.cols.status', 'Statut')}</div>
         <div>{t('admin.geoFetch.cols.zones', 'Zones')}</div>

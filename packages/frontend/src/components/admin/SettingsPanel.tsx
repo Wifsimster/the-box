@@ -56,7 +56,7 @@ export function SettingsPanel() {
         <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
           <div className="space-y-1.5 min-w-0">
             <CardTitle as="h2" className="flex items-center gap-2 text-base sm:text-lg">
-              <Settings className="size-4 text-neon-purple shrink-0" aria-hidden="true" />
+              <Settings className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
               {t('admin.appSettings.title')}
             </CardTitle>
             <CardDescription>{t('admin.appSettings.intro')}</CardDescription>

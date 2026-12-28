@@ -140,8 +140,6 @@ export function ResultCard() {
   if (!lastResult) return null
 
   const { isCorrect, correctGame, scoreEarned, timeTakenMs, userGuess, scoreBreakdown, matchPrecision } = lastResult
-  const maxScore = 200
-  const scorePercentage = (scoreEarned / maxScore) * 100
   const timeTakenSeconds = Math.round(timeTakenMs / 1000)
 
   const hasSkippedPositions = Object.values(positionStates).some(
@@ -168,25 +166,15 @@ export function ResultCard() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="absolute inset-0 z-40 flex overflow-y-auto overscroll-contain bg-background/90 backdrop-blur-lg px-4 py-6"
+      className="absolute inset-0 z-40 flex overflow-y-auto overscroll-contain bg-background/95 px-4 py-6"
     >
-      {isCorrect && (
-        <m.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="absolute inset-0 pointer-events-none"
-        >
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-72 sm:size-96 bg-success/20 rounded-full blur-3xl" />
-        </m.div>
-      )}
-
       <m.div
         role="dialog"
         aria-label={t('game.resultDialogLabel', 'Round result')}
-        initial={{ scale: 0.9, opacity: 0, y: 20 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
         className="relative m-auto max-w-sm w-full"
       >
         <div role="status" aria-live="polite" className="sr-only">
@@ -203,35 +191,18 @@ export function ResultCard() {
             } ${correctGame?.name ?? ''} +${scoreEarned}`,
           })}
         </div>
-        <Card
-          variant={isCorrect ? 'success' : 'error'}
-          className="relative border-2 p-(--card-padding) pt-6 shadow-overlay"
-        >
-        <m.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 bg-muted rounded-full text-xs font-medium text-muted-foreground border border-border tabular-nums"
-        >
-          {t('game.round')} {lastResult.position} / {totalScreenshots}
-        </m.div>
-
-        <m.div
-          initial={{ scale: 0.95, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.15, type: 'spring', stiffness: 400 }}
-          className="text-center mb-3 sm:mb-4"
-        >
-          <div
-            className={cn(
-              "inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold",
-              !isCorrect
-                ? "bg-error/20 text-foreground"
-                : matchPrecision === 'partial'
-                  ? "bg-score-mid/20 text-score-mid"
-                  : "bg-success/20 text-success"
-            )}
-          >
+        <Card className="p-(--card-padding)">
+          <div className="mb-4 flex items-center justify-between gap-3 text-sm">
+            <p
+              className={cn(
+                'inline-flex items-center gap-2 font-semibold',
+                !isCorrect
+                  ? 'text-foreground'
+                  : matchPrecision === 'partial'
+                    ? 'text-score-mid'
+                    : 'text-success',
+              )}
+            >
             {isCorrect ? (
               matchPrecision === 'partial' ? (
                 <>
@@ -250,15 +221,17 @@ export function ResultCard() {
                 {t('game.incorrect')}
               </>
             )}
+            </p>
+            <p className="shrink-0 tabular-nums text-muted-foreground">
+              {t('game.round')} {lastResult.position} / {totalScreenshots}
+            </p>
           </div>
-        </m.div>
 
         <ResultGameInfo game={correctGame} isCorrect={isCorrect} userGuess={userGuess} />
 
         <ResultScoreDisplay
           isCorrect={isCorrect}
           scoreEarned={scoreEarned}
-          scorePercentage={scorePercentage}
           timeTakenSeconds={timeTakenSeconds}
           timeDisplay={timeDisplay}
           scoreBreakdown={scoreBreakdown}
@@ -268,17 +241,16 @@ export function ResultCard() {
         <m.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
+          transition={{ delay: 0.15 }}
           className="flex flex-col items-center gap-2"
         >
           <Button
             ref={nextButtonRef}
-            variant="gaming"
             size="lg"
             onClick={() => void handleNext()}
             disabled={isEnding}
             aria-busy={isEnding}
-            className="w-full gap-2 font-bold"
+            className="w-full gap-2"
           >
             {(nextPosition !== null || !isSessionCompleted) ? (
               <>

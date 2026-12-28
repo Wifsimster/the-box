@@ -5,7 +5,6 @@ interface AnimatedProgressProps {
   value: number
   max?: number
   variant?: 'default' | 'success' | 'warning' | 'error'
-  showGlow?: boolean
   animated?: boolean
   showValue?: boolean
   size?: 'sm' | 'md' | 'lg'
@@ -13,17 +12,10 @@ interface AnimatedProgressProps {
 }
 
 const variantColors = {
-  default: 'from-neon-purple to-neon-pink',
-  success: 'from-success to-success/80',
-  warning: 'from-warning to-warning/80',
-  error: 'from-error to-error/80',
-}
-
-const variantGlows = {
-  default: 'var(--glow-md)',
-  success: 'var(--glow-success)',
-  warning: 'var(--glow-warning)',
-  error: 'var(--glow-error)',
+  default: 'bg-primary',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  error: 'bg-error',
 }
 
 const sizeClasses = {
@@ -36,26 +28,24 @@ export function AnimatedProgress({
   value,
   max = 100,
   variant = 'default',
-  showGlow = true,
   animated = true,
   showValue = false,
   size = 'md',
   className,
 }: AnimatedProgressProps) {
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100)
-  const isInProgress = percentage > 0 && percentage < 100
 
   return (
     <div className={cn('w-full', className)}>
       <div
         className={cn(
-          'relative w-full bg-on-scrim/10 rounded-full overflow-hidden',
+          'relative w-full bg-muted rounded-full overflow-hidden',
           sizeClasses[size]
         )}
       >
         <m.div
           className={cn(
-            'h-full rounded-full bg-linear-to-r',
+            'h-full rounded-full',
             variantColors[variant]
           )}
           initial={animated ? { width: 0 } : false}
@@ -64,26 +54,7 @@ export function AnimatedProgress({
             duration: animated ? 0.8 : 0,
             ease: [0.4, 0, 0.2, 1],
           }}
-          style={
-            showGlow
-              ? {
-                  boxShadow: variantGlows[variant],
-                }
-              : {}
-          }
         />
-        {animated && isInProgress && (
-          <m.div
-            className="absolute inset-0 bg-linear-to-r from-transparent via-on-scrim/20 to-transparent"
-            initial={{ x: '-100%' }}
-            animate={{ x: '100%' }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              ease: 'linear',
-            }}
-          />
-        )}
       </div>
       {showValue && (
         <div className="flex justify-end mt-1">

@@ -4,38 +4,36 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-(--duration-fast) ease-smooth disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-colors duration-(--duration-fast) ease-smooth disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-raised hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]",
+          "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-raised hover:bg-destructive/90 hover:scale-[1.02] active:scale-[0.98]",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-border bg-transparent hover:bg-muted hover:text-foreground hover:border-primary/30 hover:scale-[1.02] active:scale-[0.98]",
+          "border border-border bg-transparent hover:bg-muted hover:text-foreground hover:border-border-interactive",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-raised hover:bg-secondary/80 hover:scale-[1.02] active:scale-[0.98]",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
-          "hover:bg-muted hover:text-foreground active:scale-[0.98]",
+          "hover:bg-muted hover:text-foreground",
         link:
           "text-primary underline-offset-4 hover:underline",
-        gaming:
-          "bg-linear-to-r from-neon-purple to-neon-pink text-primary-foreground shadow-cta hover:shadow-[var(--glow-lg)] hover:scale-[1.03] active:scale-[0.98]",
         warning:
-          "text-warning bg-warning/10 border border-warning/30 hover:bg-warning/20 hover:scale-[1.02] active:scale-[0.98]",
+          "text-warning bg-warning/10 border border-warning/30 hover:bg-warning/20",
         hintUsed:
-          "border border-warning bg-warning/20 text-warning hover:bg-warning/30 hover:scale-[1.02] active:scale-[0.98]",
+          "border border-warning bg-warning/20 text-warning hover:bg-warning/30",
         hintFree:
-          "border border-success/50 bg-transparent hover:border-success hover:bg-muted hover:text-foreground hover:scale-[1.02] active:scale-[0.98]",
+          "border border-success/50 bg-transparent hover:border-success hover:bg-muted hover:text-foreground",
         ban:
-          "hover:bg-warning/20 hover:text-warning active:scale-[0.98]",
+          "hover:bg-warning/20 hover:text-warning",
         unban:
-          "hover:bg-success/20 hover:text-success active:scale-[0.98]",
+          "hover:bg-success/20 hover:text-success",
         dangerGhost:
-          "text-destructive hover:bg-destructive/20 hover:text-destructive active:scale-[0.98]",
+          "text-destructive hover:bg-destructive/20 hover:text-destructive",
         overlay:
-          "bg-background/60 text-foreground backdrop-blur-sm hover:bg-background/80 active:scale-[0.98]",
+          "bg-background/80 text-foreground hover:bg-background",
       },
       size: {
         default: "h-(--control-h) px-4 py-2",

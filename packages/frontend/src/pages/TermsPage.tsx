@@ -34,7 +34,7 @@ export default function TermsPage() {
             href={STUDIO.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-neon-pink"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary"
           >
             <ExternalLink className="size-4" aria-hidden="true" />
             {t('legal.studioWebsite')} — {STUDIO.domain}

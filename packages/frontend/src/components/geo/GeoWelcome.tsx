@@ -21,13 +21,9 @@ export function GeoWelcome({
     const { t } = useTranslation()
     return (
         <div className="relative size-full overflow-y-auto">
-            <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_0%,var(--tw-gradient-stops))] from-neon-purple/20 via-transparent to-transparent"
-            />
             <div className="relative mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-center gap-5 px-6 py-10 text-center">
-                <div className="rounded-full bg-neon-pink/10 p-4">
-                    <MapPin className="size-8 text-neon-pink" aria-hidden />
+                <div className="rounded-full bg-primary/10 p-4">
+                    <MapPin className="size-8 text-muted-foreground" aria-hidden />
                 </div>
                 <div className="space-y-2">
                     <h2 className="text-xl font-bold leading-tight sm:text-2xl">
@@ -43,10 +39,10 @@ export function GeoWelcome({
 
                 {pinsToday != null && pinsToday > 0 && (
                     <p
-                        className="inline-flex items-center gap-1.5 rounded-full bg-neon-pink/10 px-3 py-1 text-xs text-foreground"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs text-foreground"
                         aria-live="polite"
                     >
-                        <Sparkles className="size-3 text-neon-pink" aria-hidden />
+                        <Sparkles className="size-3 text-muted-foreground" aria-hidden />
                         {t('geo.play.welcome.pinsToday', {
                             defaultValue: '{{count}} pins dropped today by the community',
                             count: pinsToday,
@@ -110,21 +106,21 @@ function WelcomeAction({
             onClick={onClick}
             className={cn(
                 'group flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                 variant === 'primary' &&
-                    'gradient-gaming border-transparent text-primary-foreground hover:opacity-90',
+                    'bg-primary border-transparent text-primary-foreground hover:opacity-90',
                 variant === 'run' &&
-                    'border-neon-cyan/40 bg-card hover:border-neon-cyan/70',
+                    'border-info/40 bg-card hover:border-info/70',
                 variant === 'default' &&
-                    'border-border bg-card hover:border-neon-pink/60',
+                    'border-border bg-card hover:border-primary/50',
             )}
         >
             <span
                 className={cn(
                     'flex size-10 shrink-0 items-center justify-center rounded-full',
                     variant === 'primary' && 'bg-primary-foreground/15 text-primary-foreground',
-                    variant === 'run' && 'bg-neon-cyan/10 text-neon-cyan',
-                    variant === 'default' && 'bg-neon-pink/10 text-neon-pink',
+                    variant === 'run' && 'bg-info/10 text-info',
+                    variant === 'default' && 'bg-primary/10 text-primary',
                 )}
             >
                 <Icon className="size-5" aria-hidden />

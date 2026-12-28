@@ -14,7 +14,7 @@ export function OfflineIndicator() {
       aria-live="polite"
       className={cn(
         'fixed inset-x-0 top-0 z-[60] flex items-center justify-center gap-2 px-4 py-2 pt-[max(env(safe-area-inset-top),0.5rem)] text-xs sm:text-sm font-medium',
-        'bg-warning/15 text-warning border-b border-warning/40 backdrop-blur-md',
+        'bg-warning/15 text-warning border-b border-warning/40',
       )}
     >
       <WifiOff className="size-4" aria-hidden="true" />

@@ -13,7 +13,7 @@ import {
 const wrapButtonClass = 'h-auto min-h-(--control-h) whitespace-normal py-2 leading-tight'
 
 const checkboxClass =
-  'mt-0.5 size-5 shrink-0 rounded border-border bg-background/50 accent-neon-purple'
+  'mt-0.5 size-5 shrink-0 rounded border-border bg-background/50 accent-primary'
 
 export function ConsentBanner() {
   const shouldShow = useConsentStore(selectShouldShowConsentBanner)
@@ -58,18 +58,18 @@ function ConsentDialog() {
       aria-labelledby="consent-banner-title"
       aria-describedby="consent-banner-desc"
       className={cn(
-        'fixed inset-x-0 bottom-[var(--bottom-nav-space)] z-[45] border-t border-border bg-card/95 backdrop-blur-md',
+        'fixed inset-x-0 bottom-[var(--bottom-nav-space)] z-[45] border-t border-border bg-card',
         'motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-(--duration-normal)',
         'md:bottom-0 md:pb-[env(safe-area-inset-bottom)]',
       )}
     >
       <div className="mx-auto max-h-[calc(100dvh-var(--header-h)-var(--bottom-nav-space))] max-w-4xl overflow-y-auto overscroll-contain px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-start gap-3">
-          <Cookie className="mt-0.5 hidden size-5 shrink-0 text-neon-purple sm:block" aria-hidden="true" />
+          <Cookie className="mt-0.5 hidden size-5 shrink-0 text-muted-foreground sm:block" aria-hidden="true" />
           <div className="flex-1 space-y-3">
             <div className="space-y-1">
               <h2 id="consent-banner-title" className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <Cookie className="size-4 shrink-0 text-neon-purple sm:hidden" aria-hidden="true" />
+                <Cookie className="size-4 shrink-0 text-muted-foreground sm:hidden" aria-hidden="true" />
                 {t('consent.title')}
               </h2>
               <p id="consent-banner-desc" className="text-xs text-muted-foreground sm:text-sm">
@@ -77,7 +77,7 @@ function ConsentDialog() {
                 <span className="hidden sm:inline">{t('consent.description')}</span>{' '}
                 <Link
                   to={localizedPath('/privacy')}
-                  className="text-neon-purple underline underline-offset-2 sm:no-underline sm:hover:underline"
+                  className="text-primary underline underline-offset-2 sm:no-underline sm:hover:underline"
                 >
                   {t('consent.privacyLink')}
                 </Link>

@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react'
-import { m } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import { AlertCircle } from 'lucide-react'
-import { CubeBackground } from '@/components/backgrounds/CubeBackground'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
@@ -18,27 +16,21 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, subtitle, icon: Icon, iconClassName, footer, children }: AuthLayoutProps) {
   return (
     <>
-      <CubeBackground />
       <div className="relative z-10 flex min-h-[var(--page-h)] items-start justify-center px-4 py-6 sm:items-center sm:py-8">
-        <m.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="w-full max-w-md"
-        >
-          <Card className="bg-card/80 shadow-overlay backdrop-blur-xl">
-            <CardHeader className="items-center text-center">
+        <div className="w-full max-w-md">
+          <Card className="bg-card">
+            <CardHeader className="items-start">
               {Icon && (
                 <div
                   className={cn(
-                    'mb-2 inline-flex size-12 items-center justify-center rounded-full bg-neon-purple/15 text-neon-purple',
+                    'mb-2 inline-flex size-12 items-center justify-center rounded-lg bg-secondary text-foreground',
                     iconClassName,
                   )}
                 >
                   <Icon className="size-6" aria-hidden="true" />
                 </div>
               )}
-              <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{title}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{title}</h1>
               {subtitle && <p className="text-sm text-muted-foreground sm:text-base">{subtitle}</p>}
             </CardHeader>
             <CardContent className="space-y-5">
@@ -46,7 +38,7 @@ export function AuthLayout({ title, subtitle, icon: Icon, iconClassName, footer,
               {footer && <div className="text-center text-sm text-muted-foreground">{footer}</div>}
             </CardContent>
           </Card>
-        </m.div>
+        </div>
       </div>
     </>
   )

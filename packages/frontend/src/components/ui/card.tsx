@@ -1,15 +1,13 @@
 import * as React from "react"
-import { m } from "framer-motion"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const cardVariants = cva(
-  "rounded-xl border bg-card text-card-foreground shadow-raised",
+  "rounded-xl border bg-card text-card-foreground",
   {
     variants: {
       variant: {
         default: "border-border",
-        neon: "border-primary/40",
         success: "border-success/50",
         warning: "border-warning/50",
         error: "border-error/50",
@@ -41,7 +39,7 @@ function Card({
   if (interactive) {
     const { onClick, onMouseEnter, onMouseLeave, style, id } = props
     return (
-      <m.div
+      <div
         data-slot="card"
         data-variant={variant ?? "default"}
         id={id}
@@ -49,12 +47,10 @@ function Card({
         onClick={onClick}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
-        whileHover={{ boxShadow: "var(--glow-md)" }}
-        transition={{ duration: 0.2 }}
-        className={cn(classes, "cursor-pointer transition-colors")}
+        className={cn(classes, "cursor-pointer transition-colors hover:border-border-interactive")}
       >
         {children}
-      </m.div>
+      </div>
     )
   }
 

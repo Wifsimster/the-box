@@ -167,7 +167,7 @@ export function PasskeyManager({ isAnonymous }: { isAnonymous: boolean }) {
               >
                 {t('security.totp.cancel')}
               </Button>
-              <Button type="submit" variant="gaming" disabled={passkeyBusy}>
+              <Button type="submit" disabled={passkeyBusy}>
                 {passkeyBusy ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : (

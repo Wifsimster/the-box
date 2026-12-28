@@ -121,7 +121,7 @@ export function AgentKeysCard() {
         <Card className="border-border bg-card/50">
             <CardHeader>
                 <CardTitle as="h2" className="flex items-center gap-2 text-base">
-                    <KeyRound className="size-4 text-neon-pink" aria-hidden="true" />
+                    <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" />
                     <span>{t('admin.agentKeys.title')}</span>
                 </CardTitle>
                 <CardDescription className="text-xs sm:text-sm">

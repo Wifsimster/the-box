@@ -30,10 +30,10 @@ export function HomeSocialProof() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.3 }}
-      className="mt-4 flex justify-center"
+      className="mt-4"
     >
-      <span className="inline-flex items-center gap-2 rounded-full border border-neon-purple/30 bg-card/60 backdrop-blur-sm px-3 py-1.5 text-sm text-muted-foreground">
-        <Users className="size-4 text-neon-cyan" aria-hidden="true" />
+      <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+        <Users className="size-4 text-muted-foreground" aria-hidden="true" />
         {t('home.playersToday', { count, formatted })}
       </span>
     </m.div>

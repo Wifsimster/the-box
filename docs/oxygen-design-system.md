@@ -92,7 +92,6 @@ Tout design system a ses exceptions. Règle d'Oxygen : une exception documentée
 
 Chez nous :
 
-- Les composants dans `src/components/backgrounds/` ont légitimement besoin d'hex bruts (matériaux Three.js). La règle de lint les exclut — cette exclusion est la documentation.
 - Les inputs de recherche sans label visible sont autorisés quand (a) une icône loupe rend l'intention évidente, (b) `aria-label` est défini, (c) le composant est réutilisé via un pattern documenté.
 - Toute autre déviation doit être justifiée dans la description de la PR.
 

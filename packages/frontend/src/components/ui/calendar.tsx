@@ -55,9 +55,9 @@ function Calendar({
         range_start: "day-range-start",
         range_end: "day-range-end",
         selected: cn(
-          "bg-linear-to-r from-neon-purple to-neon-pink text-primary-foreground",
-          "hover:from-neon-purple hover:to-neon-pink hover:text-primary-foreground",
-          "focus:from-neon-purple focus:to-neon-pink focus:text-primary-foreground"
+          "bg-primary text-primary-foreground",
+          "hover:bg-primary/90 hover:text-primary-foreground",
+          "focus:bg-primary focus:text-primary-foreground"
         ),
         today: "bg-accent text-accent-foreground",
         outside:

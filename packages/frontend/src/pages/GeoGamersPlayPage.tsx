@@ -108,17 +108,17 @@ export default function GeoGamersPlayPage() {
         <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
             <header className="mb-4 flex items-center justify-between gap-2">
                 <h1 className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
-                    <MapPin className="size-6 text-neon-purple" aria-hidden />
+                    <MapPin className="size-6 text-muted-foreground" aria-hidden />
                     {t('common.geogamers')}
                 </h1>
                 <nav className="flex items-center gap-1">
-                    <Button asChild variant="ghost" className="px-3 text-neon-purple">
+                    <Button asChild variant="ghost" className="px-3 text-primary">
                         <Link to="party" aria-label={t('geogamersParty.title')}>
                             <Users aria-hidden />
                             <span className="hidden sm:inline">{t('geogamersParty.title')}</span>
                         </Link>
                     </Button>
-                    <Button asChild variant="ghost" className="px-3 text-neon-purple">
+                    <Button asChild variant="ghost" className="px-3 text-primary">
                         <Link to="../leaderboard">
                             <Trophy aria-hidden />
                             {t('geogamers.season.link')}
@@ -152,7 +152,7 @@ export default function GeoGamersPlayPage() {
                                     'flex h-7 items-center justify-center rounded-full px-2.5 text-xs font-semibold tabular-nums',
                                     i < run.attemptsUsed
                                         ? 'bg-muted text-muted-foreground line-through'
-                                        : 'bg-primary/20 text-neon-purple',
+                                        : 'bg-primary/20 text-primary',
                                 )}
                             >
                                 {pts}
@@ -193,7 +193,7 @@ export default function GeoGamersPlayPage() {
                             enterKeyHint="send"
                             className="flex-1"
                         />
-                        <Button type="submit" variant="gaming" disabled={submitting || !guessText.trim()}>
+                        <Button type="submit" disabled={submitting || !guessText.trim()}>
                             {t('geogamers.identify.submit')}
                         </Button>
                     </form>
@@ -205,7 +205,7 @@ export default function GeoGamersPlayPage() {
                                 variant="outline"
                                 disabled={submitting}
                                 onClick={() => void applyJoker()}
-                                className="border-neon-pink/50 text-neon-pink"
+                                className="border-primary/50 text-primary"
                             >
                                 <Sparkles aria-hidden /> {t('geogamers.joker.cta')}
                             </Button>
@@ -225,7 +225,7 @@ export default function GeoGamersPlayPage() {
                             <span className="text-sm text-muted-foreground">
                                 {t('geogamers.locate.banner')}{' '}
                             </span>
-                            <span className="font-semibold text-neon-purple">
+                            <span className="font-semibold text-primary">
                                 {run.game?.name}
                             </span>
                         </p>
@@ -235,9 +235,9 @@ export default function GeoGamersPlayPage() {
                                 onClick={() => setMapPickerOpen(true)}
                                 aria-label={t('geogamers.locate.changeMap')}
                                 title={t('geogamers.locate.changeMap')}
-                                className="mx-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium hover:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink sm:mx-0"
+                                className="mx-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:mx-0"
                             >
-                                <Map className="size-3.5 text-neon-purple" aria-hidden />
+                                <Map className="size-3.5 text-muted-foreground" aria-hidden />
                                 <span className="max-w-40 truncate">
                                     {selectedMap.region ??
                                         t('geo.daily.chooseMap.worldFallback', 'World map')}
@@ -262,10 +262,9 @@ export default function GeoGamersPlayPage() {
                         />
                     </div>
 
-                    <div className="sticky bottom-[var(--bottom-nav-space)] z-10 -mx-4 mt-4 bg-background/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+                    <div className="sticky bottom-[var(--bottom-nav-space)] z-10 -mx-4 mt-4 bg-background/90 px-4 py-3 sm:-mx-6 sm:px-6">
                         <Button
                             size="lg"
-                            variant="gaming"
                             className="w-full"
                             disabled={submitting || !pendingPin}
                             onClick={() => void submitLocation()}
@@ -299,10 +298,10 @@ export default function GeoGamersPlayPage() {
 
             {phase === 'result' && run && result && selectedMap && (
                 <section>
-                    <Card variant="neon" className="mb-4 text-center">
+                    <Card className="mb-4 text-center">
                         <CardContent className="pt-(--card-padding)">
                             <p className="text-sm text-muted-foreground">{run.game?.name}</p>
-                            <p className="my-2 text-4xl font-bold tabular-nums text-neon-purple">
+                            <p className="my-2 text-4xl font-bold tabular-nums text-foreground">
                                 {result.totalPoints}
                                 <span className="text-lg text-muted-foreground"> / 200</span>
                             </p>
@@ -314,7 +313,7 @@ export default function GeoGamersPlayPage() {
                             </p>
 
                             {isRealAccount && result.rank != null && (
-                                <p className="mt-3 text-sm text-neon-purple">
+                                <p className="mt-3 text-sm text-primary">
                                     {t('geogamers.result.rank', { rank: result.rank })}
                                 </p>
                             )}
@@ -327,10 +326,10 @@ export default function GeoGamersPlayPage() {
 
                             {!isRealAccount && result.ghostRank != null && (
                                 <div className="mt-4 rounded-lg bg-primary/15 p-3">
-                                    <p className="mb-2 text-sm text-neon-purple">
+                                    <p className="mb-2 text-sm text-primary">
                                         {t('geogamers.result.ghostRank', { rank: result.ghostRank })}
                                     </p>
-                                    <Button asChild variant="gaming" className="w-full sm:w-auto">
+                                    <Button asChild className="w-full sm:w-auto">
                                         <Link to={withRedirect('../register', pathname)}>
                                             {t('geogamers.result.claimCta')}
                                         </Link>

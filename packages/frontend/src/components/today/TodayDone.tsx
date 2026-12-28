@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CalendarDays, Clock, Crosshair, Flame, Gift, ListChecks, Sparkles, Trophy } from 'lucide-react'
-import { BoxMark } from '@/components/layout/BoxMark'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -71,26 +70,30 @@ export function TodayDone({ isGuest, streak }: TodayDoneProps) {
 
   return (
     <div className="container mx-auto flex max-w-xl flex-col gap-4 px-4 py-6 sm:py-10">
-      <Card variant="neon" className="group bg-card/80 text-center">
-        <CardContent className="space-y-4 pt-(--card-padding)">
-          <BoxMark className="mx-auto size-14" />
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-foreground">{t('today.doneTitle')}</h1>
+      <section className="space-y-5 pb-4">
+          <div>
+            <h1 className="text-base font-medium text-muted-foreground">{t('today.doneTitle')}</h1>
             {today ? (
-              <p className="flex items-center justify-center gap-2 text-base text-muted-foreground">
-                <Trophy className="size-4 text-neon-cyan" aria-hidden="true" />
-                <span className="font-semibold text-foreground">
-                  {t('today.doneScore', { score, found, total })}
-                </span>
-              </p>
+              <>
+                <p className="sr-only">{t('today.doneScore', { score, found, total })}</p>
+                <p
+                  aria-hidden="true"
+                  className="mt-1 text-6xl font-semibold leading-none tracking-tight tabular-nums sm:text-7xl"
+                >
+                  {score}
+                  <span className="ml-1.5 text-lg font-medium tracking-normal text-muted-foreground">
+                    pts · {found}/{total}
+                  </span>
+                </p>
+              </>
             ) : (
-              <Skeleton className="mx-auto h-5 w-48" variant="text" />
+              <Skeleton className="mt-2 h-14 w-48" variant="text" />
             )}
           </div>
 
           {streak !== null && streak > 0 && (
-            <p className="inline-flex items-center gap-2 rounded-full border border-neon-pink/40 px-3 py-1 text-sm font-semibold">
-              <Flame className="size-4 text-neon-pink" aria-hidden="true" />
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <Flame className="size-4 text-muted-foreground" aria-hidden="true" />
               {t('today.streak', { count: streak })}
             </p>
           )}
@@ -98,11 +101,11 @@ export function TodayDone({ isGuest, streak }: TodayDoneProps) {
           <div
             role="timer"
             aria-label={`${t('today.nextIn')} ${countdown}`}
-            className="flex items-center justify-center gap-2 border-t border-border pt-4"
+            className="flex items-center gap-2 border-t border-border pt-4"
           >
-            <Clock className="size-4 text-neon-pink" aria-hidden="true" />
+            <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
             <span className="text-sm text-muted-foreground">{t('today.nextIn')}</span>
-            <span className="font-mono text-lg font-semibold tabular-nums" aria-hidden="true">
+            <span className="text-lg font-semibold tabular-nums" aria-hidden="true">
               {countdown}
             </span>
           </div>
@@ -134,15 +137,14 @@ export function TodayDone({ isGuest, streak }: TodayDoneProps) {
               </Link>
             </Button>
           )}
-        </CardContent>
-      </Card>
+      </section>
 
       {isGuest && <GuestSaveCard rank={rank} totalPlayers={totalPlayers} />}
 
       {canClaim && !isGuest && (
         <Card>
           <CardContent className="flex items-center gap-3 pt-(--card-padding)">
-            <Gift className="size-5 shrink-0 text-neon-purple" aria-hidden="true" />
+            <Gift className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <p className="flex-1 text-sm">{t('today.rewardReady')}</p>
             <Button variant="outline" size="sm" onClick={openRewardModal}>
               {t('today.rewardCta')}
@@ -154,7 +156,7 @@ export function TodayDone({ isGuest, streak }: TodayDoneProps) {
       {yesterdayNext && (
         <Card data-testid="today-yesterday">
           <CardContent className="flex items-center gap-3 pt-(--card-padding)">
-            <CalendarDays className="size-5 shrink-0 text-neon-cyan" aria-hidden="true" />
+            <CalendarDays className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div className="flex-1">
               <h2 className="text-sm font-semibold">{t('today.yesterdayTitle')}</h2>
               <p className="text-sm text-muted-foreground">
@@ -178,18 +180,18 @@ export function TodayDone({ isGuest, streak }: TodayDoneProps) {
           {panoramaEnabled && (
             <Link
               to={localizedPath('/panorama')}
-              className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm transition-colors hover:border-border-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Crosshair className="size-5 shrink-0 text-neon-purple" aria-hidden="true" />
+              <Crosshair className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="flex-1 text-muted-foreground">{t('today.panoramaLine')}</span>
             </Link>
           )}
           {!isPremium && (
             <Link
               to={localizedPath('/premium')}
-              className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm transition-colors hover:border-border-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Sparkles className="size-5 shrink-0 text-neon-pink" aria-hidden="true" />
+              <Sparkles className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="flex-1 text-muted-foreground">{t('today.premiumLine')}</span>
             </Link>
           )}

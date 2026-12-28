@@ -56,7 +56,7 @@ export function HomeDailyCta({
 
   if (isLoading) {
     return (
-      <div aria-busy="true" className="flex flex-col items-center gap-3">
+      <div aria-busy="true" className="flex flex-col items-start gap-3">
         <Skeleton className="h-14 w-full rounded-lg sm:w-80" />
         <Skeleton className="h-4 w-56 max-w-full" variant="text" />
       </div>
@@ -70,15 +70,15 @@ export function HomeDailyCta({
         animate: { opacity: 1, scale: 1 },
         transition: { duration: 0.4, delay: 0.2 },
       })}
-      className="mx-auto flex w-full max-w-xl flex-col items-center gap-4"
+      className="flex w-full max-w-xl flex-col items-start gap-4"
     >
       {isTodayCompleted && (
-        <Card variant="neon" className="w-full bg-card/80 text-center backdrop-blur-sm">
+        <Card className="w-full">
           <CardContent className="space-y-3 pt-(--card-padding)">
             <p className="text-lg font-bold text-foreground sm:text-xl">{humorousMessage}</p>
-            <div className="flex items-center justify-center gap-4 text-sm sm:gap-6 sm:text-base">
+            <div className="flex items-center gap-4 text-sm sm:gap-6 sm:text-base">
               <div className="flex items-center gap-2">
-                <Trophy className="size-4 text-neon-cyan sm:size-5" aria-hidden="true" />
+                <Trophy className="size-4 text-muted-foreground sm:size-5" aria-hidden="true" />
                 <span className="font-semibold text-foreground">{todayScore} pts</span>
               </div>
               <div className="text-muted-foreground">
@@ -89,11 +89,11 @@ export function HomeDailyCta({
             <div
               role="timer"
               aria-label={`${t('home.nextDailyIn')} ${countdown}`}
-              className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-border pt-3"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-3"
             >
-              <Clock className="size-4 text-neon-pink" aria-hidden="true" />
+              <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
               <span className="text-sm text-muted-foreground">{t('home.nextDailyIn')}</span>
-              <span className="font-mono text-base font-semibold tabular-nums text-foreground" aria-hidden="true">
+              <span className="text-base font-semibold tabular-nums text-foreground" aria-hidden="true">
                 {countdown}
               </span>
             </div>
@@ -102,7 +102,7 @@ export function HomeDailyCta({
         </Card>
       )}
 
-      <div className="flex w-full flex-col items-center gap-3 sm:w-auto">
+      <div className="flex w-full flex-col items-start gap-3 sm:w-auto">
         {isTodayCompleted ? (
           <Button
             variant="outline"
@@ -115,7 +115,6 @@ export function HomeDailyCta({
           </Button>
         ) : (
           <Button
-            variant="gaming"
             size="xl"
             disabled={!isOnline}
             onClick={() => navigate(localizedPath('/'))}
@@ -126,13 +125,13 @@ export function HomeDailyCta({
           </Button>
         )}
         {!isTodayCompleted && !isOnline ? (
-          <p role="status" className="flex items-center gap-2 text-center text-sm text-warning">
+          <p role="status" className="flex items-center gap-2 text-sm text-warning">
             <WifiOff className="size-4 shrink-0" aria-hidden="true" />
             {t('home.offlineHint')}
           </p>
         ) : (
           !isTodayCompleted && !hasSession && (
-            <p className="text-center text-sm text-muted-foreground">{t('home.guestHint')}</p>
+            <p className="text-sm text-muted-foreground">{t('home.guestHint')}</p>
           )
         )}
       </div>
@@ -142,7 +141,7 @@ export function HomeDailyCta({
           type="button"
           onClick={() => navigate(localizedPath('/'))}
           disabled={!isOnline}
-          className="group mt-2 block w-full overflow-hidden rounded-xl border border-neon-purple/30 bg-card/60 text-left backdrop-blur-sm transition-colors hover:border-neon-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
+          className="group mt-2 block w-full overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
         >
           <div className="relative aspect-video w-full overflow-hidden bg-muted">
             <img
@@ -156,7 +155,7 @@ export function HomeDailyCta({
               className="size-full scale-110 object-cover blur-xl"
             />
             <div className="absolute inset-0 bg-linear-to-t from-scrim/75 via-scrim/10 to-transparent" />
-            <span className="absolute left-3 top-3 rounded bg-scrim/60 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-on-scrim">
+            <span className="absolute left-3 top-3 rounded bg-scrim/60 px-2 py-1 text-xs font-semibold text-on-scrim">
               {t('home.previewBadge')}
             </span>
             <div className="absolute inset-x-3 bottom-3">
@@ -168,7 +167,7 @@ export function HomeDailyCta({
       )}
 
       {yesterdayChallenge && !yesterdayChallenge.hasPlayed && (
-        <div className="mt-2 flex w-full flex-col items-center gap-2 text-center">
+        <div className="mt-2 flex w-full flex-col items-start gap-2">
           <p className="text-sm text-muted-foreground">{t('home.missedYesterday')}</p>
           <Button
             variant="outline"

@@ -30,14 +30,14 @@ function TopPlayerMeta({
         <span className="text-muted-foreground">
           {t('admin.analytics.completedSessions', { completed: row.completed })}
         </span>
-        <span className="font-semibold text-neon-cyan tabular-nums">{row.sessions}</span>
+        <span className="font-semibold text-info tabular-nums">{row.sessions}</span>
       </>
     )
   }
   return (
     <>
       <span className="text-muted-foreground">🔥 {row.currentStreak}</span>
-      <span className="font-semibold text-neon-pink tabular-nums">
+      <span className="font-semibold text-foreground tabular-nums">
         {numberFormat(row.totalScore, lang)}
       </span>
     </>
@@ -131,7 +131,7 @@ export function RecentlyActiveTable({
                       </span>
                     )}
                   </div>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums text-neon-cyan">
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-info">
                     {numberFormat(row.totalScore, lang)}
                   </span>
                 </div>
@@ -185,7 +185,7 @@ export function RecentlyActiveTable({
                     <td className="p-2 text-xs text-muted-foreground tabular-nums">
                       {formatRelative(row.lastPlayedAt, lang, never)}
                     </td>
-                    <td className="p-2 text-right text-xs tabular-nums font-semibold text-neon-cyan">
+                    <td className="p-2 text-right text-xs tabular-nums font-semibold text-info">
                       {numberFormat(row.totalScore, lang)}
                     </td>
                   </tr>

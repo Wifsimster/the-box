@@ -3,7 +3,6 @@ import { cn } from '@/lib/utils'
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg' | 'xl'
-  variant?: 'default' | 'minimal'
   className?: string
 }
 
@@ -16,54 +15,16 @@ const sizes = {
 
 export function LoadingSpinner({
   size = 'md',
-  variant = 'default',
   className,
 }: LoadingSpinnerProps) {
   const s = sizes[size]
 
-  if (variant === 'minimal') {
-    return (
-      <m.div
-        className={cn('rounded-full border-2 border-neon-purple/30 border-t-neon-purple', className)}
-        style={{ width: s, height: s }}
-        animate={{ rotate: 360 }}
-        transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-      />
-    )
-  }
-
   return (
-    <div
-      className={cn('relative', className)}
+    <m.div
+      className={cn('rounded-full border-2 border-border border-t-primary', className)}
       style={{ width: s, height: s }}
-    >
-      <m.div
-        className="absolute inset-0 rounded-full border-2 border-neon-purple/20"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-      />
-      <m.div
-        className="absolute inset-[2px] rounded-full border-2 border-transparent border-t-neon-purple/50 border-r-neon-pink/50"
-        animate={{ rotate: -360 }}
-        transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-      />
-      <m.div
-        className="absolute inset-1 rounded-full border-2 border-transparent border-t-neon-purple glow-sm"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
-      />
-      <m.div
-        className="absolute inset-[30%] rounded-full bg-neon-purple/30"
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.5, 0.8, 0.5],
-        }}
-        transition={{
-          duration: 1.5,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      />
-    </div>
+      animate={{ rotate: 360 }}
+      transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
+    />
   )
 }

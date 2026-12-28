@@ -98,7 +98,7 @@ export default function LoginPage() {
           {t('auth.noAccount')}{' '}
           <Link
             to={withRedirect(localizedPath('/register'), requestedRedirect)}
-            className="inline-flex min-h-11 items-center px-1 font-medium text-neon-purple transition-colors hover:text-neon-pink"
+            className="inline-flex min-h-11 items-center px-1 font-medium text-primary transition-colors hover:text-primary"
           >
             {t('auth.register')}
           </Link>
@@ -135,7 +135,7 @@ export default function LoginPage() {
             <Link
               to={localizedPath('/forgot-password')}
               state={prefillEmail ? { email: prefillEmail } : undefined}
-              className="-my-3 inline-flex min-h-11 items-center px-1 text-sm text-neon-purple transition-colors hover:text-neon-pink"
+              className="-my-3 inline-flex min-h-11 items-center px-1 text-sm text-primary transition-colors hover:text-primary"
             >
               {t('auth.forgotPassword')}
             </Link>
@@ -161,7 +161,6 @@ export default function LoginPage() {
 
         <Button
           type="submit"
-          variant="gaming"
           size="lg"
           className="w-full font-semibold"
           disabled={isLoading}
@@ -174,7 +173,7 @@ export default function LoginPage() {
           <>
             <div className="flex items-center gap-3" aria-hidden="true">
               <div className="h-px flex-1 bg-border" />
-              <span className="text-xs uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {t('auth.or')}
               </span>
               <div className="h-px flex-1 bg-border" />

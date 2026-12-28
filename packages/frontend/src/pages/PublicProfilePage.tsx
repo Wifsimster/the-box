@@ -121,7 +121,7 @@ export default function PublicProfilePage() {
           <p className="max-w-sm text-sm sm:text-base text-muted-foreground">
             {error ?? t('publicProfile.notFoundDescription')}
           </p>
-          <Button variant="gaming" size="lg" asChild className="mt-2 w-full sm:w-auto">
+          <Button size="lg" asChild className="mt-2 w-full sm:w-auto">
             <Link to={localizedPath('/')}>{t('common.home')}</Link>
           </Button>
         </div>
@@ -165,7 +165,7 @@ export default function PublicProfilePage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <Card variant="neon" className="bg-card/80 backdrop-blur-sm">
+        <Card className="bg-card">
           <CardContent className="space-y-6 pt-(--card-padding)">
             <header className="flex items-center gap-4">
               <AvatarFrame itemKey={profile.avatarFrame}>
@@ -177,7 +177,7 @@ export default function PublicProfilePage() {
                 </Avatar>
               </AvatarFrame>
               <div className="min-w-0 flex-1">
-                <h1 className="gradient-gaming-title wrap-break-word text-2xl sm:text-3xl font-bold">
+                <h1 className="wrap-break-word text-2xl sm:text-3xl font-bold">
                   {profile.displayName}
                 </h1>
                 <p className="truncate text-sm text-muted-foreground">@{profile.username}</p>
@@ -193,7 +193,7 @@ export default function PublicProfilePage() {
             </header>
 
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button variant="gaming" size="lg" asChild className="w-full sm:w-auto">
+              <Button size="lg" asChild className="w-full sm:w-auto">
                 <Link to={localizedPath('/play')}>
                   <Play aria-hidden="true" />
                   {t('history.empty.cta')}
@@ -209,7 +209,7 @@ export default function PublicProfilePage() {
               <StatTile icon={Trophy} iconClass="text-warning" label={t('publicProfile.totalScore')} value={profile.totalScore.toLocaleString(dateLocale)} />
               <StatTile icon={Flame} iconClass="text-score-low" label={t('publicProfile.currentStreak')} value={profile.currentStreak} />
               <StatTile icon={TrendingUp} iconClass="text-success" label={t('publicProfile.longestStreak')} value={profile.longestStreak} />
-              <StatTile icon={Gamepad2} iconClass="text-neon-cyan" label={t('publicProfile.gamesPlayed')} value={profile.gamesPlayed} />
+              <StatTile icon={Gamepad2} iconClass="text-muted-foreground" label={t('publicProfile.gamesPlayed')} value={profile.gamesPlayed} />
             </dl>
 
             {profile.badges.length > 0 && (

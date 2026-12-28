@@ -73,7 +73,7 @@ export function DatePicker({
               !value && "text-muted-foreground"
             )}
           >
-            <CalendarIcon className="size-4 text-neon-purple" />
+            <CalendarIcon className="size-4 text-muted-foreground" />
             {value ? format(value, formatStr, { locale }) : <span>{t("common.pickDate")}</span>}
           </Button>
         </PopoverTrigger>

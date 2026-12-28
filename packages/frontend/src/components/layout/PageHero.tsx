@@ -1,83 +1,31 @@
-import { m } from 'framer-motion'
-import type { LucideIcon } from 'lucide-react'
-import { CubeBackground } from '@/components/backgrounds/CubeBackground'
-import { GradientIcon } from '@/components/ui/gradient-icon'
+import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
+
+type PageWidth = 'narrow' | 'default' | 'wide'
 
 interface PageHeroProps {
-  icon?: LucideIcon
-  logo?: string
-  iconStyle?: 'gradient' | 'simple'
-  background?: 'cube' | 'none'
   title: string
   subtitle?: string
-  children?: React.ReactNode
+  width?: PageWidth
+  children?: ReactNode
 }
 
-export function PageHero({
-  icon: Icon,
-  logo,
-  iconStyle = 'gradient',
-  background = 'cube',
-  title,
-  subtitle,
-  children,
-}: PageHeroProps) {
+const widthClass: Record<PageWidth, string> = {
+  narrow: 'max-w-2xl',
+  default: 'max-w-4xl',
+  wide: 'max-w-6xl',
+}
+
+export function PageHero({ title, subtitle, width = 'default', children }: PageHeroProps) {
   return (
-    <>
-      {background === 'cube' && <CubeBackground />}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 md:py-12 relative z-10">
-        <m.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-6 sm:mb-8 md:mb-12"
-        >
-          {logo ? (
-            <m.img
-              src={logo}
-              alt=""
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="size-16 sm:size-20 md:size-24 mb-4 sm:mb-5 md:mb-6 mx-auto"
-            />
-          ) : Icon && iconStyle === 'simple' ? (
-            <m.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="inline-flex items-center justify-center size-16 sm:size-20 md:size-24 mb-4 sm:mb-5 md:mb-6"
-            >
-              <Icon className="size-10 sm:size-14 md:size-16 text-foreground" />
-            </m.div>
-          ) : Icon ? (
-            <m.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="mb-4 sm:mb-5 md:mb-6"
-            >
-              <GradientIcon
-                icon={<Icon className="size-8 sm:size-10 md:size-12 text-primary-foreground" />}
-                size="lg"
-                className="size-16 sm:size-20 md:size-24 sm:rounded-2xl"
-              />
-            </m.div>
-          ) : null}
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 px-2 sm:px-0 gradient-gaming-title">
-            {title}
-          </h1>
-
-          {subtitle && (
-            <p className="text-base sm:text-lg md:text-xl text-muted-foreground text-balance max-w-2xl mx-auto px-4 sm:px-6 md:px-0">
-              {subtitle}
-            </p>
-          )}
-        </m.div>
-
-        {children}
-      </div>
-    </>
+    <div className={cn('mx-auto w-full px-4 py-8 sm:px-6 sm:py-12', widthClass[width])}>
+      <header className="mb-6 sm:mb-8">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+        {subtitle && (
+          <p className="mt-2 max-w-2xl text-base text-muted-foreground sm:text-lg">{subtitle}</p>
+        )}
+      </header>
+      {children}
+    </div>
   )
 }

@@ -95,7 +95,6 @@ export function CompletionChoiceModal() {
           </Button>
           <Button
             onClick={handleContinuePlaying}
-            variant="gaming"
             size="lg"
             disabled={isEnding}
             className="w-full sm:w-auto"

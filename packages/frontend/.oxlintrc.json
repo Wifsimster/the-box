@@ -187,14 +187,6 @@
       "jsPlugins": [
         "./eslint-local/design-tokens-plugin.js"
       ]
-    },
-    {
-      "files": [
-        "src/components/backgrounds/**"
-      ],
-      "rules": {
-        "design-tokens/no-raw-design-tokens": "off"
-      }
     }
   ]
 }

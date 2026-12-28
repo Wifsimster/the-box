@@ -23,8 +23,8 @@ const STAGE_META: Record<
   { Icon: typeof Clock; color: string; labelKey: string; fallback: string }
 > = {
   queued: { Icon: Clock, color: 'text-muted-foreground', labelKey: 'admin.geoFetch.stages.queued', fallback: 'En attente' },
-  fetching_map: { Icon: Loader2, color: 'text-neon-purple', labelKey: 'admin.geoFetch.stages.fetching_map', fallback: 'Recherche carte' },
-  fetching_candidates: { Icon: Loader2, color: 'text-neon-purple', labelKey: 'admin.geoFetch.stages.fetching_candidates', fallback: 'Recherche images' },
+  fetching_map: { Icon: Loader2, color: 'text-primary', labelKey: 'admin.geoFetch.stages.fetching_map', fallback: 'Recherche carte' },
+  fetching_candidates: { Icon: Loader2, color: 'text-primary', labelKey: 'admin.geoFetch.stages.fetching_candidates', fallback: 'Recherche images' },
   awaiting_curation: { Icon: AlertTriangle, color: 'text-warning', labelKey: 'admin.geoFetch.stages.awaiting_curation', fallback: 'À valider' },
   ready: { Icon: CheckCircle2, color: 'text-success', labelKey: 'admin.geoFetch.stages.ready', fallback: 'Prêt' },
   blocked: { Icon: XCircle, color: 'text-destructive', labelKey: 'admin.geoFetch.stages.blocked', fallback: 'Bloqué' },

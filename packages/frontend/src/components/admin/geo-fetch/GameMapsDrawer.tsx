@@ -121,7 +121,7 @@ export function GameMapsDrawer({ gameId, onClose }: Props) {
                       key={map.id}
                       className={`rounded-md border overflow-hidden ${
                         map.isSelected
-                          ? 'border-neon-purple ring-1 ring-neon-purple/50'
+                          ? 'border-primary ring-1 ring-primary/50'
                           : 'border-border'
                       }`}
                     >
@@ -133,7 +133,7 @@ export function GameMapsDrawer({ gameId, onClose }: Props) {
                           loading="lazy"
                         />
                         {map.isSelected && (
-                          <div className="absolute top-1 left-1 bg-neon-purple/90 rounded p-1">
+                          <div className="absolute top-1 left-1 bg-primary/90 rounded p-1">
                             <Star className="size-3 text-primary-foreground fill-current" aria-hidden="true" />
                           </div>
                         )}

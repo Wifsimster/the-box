@@ -41,7 +41,7 @@ export function LegalDocument({
   }).format(new Date(lastUpdated))
 
   return (
-    <ContentPage icon={icon} title={title} subtitle={intro}>
+    <ContentPage title={title} subtitle={intro}>
       <p className="text-center text-sm text-muted-foreground">
         {lastUpdatedLabel}: <time dateTime={lastUpdated}>{formattedDate}</time>
       </p>

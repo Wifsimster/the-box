@@ -225,8 +225,8 @@ function GameCard({
             className={cn(
                 'group relative w-full overflow-hidden rounded-lg border bg-card text-left transition',
                 selected
-                    ? 'border-neon-pink ring-2 ring-neon-pink/60'
-                    : 'border-border hover:border-neon-pink/60',
+                    ? 'border-primary ring-2 ring-primary/60'
+                    : 'border-border hover:border-primary/50',
                 ignored && 'opacity-60',
             )}
         >
@@ -238,11 +238,11 @@ function GameCard({
                 tabIndex={tabIndex}
                 onKeyDown={onKeyDown}
                 onClick={onSelect}
-                className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
                 {newCount > 0 && !completed && !ignored && (
                     <span
-                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-neon-pink px-2 py-0.5 text-xs font-semibold text-primary-foreground shadow-overlay"
+                        className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground shadow-overlay"
                         aria-label={t('geo.play.newCaptures', '{{count}} new screenshots to guess', {
                             count: newCount,
                         })}
@@ -312,7 +312,7 @@ function GameCard({
                             <div
                                 className={cn(
                                     'h-full rounded-full',
-                                    completed ? 'bg-success' : 'bg-neon-cyan',
+                                    completed ? 'bg-success' : 'bg-info',
                                 )}
                                 style={{
                                     width: `${Math.min(100, (played / game.screenshotCount) * 100)}%`,
@@ -329,7 +329,7 @@ function GameCard({
                         e.stopPropagation()
                         onToggleIgnore()
                     }}
-                    className="absolute right-1 top-1 z-10 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-on-scrim/20 bg-scrim/60 px-3 text-xs text-on-scrim/90 backdrop-blur hover:border-neon-pink/60 hover:text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink"
+                    className="absolute right-1 top-1 z-10 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-on-scrim/20 bg-scrim/60 px-3 text-xs text-on-scrim/90 backdrop-blur hover:border-primary/50 hover:text-on-scrim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label={
                         ignored
                             ? t('geo.play.unmarkIgnored', 'Restore this game')

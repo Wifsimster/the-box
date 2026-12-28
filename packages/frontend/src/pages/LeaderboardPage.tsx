@@ -355,14 +355,12 @@ export default function LeaderboardPage() {
 
   return (
     <PageHero
-      icon={Trophy}
-      iconStyle="simple"
       title={t('leaderboard.title')}
       subtitle={t('leaderboard.subtitle')}
     >
-      <div className="max-w-4xl mx-auto">
+      <div>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full mb-6">
+          <TabsList className="mb-4">
             {visibleLeaderboardTabs(activeTab).map((tab) => {
               const { icon: Icon, label } = TAB_TRIGGERS[tab]
               return (
@@ -390,7 +388,7 @@ export default function LeaderboardPage() {
               }
               emptyAction={
                 isToday(selectedDate) ? (
-                  <Button asChild variant="gaming" size="lg" className="w-full sm:w-auto">
+                  <Button asChild size="lg" className="w-full sm:w-auto">
                     <Link to={localizedPath('/')}>
                       <Play aria-hidden="true" />
                       {t('history.empty.cta')}
@@ -407,7 +405,7 @@ export default function LeaderboardPage() {
           </TabsContent>
 
           <TabsContent value="monthly">
-            <div className="flex justify-center mb-4">
+            <div className="mb-4 flex">
               <ToggleGroup
                 type="single"
                 value={monthlyView}

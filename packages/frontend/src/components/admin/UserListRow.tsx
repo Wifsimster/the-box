@@ -76,7 +76,7 @@ function RowActions({
               aria-label={t('admin.users.revokePremium')}
               className="hover:text-warning"
             >
-              <Crown className="size-4 text-neon-pink" />
+              <Crown className="size-4 text-muted-foreground" />
             </Button>,
           )}
         </Tooltip>
@@ -88,7 +88,7 @@ function RowActions({
               size="icon"
               onClick={() => onAction('grant', user)}
               aria-label={t('admin.users.grantPremium')}
-              className="hover:text-neon-pink"
+              className="hover:text-primary"
             >
               <Crown className="size-4" />
             </Button>,

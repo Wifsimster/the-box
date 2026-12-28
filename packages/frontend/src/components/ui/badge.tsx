@@ -19,7 +19,7 @@ const badgeVariants = cva(
         warning:
           "border-warning/30 bg-warning/20 text-warning",
         info:
-          "border-neon-blue/50 bg-neon-blue/10 text-foreground",
+          "border-info/50 bg-info/10 text-foreground",
         admin:
           "border-destructive bg-transparent text-destructive rounded-md",
       },

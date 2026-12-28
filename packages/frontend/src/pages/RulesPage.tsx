@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, BookOpen, Check, Eye, Keyboard, Trophy, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Check, Eye, Keyboard, Trophy, X, type LucideIcon } from 'lucide-react'
 import { ContentPage } from '@/components/content/ContentPage'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -96,8 +96,8 @@ export default function RulesPage() {
   const { localizedPath } = useLocalizedPath()
 
   return (
-    <ContentPage icon={BookOpen} title={t('legal.rulesTitle')} subtitle={t('legal.rulesIntro')}>
-      <Card variant="neon">
+    <ContentPage title={t('legal.rulesTitle')} subtitle={t('legal.rulesIntro')}>
+      <Card>
         <CardHeader>
           <h2 className="text-lg font-semibold leading-none tracking-tight text-foreground">
             {t('game.rules.title')}
@@ -120,7 +120,7 @@ export default function RulesPage() {
               </li>
             ))}
           </ol>
-          <Button asChild variant="gaming" size="lg" className="w-full sm:w-auto">
+          <Button asChild size="lg" className="w-full sm:w-auto">
             <Link to={localizedPath('/play')}>{t('nav.tabs.play')}</Link>
           </Button>
         </CardContent>
@@ -157,7 +157,7 @@ export default function RulesPage() {
           <Section id="rules-matching" title={t('legal.rulesMatchingTitle')}>
             <p>{t('legal.rulesMatchingIntro')}</p>
             <p
-              className="flex flex-wrap items-center gap-x-2 pt-2 text-xs font-medium uppercase tracking-wide"
+              className="flex flex-wrap items-center gap-x-2 pt-2 text-xs font-medium"
               aria-hidden="true"
             >
               <span>{t('legal.rulesMatchingExampleHeader')}</span>

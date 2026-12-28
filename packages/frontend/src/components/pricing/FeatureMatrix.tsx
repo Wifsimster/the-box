@@ -36,7 +36,7 @@ function FeatureCell({ on, label }: { on: boolean; label: string }) {
 export function FeatureMatrix() {
   const { t } = useTranslation()
   return (
-    <Card className="mx-auto max-w-3xl overflow-hidden">
+    <Card className="max-w-3xl overflow-hidden">
       <CardHeader>
         <h2 className="text-xl font-semibold sm:text-2xl">{t('pricing.features.title')}</h2>
       </CardHeader>
@@ -49,7 +49,7 @@ export function FeatureMatrix() {
             <th scope="col" className="w-20 px-2 py-2 text-center font-medium text-muted-foreground sm:w-28">
               {t('pricing.features.free')}
             </th>
-            <th scope="col" className="w-20 px-2 py-2 text-center font-medium text-neon-pink sm:w-28">
+            <th scope="col" className="w-20 px-2 py-2 text-center font-medium text-primary sm:w-28">
               {t('pricing.features.premium')}
             </th>
           </tr>

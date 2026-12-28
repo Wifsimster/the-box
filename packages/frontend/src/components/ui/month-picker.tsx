@@ -118,7 +118,7 @@ export function MonthPicker({
               !value && "text-muted-foreground"
             )}
           >
-            <CalendarDays className="size-4 text-neon-purple" />
+            <CalendarDays className="size-4 text-muted-foreground" />
             {value ? format(value, "MMMM yyyy", { locale }) : <span>{t("common.pickMonth")}</span>}
           </Button>
         </PopoverTrigger>

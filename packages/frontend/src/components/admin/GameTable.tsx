@@ -153,7 +153,7 @@ export function GameTable({
                   onClick={() => onEdit(game)}
                   title={t('admin.games.editGame')}
                   aria-label={`${t('admin.games.editGame')} : ${game.name}`}
-                  className="hover:bg-neon-blue/20 hover:text-neon-blue/70"
+                  className="hover:bg-info/20 hover:text-primary"
                 >
                   <Pencil className="size-4" />
                 </Button>
@@ -247,7 +247,7 @@ export function GameTable({
                           onClick={() => onEdit(game)}
                           title={t('admin.games.editGame')}
                   aria-label={`${t('admin.games.editGame')} : ${game.name}`}
-                          className="hover:bg-neon-blue/20 hover:text-neon-blue/70"
+                          className="hover:bg-info/20 hover:text-primary"
                         >
                           <Pencil className="size-4" />
                         </Button>

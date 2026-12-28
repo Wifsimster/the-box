@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { m, type MotionProps } from 'framer-motion'
-import { lazy, Suspense, useEffect, useReducer, useState, useMemo } from 'react'
+import { useEffect, useReducer, useState, useMemo } from 'react'
 import { useLocalizedPath } from '@/hooks/useLocalizedPath'
 import { useOnline } from '@/hooks/useOnline'
 import { useSession } from '@/lib/auth-client'
@@ -16,40 +16,6 @@ import { HomePremiumTeaser } from '@/components/home/HomePremiumTeaser'
 import { HomeSocialProof } from '@/components/home/HomeSocialProof'
 import { useBillingStore } from '@/stores/billingStore'
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe'
-
-const CubeBackground = lazy(() =>
-  import('@/components/backgrounds/CubeBackground').then((mod) => ({ default: mod.CubeBackground })),
-)
-
-function prefersLiteBackground(): boolean {
-  if (typeof navigator === 'undefined') return true
-  const nav = navigator as Navigator & {
-    connection?: { saveData?: boolean }
-    deviceMemory?: number
-  }
-  if (nav.connection?.saveData) return true
-  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) return true
-  if (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4) return true
-  return false
-}
-
-function useIdleReady(enabled: boolean): boolean {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    if (!enabled) return
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
-      cancelIdleCallback?: (id: number) => void
-    }
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setReady(true), { timeout: 2000 })
-      return () => w.cancelIdleCallback?.(id)
-    }
-    const id = window.setTimeout(() => setReady(true), 800)
-    return () => window.clearTimeout(id)
-  }, [enabled])
-  return enabled && ready
-}
 
 interface YesterdayChallenge {
   challengeId: number
@@ -150,8 +116,6 @@ export default function HomePage() {
   }, [billingPrices, i18n.language])
 
   const reducedMotion = useReducedMotionSafe()
-  const [liteBackground] = useState(prefersLiteBackground)
-  const showCubeBackground = useIdleReady(!reducedMotion && !liteBackground)
 
   const motionProps = (props: MotionProps): MotionProps => (reducedMotion ? {} : props)
 
@@ -214,39 +178,24 @@ export default function HomePage() {
 
   return (
     <>
-      {showCubeBackground ? (
-        <Suspense fallback={null}>
-          <CubeBackground />
-        </Suspense>
-      ) : (
-        <div className="fixed inset-0 z-0 bg-background" aria-hidden="true" />
-      )}
       <WelcomeModal />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 md:py-12 relative z-10 space-y-8 md:space-y-12">
+      <div className="mx-auto w-full max-w-4xl space-y-12 px-4 py-8 sm:px-6 sm:py-12 md:space-y-16">
         <m.div
           {...motionProps({
-            initial: { opacity: 0, y: 20 },
-            animate: { opacity: 1, y: 0 },
-            transition: { duration: 0.5 },
+            initial: { opacity: 0 },
+            animate: { opacity: 1 },
+            transition: { duration: 0.3 },
           })}
-          className="text-center"
         >
-          <m.div
-            {...motionProps({
-              initial: { scale: 0.8 },
-              animate: { scale: 1 },
-              transition: { duration: 0.5, delay: 0.2 },
-            })}
-            className="group size-14 sm:size-20 md:size-24 mb-3 sm:mb-5 md:mb-6 mx-auto"
-          >
+          <div className="group mb-4 size-12 sm:mb-6 sm:size-16">
             <BoxMark open={!isTodayCompleted} className="size-full" />
-          </m.div>
+          </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-2 sm:mb-4 gradient-gaming-title">
+          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
             {t('home.headline')}
           </h1>
 
-          <p className="text-base md:text-lg lg:text-xl text-muted-foreground text-balance max-w-2xl mx-auto">
+          <p className="mt-3 max-w-2xl text-base text-muted-foreground sm:text-lg">
             {t('home.subtitle')}
           </p>
 

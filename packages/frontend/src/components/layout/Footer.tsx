@@ -12,7 +12,7 @@ const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'd
 const buildTime = typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : null
 
 const footerLinkClass =
-  'inline-flex min-h-11 items-center px-1 text-muted-foreground transition-colors hover:text-neon-purple'
+  'inline-flex min-h-11 items-center px-1 text-muted-foreground transition-colors hover:text-primary'
 
 export function Footer() {
   const { t } = useTranslation()
@@ -91,7 +91,7 @@ export function Footer() {
             <button
               type="button"
               onClick={openChangelog}
-              className="inline-flex min-h-11 items-center px-2 align-middle underline-offset-2 transition-colors hover:text-neon-purple hover:underline"
+              className="inline-flex min-h-11 items-center px-2 align-middle underline-offset-2 transition-colors hover:text-primary hover:underline"
               title={t('changelog.openTitle')}
             >
               v{appVersion}
@@ -111,7 +111,7 @@ export function Footer() {
           href={STUDIO.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline-offset-2 transition-colors hover:text-neon-purple hover:underline"
+          className="underline-offset-2 transition-colors hover:text-primary hover:underline"
         >
           {STUDIO.name}
         </a>

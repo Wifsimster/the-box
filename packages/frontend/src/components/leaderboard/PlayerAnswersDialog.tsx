@@ -65,7 +65,7 @@ export function PlayerAnswersDialog({
                 <AvatarFrame itemKey={selectedPlayer.avatarFrame}>
                   <Avatar className="size-8 shrink-0">
                     <AvatarImage src={selectedPlayer.avatarUrl} alt="" />
-                    <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink text-sm font-bold text-primary-foreground">
+                    <AvatarFallback className="bg-secondary text-sm font-bold text-foreground">
                       {selectedPlayer.displayName[0]}
                     </AvatarFallback>
                   </Avatar>
@@ -107,7 +107,6 @@ export function PlayerAnswersDialog({
             shareEnabled={isOwn}
             reducedMotion={reducedMotion}
             density="compact"
-            bare
           />
         )}
       </ResponsiveDialogContent>

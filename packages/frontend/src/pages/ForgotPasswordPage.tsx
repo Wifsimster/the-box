@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
         }
       >
         <div className="space-y-3">
-          <Button variant="gaming" size="lg" className="w-full" asChild>
+          <Button size="lg" className="w-full" asChild>
             <Link to={localizedPath('/login')}>
               <ArrowLeft className="size-4" aria-hidden="true" />
               {t('auth.backToLogin')}
@@ -114,7 +114,7 @@ export default function ForgotPasswordPage() {
           {t('auth.rememberPassword')}{' '}
           <Link
             to={localizedPath('/login')}
-            className="inline-flex min-h-11 items-center px-1 font-medium text-neon-purple transition-colors hover:text-neon-pink"
+            className="inline-flex min-h-11 items-center px-1 font-medium text-primary transition-colors hover:text-primary"
           >
             {t('auth.login')}
           </Link>
@@ -155,7 +155,6 @@ export default function ForgotPasswordPage() {
 
           <Button
             type="submit"
-            variant="gaming"
             size="lg"
             className="w-full font-semibold"
             disabled={isLoading}

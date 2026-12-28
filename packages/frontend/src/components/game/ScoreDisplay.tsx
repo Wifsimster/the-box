@@ -8,7 +8,7 @@ export function ScoreDisplay() {
 
   return (
     <div className="flex flex-col items-center">
-      <span className="text-xs font-medium text-muted-foreground uppercase tracking-widest">
+      <span className="text-xs font-medium text-muted-foreground">
         {t('game.score')}
       </span>
       <AnimatePresence mode="popLayout">

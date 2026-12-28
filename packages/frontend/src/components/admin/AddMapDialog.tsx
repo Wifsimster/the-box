@@ -42,7 +42,7 @@ export function AddMapDialog({
             <ResponsiveDialogContent className="sm:max-w-lg">
                 <ResponsiveDialogHeader className="pr-10">
                     <ResponsiveDialogTitle className="flex items-center justify-center gap-2 text-base sm:justify-start">
-                        <Sparkles className="size-4 text-neon-pink" aria-hidden />
+                        <Sparkles className="size-4 text-muted-foreground" aria-hidden />
                         {t('admin.geo.addMap.title', { name: game.name })}
                     </ResponsiveDialogTitle>
                     <ResponsiveDialogDescription className="text-sm">

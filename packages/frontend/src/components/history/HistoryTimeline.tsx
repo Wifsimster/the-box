@@ -117,13 +117,13 @@ export function HistoryTimeline({
               className="group flex items-center gap-3 rounded-lg bg-secondary/50 p-3 no-underline transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-4 sm:p-4"
             >
               <div
-                className={`flex size-10 shrink-0 items-center justify-center rounded-full ${isCompleted ? 'bg-success/15' : 'bg-neon-blue/15'}`}
+                className={`flex size-10 shrink-0 items-center justify-center rounded-full ${isCompleted ? 'bg-success/15' : 'bg-info/15'}`}
                 aria-hidden="true"
               >
                 {isCompleted ? (
                   <CheckCircle2 className="size-5 text-success" />
                 ) : (
-                  <Clock className="size-5 text-neon-blue" />
+                  <Clock className="size-5 text-muted-foreground" />
                 )}
               </div>
 
@@ -142,7 +142,7 @@ export function HistoryTimeline({
                     </span>
                   </p>
                 ) : (
-                  <p className="text-xs sm:text-sm font-medium text-neon-blue">{t('history.inProgress')}</p>
+                  <p className="text-xs sm:text-sm font-medium text-info">{t('history.inProgress')}</p>
                 )}
               </div>
 

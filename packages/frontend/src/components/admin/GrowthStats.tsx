@@ -97,7 +97,7 @@ export function GrowthStats() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl sm:text-3xl font-bold gradient-gaming bg-clip-text text-transparent">
+            <div className="text-2xl sm:text-3xl font-bold text-foreground">
               {stats.referrals.claimedTotal}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -114,7 +114,7 @@ export function GrowthStats() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl sm:text-3xl font-bold text-neon-cyan">
+            <div className="text-2xl sm:text-3xl font-bold text-info">
               {stats.consent.ratePercent}%
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -134,7 +134,7 @@ export function GrowthStats() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl sm:text-3xl font-bold text-neon-pink">
+            <div className="text-2xl sm:text-3xl font-bold text-foreground">
               {stats.streakRiskEmail.sentLast24h}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -165,7 +165,7 @@ export function GrowthStats() {
                     <span className="text-muted-foreground font-mono w-6 shrink-0 text-center">#{index + 1}</span>
                     <span className="truncate font-medium">{row.displayName}</span>
                   </span>
-                  <span className="shrink-0 font-semibold tabular-nums text-neon-cyan">{row.count}</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-info">{row.count}</span>
                 </li>
               ))}
             </ol>

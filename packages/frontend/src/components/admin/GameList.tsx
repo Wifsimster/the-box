@@ -186,7 +186,7 @@ export function GameList() {
   const totalPages = Math.ceil(gamesPagination.total / gamesPagination.limit)
 
   return (
-    <Card className="bg-card/50 backdrop-blur-sm">
+    <Card className="bg-card">
       <CardHeader className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 space-y-0">
         <CardTitle as="h2" className="flex items-center gap-2 min-w-0 text-base sm:text-lg">
           <span className="truncate">{t('admin.games.title')}</span>
@@ -196,7 +196,7 @@ export function GameList() {
             </span>
           )}
         </CardTitle>
-        <Button variant="gaming" onClick={() => dispatchDialog({ type: 'openCreate' })} className="w-full sm:w-auto shrink-0">
+        <Button onClick={() => dispatchDialog({ type: 'openCreate' })} className="w-full sm:w-auto shrink-0">
           <Plus className="size-4" />
           {t('admin.games.addGame')}
         </Button>

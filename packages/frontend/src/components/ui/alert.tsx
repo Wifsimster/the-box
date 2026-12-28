@@ -17,9 +17,7 @@ const alertVariants = cva(
         success:
           "border-success/30 bg-success/10 text-success [&>svg]:text-success",
         info:
-          "border-neon-blue/40 bg-neon-blue/10 text-foreground [&>svg]:text-neon-blue",
-        neon:
-          "border-neon-pink/30 bg-linear-to-r from-neon-pink/10 via-neon-purple/10 to-transparent text-foreground [&>svg]:text-neon-pink",
+          "border-info/40 bg-info/10 text-foreground [&>svg]:text-info",
       },
     },
     defaultVariants: {

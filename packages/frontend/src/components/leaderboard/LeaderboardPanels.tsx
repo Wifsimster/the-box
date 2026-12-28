@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { m } from 'framer-motion'
 import type { Locale } from 'date-fns'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Trophy, Medal, Award, Images, Timer, ChevronRight, Users, RefreshCw, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -50,13 +49,6 @@ export interface AchievementLeaderboardEntry {
   achievementCount: number
 }
 
-const PODIUM_HEIGHTS = ['h-16 sm:h-24', 'h-24 sm:h-32', 'h-12 sm:h-20']
-const PODIUM_COLORS = [
-  'from-medal-silver to-medal-silver/80',
-  'from-medal-gold to-medal-gold/80',
-  'from-medal-bronze to-medal-bronze/80',
-]
-
 const rowDomId = (userId: string) => `leaderboard-row-${userId}`
 
 function RankCell({ rank }: { rank: number }) {
@@ -94,7 +86,7 @@ function PlayerAvatar({
     <AvatarFrame itemKey={frame}>
       <Avatar className={cn('size-10 shrink-0', className)}>
         <AvatarImage src={src ?? undefined} alt="" />
-        <AvatarFallback className="bg-linear-to-br from-neon-purple to-neon-pink font-bold text-primary-foreground">
+        <AvatarFallback className="bg-secondary font-bold text-foreground">
           {name[0]?.toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -159,7 +151,7 @@ function LeaderboardList({
   const reducedMotion = useReducedMotionSafe()
 
   return (
-    <ol className="space-y-2 list-none">
+    <ol className="list-none divide-y divide-border">
       {rows.map((row, index) => {
         const isMe = !!currentUserId && row.userId === currentUserId
         const actionLabel = row.actionLabel
@@ -183,7 +175,7 @@ function LeaderboardList({
               </div>
             </div>
             <div className="shrink-0 text-right">
-              <div className="font-bold text-primary tabular-nums">{row.score.toLocaleString(i18n.language)}</div>
+              <div className="text-lg font-semibold tabular-nums">{row.score.toLocaleString(i18n.language)}</div>
               {row.scoreSuffix && (
                 <div className="text-xs text-muted-foreground">{row.scoreSuffix}</div>
               )}
@@ -197,8 +189,8 @@ function LeaderboardList({
           </>
         )
         const rowClass = cn(
-          'flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors',
-          isMe ? 'bg-primary/10 ring-1 ring-primary/40' : 'bg-secondary/50',
+          'flex w-full items-center gap-3 px-2 py-3 text-left transition-colors sm:px-3',
+          isMe && 'bg-primary/10',
         )
 
         return (
@@ -217,7 +209,7 @@ function LeaderboardList({
                 onClick={() => onRowClick(index)}
                 className={cn(
                   rowClass,
-                  'min-h-14 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'min-h-14 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                 )}
               >
                 {content}
@@ -241,39 +233,23 @@ interface PodiumData {
   scoreText: string
 }
 
+const PODIUM_ACCENT = ['border-t-medal-gold', 'border-t-medal-silver', 'border-t-medal-bronze']
+
 function Podium({ entries }: { entries: PodiumData[] }) {
-  const reducedMotion = useReducedMotionSafe()
   if (entries.length < 3) return null
   return (
-    <div className="flex items-end justify-center gap-2 sm:gap-4 mb-6 sm:mb-8" aria-hidden="true">
-      {[entries[1], entries[0], entries[2]].map((entry, displayIndex) => (
-        <m.div
-          key={entry.key}
-          initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: displayIndex * 0.1 }}
-          className="flex w-24 sm:w-28 min-w-0 flex-col items-center"
-        >
-          <div className="mb-1.5">
-            <PlayerAvatar
-              src={entry.avatarUrl}
-              frame={entry.avatarFrame}
-              name={entry.displayName}
-              className="size-12 sm:size-16 text-lg sm:text-xl"
-            />
-          </div>
-          <span className="w-full truncate text-center text-sm font-semibold">{entry.displayName}</span>
-          <span className="text-sm font-bold text-primary tabular-nums">{entry.scoreText}</span>
-          <div
-            className={cn(
-              'mt-1.5 flex w-full items-start justify-center rounded-t-lg bg-linear-to-t pt-1.5',
-              PODIUM_HEIGHTS[displayIndex],
-              PODIUM_COLORS[displayIndex],
-            )}
-          >
-            <span className="text-xl sm:text-2xl font-bold text-background">{entry.rank}</span>
-          </div>
-        </m.div>
+    <div className="mb-8 grid grid-cols-3 gap-3 sm:gap-6" aria-hidden="true">
+      {entries.slice(0, 3).map((entry, index) => (
+        <div key={entry.key} className={cn('min-w-0 border-t-2 pt-3', PODIUM_ACCENT[index])}>
+          <PlayerAvatar
+            src={entry.avatarUrl}
+            frame={entry.avatarFrame}
+            name={entry.displayName}
+            className="size-10 sm:size-12"
+          />
+          <p className="mt-2 truncate text-sm font-medium text-muted-foreground">{entry.displayName}</p>
+          <p className="text-xl font-semibold tracking-tight tabular-nums sm:text-3xl">{entry.scoreText}</p>
+        </div>
       ))}
     </div>
   )
@@ -282,10 +258,10 @@ function Podium({ entries }: { entries: PodiumData[] }) {
 function ListSkeleton() {
   const { t } = useTranslation()
   return (
-    <div aria-busy="true" className="space-y-2">
+    <div aria-busy="true" className="divide-y divide-border">
       <span className="sr-only" role="status">{t('leaderboard.loading')}</span>
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-lg bg-secondary/30 p-3">
+        <div key={i} className="flex items-center gap-3 px-2 py-3 sm:px-3">
           <Skeleton className="size-5" variant="circular" />
           <Skeleton className="size-10" variant="circular" />
           <div className="flex-1 space-y-1.5">
@@ -301,9 +277,9 @@ function ListSkeleton() {
 
 function EmptyState({ icon: Icon = Users, message, action }: { icon?: LucideIcon; message: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 py-12 text-center">
+    <div className="flex flex-col items-start gap-3 border-t border-border py-8">
       <Icon className="size-10 text-muted-foreground" aria-hidden="true" />
-      <p className="text-sm sm:text-base text-muted-foreground max-w-xs">{message}</p>
+      <p className="text-sm sm:text-base text-muted-foreground max-w-md">{message}</p>
       {action}
     </div>
   )
@@ -312,9 +288,9 @@ function EmptyState({ icon: Icon = Users, message, action }: { icon?: LucideIcon
 function FailedState({ icon: Icon, onRetry }: { icon: LucideIcon; onRetry: () => void }) {
   const { t } = useTranslation()
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 py-12 text-center">
+    <div role="alert" className="flex flex-col items-start gap-3 border-t border-border py-8">
       <Icon className="size-10 text-muted-foreground" aria-hidden="true" />
-      <p className="text-sm sm:text-base text-muted-foreground max-w-xs">
+      <p className="text-sm sm:text-base text-muted-foreground max-w-md">
         {t('leaderboard.boardUnavailable')}
       </p>
       <Button variant="outline" onClick={onRetry}>
@@ -337,7 +313,7 @@ function YourRank({ rank, total, userId }: { rank: number; total: number; userId
     <button
       type="button"
       onClick={jump}
-      className="mb-4 flex w-full min-h-11 items-center justify-between gap-3 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-left text-sm transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="mb-4 flex w-full min-h-11 items-center justify-between gap-3 rounded-lg border border-border px-4 py-2 text-left text-sm transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="font-semibold text-foreground">
         {t('leaderboard.yourRank', { rank, total })}
@@ -368,18 +344,8 @@ function Board({
     <>
       <Podium entries={podium} />
       {me && <YourRank rank={me.rank} total={rows.length} userId={me.userId} />}
-      <Card className="bg-card/50">
-        <CardHeader>
-          <CardTitle as="h2">{title}</CardTitle>
-        </CardHeader>
-        <CardContent className="px-2 sm:px-(--card-padding)">
-          <LeaderboardList
-            rows={rows}
-            currentUserId={currentUserId}
-            onRowClick={onRowClick}
-          />
-        </CardContent>
-      </Card>
+      <h2 className="border-b border-border pb-3 text-lg font-semibold">{title}</h2>
+      <LeaderboardList rows={rows} currentUserId={currentUserId} onRowClick={onRowClick} />
     </>
   )
 }
@@ -430,7 +396,7 @@ export function DailyLeaderboardPanel({
   }))
   return (
     <>
-      <div className="flex justify-center mb-6">
+      <div className="mb-6 flex">
         <DatePicker
           value={selectedDate}
           onChange={onDateChange}
@@ -467,7 +433,7 @@ export function DailyLeaderboardPanel({
       )}
 
       {!loading && !failed && guestPlayers > 0 && (
-        <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+        <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
           <Users className="size-4 shrink-0" aria-hidden="true" />
           {t('leaderboard.guestPlayers', { count: guestPlayers })}
         </p>
@@ -519,7 +485,7 @@ export function MonthlyLeaderboardPanel({
   }))
   return (
     <>
-      <div className="flex justify-center mb-6">
+      <div className="mb-6 flex">
         <MonthPicker value={selectedMonth} onChange={onMonthChange} maxDate={maxDate} locale={locale} />
       </div>
 
